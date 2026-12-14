@@ -121,6 +121,46 @@ class DetailedLand:
         return self.base.clear_of(lat, lon, reach_m)
 
 
+class SweptLand:
+    """Grounding test for one voyage that cannot step over a rock.
+
+    The voyage loop asks "is the boat on land?" once a step (10 minutes, so 300 to
+    600 m at this boat's speeds), but a fine cell is about 140 by 220 m and a rock
+    can be one cell wide. This wrapper remembers the last point it was asked about
+    and, when the next one is a single step on, tests the straight line between
+    them every `probe_m`. `hit` is where it first found land. Give it to the voyage
+    only (Components.land), one per voyage; look-ahead code uses the plain mask."""
+
+    def __init__(self, land, probe_m: float = 60.0, max_step_m: float = 5000.0):
+        self.land = land
+        self.probe_m = probe_m
+        self.max_step_m = max_step_m
+        self._last: tuple[float, float] | None = None
+        self.hit: tuple[float, float] | None = None
+
+    def on_land(self, lat: float, lon: float) -> bool:
+        last, self._last = self._last, (lat, lon)
+        if last is not None:
+            dy = (lat - last[0]) * _M_PER_DEG
+            dx = (lon - last[1]) * _M_PER_DEG * math.cos(math.radians(lat))
+            d = math.hypot(dx, dy)
+            if self.probe_m < d <= self.max_step_m:
+                n = math.ceil(d / self.probe_m)
+                for k in range(1, n):
+                    f = k / n
+                    q = (last[0] + f * (lat - last[0]), last[1] + f * (lon - last[1]))
+                    if self.land.on_land(*q):
+                        self.hit = q
+                        return True
+        if self.land.on_land(lat, lon):
+            self.hit = (lat, lon)
+            return True
+        return False
+
+    def clear_of(self, lat: float, lon: float, reach_m: float) -> bool:
+        return self.land.clear_of(lat, lon, reach_m)
+
+
 @lru_cache(maxsize=1)
 def detailed_land(paths: tuple[str, ...] = (str(CORNWALL_PATH),)) -> DetailedLand | None:
     """The committed land mask with the committed detail patches over it, or None

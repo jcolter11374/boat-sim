@@ -205,6 +205,11 @@ class ApproachVoyage:
         # Base plans the same route on the same coast the boat can run aground on.
         c.base = ForecastReplanPolicy(route=self.mission().waypoints)
         c.base.land = land
+        # The voyage's own grounding test sweeps each step, so a rock one fine cell
+        # wide cannot be stepped over; base and the onboard check read the plain mask.
+        from boatsim.runner.detail_coast import SweptLand
+
+        c.land = SweptLand(land)
         hold = APPROACHES[case.approach][2]
         c.finish = PointFinish(*hold, HOLD_RADIUS_KM * 1000.0)
         if case.check != "none":
@@ -220,6 +225,7 @@ class ApproachVoyage:
             max_days=self.max_days,
         )  # fmt: skip
         log.escapes = getattr(c.autopilot, "escapes", 0)
+        log.aground_at = c.land.hit
         return log
 
 
@@ -230,6 +236,10 @@ def summarise(log) -> dict:
     out = summarize(log)
     out["ending"] = cause_of_end(log)
     out["escapes"] = getattr(log, "escapes", 0)
+    # Where it struck, not the last hourly log row (which can be 1 to 3 km back).
+    hit = getattr(log, "aground_at", None)
+    if out["outcome"] == "aground" and hit is not None:
+        out["end_lat"], out["end_lon"] = round(hit[0], 4), round(hit[1], 4)
     out["where"] = (
         where_aground(out["end_lat"], out["end_lon"]) if out["outcome"] == "aground" else ""
     )
@@ -284,7 +294,9 @@ def compare(df: pd.DataFrame) -> pd.DataFrame:
             "scilly": int((d["where"] == "Scilly").sum()),
             "lizard": int((d["where"] == "the Lizard").sum()),
             "other_rocks": int((aground & ~d["where"].isin(["Scilly", "the Lizard"])).sum()),
-            "lost": int((d["outcome"] == "lost").sum()),
+            # Lost, or any other ending that is not one of the three named ones
+            # (a disqualified voyage, say), so every row adds up to n.
+            "lost": int((~arrived & ~aground & (d["outcome"] != "timeout")).sum()),
             "at_sea": int((d["outcome"] == "timeout").sum()),
             "median_days": float(d.loc[arrived, "days"].median()) if arrived.any() else math.nan,
             "escapes_per_voyage": float(d["escapes"].mean()),

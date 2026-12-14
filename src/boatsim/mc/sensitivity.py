@@ -511,7 +511,9 @@ VARIANTS: dict[str, Variant] = {
     ),
 }
 
-FIRST_BATCH = tuple(VARIANTS)
+# The default batch. The Randolph team's Cornwall route and science-payload rows
+# (December 2026) are asked for by name, so the default run costs what it did.
+FIRST_BATCH = tuple(k for k in VARIANTS if not k.startswith(("randolph_cornwall", "science_")))
 
 
 @dataclass(frozen=True)

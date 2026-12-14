@@ -186,11 +186,12 @@ def test_a_case_builds_the_boat_the_coast_and_the_check():
     job = A.ApproachVoyage(case="b90_time", weather="constant")
     c = job.components(1)
     assert isinstance(c.autopilot, LandWatch) and c.autopilot.mode == "time"
-    assert isinstance(c.land, D.DetailedLand) and c.base.land is c.land
+    assert isinstance(c.land, D.SweptLand) and isinstance(c.land.land, D.DetailedLand)
+    assert c.base.land is c.land.land
     assert c.finish.reached(49.70, -5.20) and not c.finish.reached(49.85, -5.20)
     assert c.vessel.hull.fouling_onset_days == -A.DAYS_AT_SEA  # weed from 110 days at sea
     plain = A.ApproachVoyage(case="b_coarse_notide", weather="constant").components(1)
-    assert not isinstance(plain.autopilot, LandWatch) and plain.land is default_land()
+    assert not isinstance(plain.autopilot, LandWatch) and plain.land.land is default_land()
     assert [(w.lat, w.lon) for w in job.mission().waypoints][-1] == (49.70, -5.20)
 
 
@@ -212,3 +213,32 @@ def test_cli_run_and_report_on_made_up_weather(tmp_path, capsys):
     assert "`b_time`" in md and "b_none" in md
     out = capsys.readouterr().out
     assert "Cornwall approach study" in out
+
+
+def test_swept_land_catches_a_rock_the_boat_would_step_over():
+    """A rock one fine cell wide between two 10-minute positions still stops the boat."""
+    from boatsim.runner.detail_coast import SweptLand
+
+    class OneRock:
+        def on_land(self, lat, lon):
+            return abs(lat - 49.9000) < 0.001 and abs(lon + 6.0000) < 0.001
+
+    plain = OneRock()
+    a, b = (49.9000, -6.0040), (49.9000, -5.9960)  # about 570 m apart, rock between
+    assert not plain.on_land(*a) and not plain.on_land(*b)
+    swept = SweptLand(plain)
+    assert not swept.on_land(*a)
+    assert swept.on_land(*b)
+    assert swept.hit is not None and abs(swept.hit[1] + 6.0) < 0.0011
+    # A jump far longer than one step (a new voyage, say) is not swept.
+    far = SweptLand(plain)
+    assert not far.on_land(49.9, -6.5)
+    assert not far.on_land(49.9, -5.5)
+
+
+def test_default_sensitivity_batch_leaves_out_the_december_rows():
+    from boatsim.mc import sensitivity as S
+
+    assert "randolph_cornwall_b" in S.VARIANTS and "science_core" in S.VARIANTS
+    assert not [k for k in S.FIRST_BATCH if k.startswith(("randolph_cornwall", "science_"))]
+    assert "no_tactician" in S.FIRST_BATCH

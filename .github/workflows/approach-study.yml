@@ -57,8 +57,6 @@ jobs:
     env:
       BOATSIM_REQUIRE_LAND: "1"  # fail, not warn, if the land mask is missing (#70)
       BOATSIM_NO_FETCH: "1"  # data is pre-fetched; a cache miss mid-run is an error
-      COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
-      COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
       YEAR: ${{ matrix.year }}
       EVERY_DAYS: ${{ inputs.every_days || '2' }}
       DESIGN: ${{ inputs.design || 'configs/randolph_rev_f.yaml' }}
@@ -73,8 +71,14 @@ jobs:
       # Starts run 20 July to 31 October; 30 days at sea reaches 30 November, and
       # base's forecast looks a few days past that.
       - name: Fetch currents (GLORYS12 daily means) for July to December
+        env:
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
         run: BOATSIM_NO_FETCH= python -m boatsim.oceandata fetch-glorys "$YEAR-07" "$YEAR-12"
       - name: Fetch the hourly tidal stream for the Cornwall box (about 7 MB a month)
+        env:
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
         run: BOATSIM_NO_FETCH= python -m boatsim.oceandata fetch-smoc "$YEAR-07" "$YEAR-12" --kind tide --box cornwall
       - name: Fetch weather (ERA5) for the same span
         run: BOATSIM_NO_FETCH= python -m boatsim.oceandata fetch-era5 "$YEAR-07-18" "$YEAR-12-06" --workers 4
@@ -92,7 +96,7 @@ jobs:
           retention-days: 90
   report:
     needs: run
-    if: ${{ always() && inputs.trace == '' }}
+    if: ${{ !cancelled() && needs.run.result != 'skipped' && inputs.trace == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
