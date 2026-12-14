@@ -165,9 +165,33 @@ def test_finish_variants_set_route_target_and_rule():
     assert dog.mission().waypoints[1].lat == 36.0  # old route, south of the Azores
 
 
+def test_cornwall_variants_sail_the_randolph_teams_own_route():
+    """Rev E1 on her own voyage (#50): Hatteras drop, south of the Grand Banks, an approach
+    south of Scilly and a circle at the holding point; land anywhere is not a finish."""
+    design = "configs/randolph_rev_e1.yaml"
+    for name, hold in (
+        ("randolph_cornwall_old", (49.85, -5.20)),
+        ("randolph_cornwall_b", (49.70, -5.20)),
+        ("randolph_cornwall_b90", (49.70, -5.20)),
+    ):
+        job = S.SensitivityVoyage(variant=name, design_path=design, weather="constant")
+        pts = [(w.lat, w.lon) for w in job.mission().waypoints]
+        assert pts[0] == job.drop_point() == (34.95, -75.35)  # the yaml's own drop
+        assert pts[2] == (42.0, -48.0) and pts[-1] == hold
+        c = job.components(1)
+        assert isinstance(c.finish, S.PointFinish) and c.finish.radius_m == 5000.0
+        assert c.finish.reached(hold[0] + 0.03, hold[1])  # 3.3 km north of the point
+        assert not c.finish.reached(hold[0] + 0.06, hold[1])  # 6.7 km: not yet
+        assert not c.finish.reached(49.92, -6.30)  # St Mary's, Scilly: aground, not home
+        assert c.base.route[-1].lat == hold[0]  # base plans toward the same point
+    b = S.VARIANTS["randolph_cornwall_b"].route
+    b90 = S.VARIANTS["randolph_cornwall_b90"].route
+    assert b[3] == (49.35, -7.20) and b90[3] == (48.90, -7.20)  # B90 runs further south
+
+
 def test_every_target_is_on_the_eastern_line():
     for name, v in S.VARIANTS.items():
-        if isinstance(v.finish, tuple):
+        if isinstance(v.finish, tuple) and len(v.finish) == 2:
             S.SensitivityVoyage(variant=name, weather="constant").components(1)  # validates
 
 

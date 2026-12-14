@@ -75,7 +75,9 @@ class Variant:
     # Finish: (lat, lon) of a Microtransat target on the eastern line, "old_rule"
     # for the pre-#80 rule (any landfall in Europe, Azores included), or "europe"
     # for any landfall in Europe without the Azores (the Randolph team's scoring).
-    finish: tuple[float, float] | str | None = None
+    # (lat, lon, radius_km) is a plain circle anywhere (PointFinish): the Randolph
+    # team's Cornwall holding point, which is not on the Microtransat line.
+    finish: tuple[float, float] | tuple[float, float, float] | str | None = None
     # Hours a forecast detour must save before the base sends it (base="replan"
     # only; None keeps the policy default, 6 h). Land and keep-out detours
     # ignore it.
@@ -130,6 +132,44 @@ class OldRuleFinish:
         if distance_m(lat, lon, 38.5, -28.0) < 300_000.0:
             return True
         return any(a <= lat <= b and c <= lon <= d for a, b, c, d in _OLD_EUROPE_BOXES)
+
+
+@dataclass(frozen=True)
+class PointFinish:
+    """A plain circle round a point, for a goal that is not on the Microtransat eastern line
+    (the Randolph team's holding point off Cornwall, #50). Running ashore anywhere is still a
+    grounding, as in their plan B scoring; the silence limit from #80 still applies."""
+
+    lat: float
+    lon: float
+    radius_m: float
+
+    def reached(self, lat: float, lon: float) -> bool:
+        from boatsim.geo import distance_m
+
+        return distance_m(lat, lon, self.lat, self.lon) <= self.radius_m
+
+
+# The Randolph team's Hatteras to Cornwall plans (#50; their docs/Launch_Plan.md and
+# collab/runs_043a/plan_B.json, runs_043b/plan_B90.json in sheltonr2/drone-boat). All drop
+# 45 km off Hatteras and pass south of the Grand Banks; they differ in how far south of
+# the Isles of Scilly the approach runs, and in where the boat waits to be picked up.
+_HATTERAS = ((34.95, -75.35), (35.0, -74.9), (42.0, -48.0))
+_LIZARD_HOLD_30KM = (49.70, -5.20)  # 30 km south of the Lizard (plan B, 26 Nov 2026)
+_LIZARD_OFFING = (49.85, -5.20)  # 12 km south of the Lizard (the plan up to 26 Nov)
+# Their circle is 3 km. Ours is our autopilot's 5 km waypoint radius: it calls the last
+# waypoint reached there and would not close to 3 km.
+_HOLD_RADIUS_KM = 5.0
+
+
+def _cornwall(label: str, approach: tuple[tuple[float, float], ...], hold) -> Variant:
+    return Variant(
+        "finish rule",
+        f"Randolph team's Hatteras to Cornwall plan: {label}",
+        route=(*_HATTERAS, *approach, hold),
+        finish=(*hold, _HOLD_RADIUS_KM),
+        until=(11, 30),
+    )
 
 
 def _target(lat: float, lon: float, label: str) -> Variant:
@@ -190,6 +230,23 @@ VARIANTS: dict[str, Variant] = {
         route=((38.32, -74.97), (42.0, -48.0), (51.35, -9.70)),
         finish="europe",
         until=(11, 30),
+    ),
+    # For configs/randolph_rev_e1.yaml (and later revisions): their own route and goal,
+    # so their boat is scored on the voyage they plan and not on ours to Portugal.
+    "randolph_cornwall_old": _cornwall(
+        "as first planned, about 20 km south of Scilly, wait 12 km off the Lizard",
+        ((49.60, -7.20), (49.70, -6.40), (49.83, -5.80)),
+        _LIZARD_OFFING,
+    ),
+    "randolph_cornwall_b": _cornwall(
+        "plan B, 40 to 45 km south of Scilly, wait 30 km off the Lizard",
+        ((49.35, -7.20), (49.50, -6.40)),
+        _LIZARD_HOLD_30KM,
+    ),
+    "randolph_cornwall_b90": _cornwall(
+        "B90, about 90 km south of Scilly, wait 30 km off the Lizard",
+        ((48.90, -7.20), (49.10, -6.20)),
+        _LIZARD_HOLD_30KM,
     ),
     # Finish targets along the Microtransat eastern line (Maya, Nov 2026), each
     # sailed straight there (great circle, which passes north of the Azores).
@@ -512,6 +569,8 @@ class SensitivityVoyage(MonthlyVoyage):
             c.finish = OldRuleFinish()
         elif v.finish == "europe":
             c.finish = EuropeLandfallFinish()
+        elif v.finish is not None and len(v.finish) == 3:
+            c.finish = PointFinish(v.finish[0], v.finish[1], v.finish[2] * 1000.0)
         elif v.finish is not None:
             c.finish = FinishTarget(*v.finish)
         for attr, value in v.link:
