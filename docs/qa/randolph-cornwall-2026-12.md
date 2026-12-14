@@ -91,6 +91,31 @@ aground to 15, and B60 from 16 to 17. So stepping over a rock was possible but r
    short at the next waypoint, so a hold point near land keeps setting it off. This is a fault in our escape rule, not evidence about their fixed check, which
    we did not copy. `LandWatch` stays in the code as an opt-in experiment, off by default.
 
+## The whole crossing: Rev E1 on the three plans (run 49331875270)
+
+The approach study above starts 250 km out. This is the full voyage in the sensitivity
+study (`randolph_cornwall_old`, `randolph_cornwall_b`, `randolph_cornwall_b90` in
+`mc/sensitivity.py`): Rev E1 (`configs/randolph_rev_e1.yaml`) dropped at 34.95N 75.35W off
+Hatteras, their waypoints 35.0N 74.9W and 42.0N 48.0W, then each plan's approach, finishing
+inside a 5 km circle at the hold. One launch a day from 1 April to 30 June, 2021 to 2025:
+455 voyages per plan, the same weather for each, up to 187 days and no later than
+30 November. Our normal 2 km coast, no tide, no onboard land check.
+
+| Plan | Reached the hold | Odds (95% range) | Aground | Lost near land (fishing gear) | Still at sea | Median days |
+|---|---|---|---|---|---|---|
+| Old plan (20 km south of Scilly, hold 12 km off the Lizard) | 179 of 455 | 39% (35 to 44) | 56 | 47 | 121 | 106 |
+| Plan B (40 to 45 km south, hold 30 km off) | 179 of 455 | 39% (35 to 44) | 50 | 49 | 129 | 107 |
+| B90 (90 km south, hold 30 km off) | 173 of 455 | 38% (34 to 43) | 61 | 43 | 121 | 111 |
+
+For scale, the same boat on our own route to the finish west of Lisbon: 160 of 455 (35%).
+
+Over the whole crossing the three plans cannot be told apart in our model: the odds are
+39%, 39% and 38%. Plan B has the fewest groundings (50 against 56 and 61) and B90 the most
+and the slowest passage, which points the same way as the approach study, but the
+differences are inside the noise at this sample size. Most of what stops a voyage happens
+before the approach: about 120 to 130 of 455 are still at sea when time runs out, and the
+open-ocean losses are the same whichever approach is chosen.
+
 ## Limits
 
 - Our weeded Rev F is slower than theirs: in a steady 10 m/s headwind with 110 days of weed
