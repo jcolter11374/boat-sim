@@ -45,16 +45,18 @@ Rev E1 is a third Randolph base, key `reve1`, beside `revc` and `revb`.
 
 ## Not done
 
-- **No saved odds for Rev E1.** `sea3d/public/boatyard/` has no `reve1` builds, so the
-  Boatyard shows "not tested yet" until a player presses "Test it", which sails her in the
-  browser. The Boatyard grid workflow adds six `reve1` builds the next time it runs.
-- **No recorded voyage replays or leaderboard entry.**
+- **Saved odds and replays for Rev E1: done 14 Dec 2026.** The Boatyard grid workflow
+  (run 49335303254, started from this branch) added six `reve1` builds to
+  `sea3d/public/boatyard/` with their odds and recorded voyages. One odds job failed on a
+  damaged weather download and was run again, so there are two "Boatyard grid" commits;
+  the second holds the full set. As built, on our Microtransat route: 28 of 100 finish
+  (20% to 38%); with a small motor 65 of 100. Our model, not their simulator.
 - **The old voyage replay page** (`voyage.ts`, no longer in any menu) has no Rev E1 lane:
   when Rev E1 replays are recorded, give `revOf` and the two `mine.base` mappings a Rev E1
   key first, or she will be shown there as Rev B. The helm's replays (`watchBase`) already
   know her.
-- **Default rivals and "Race it" links** still point at Rev C5, on purpose: Rev C5 has saved
-  odds and replays and Rev E1 has none yet.
+- **Default rivals and "Race it" links** still point at Rev C5, on purpose: Rev C5 was the
+  only one with saved odds and replays until 14 Dec 2026; not changed since.
 - **Her start in the Boatyard runs** is the yaml's: 45 km off Hatteras. Our land map has no
   Diamond Shoals (they told us theirs didn't either), so groundings there are not counted.
 
