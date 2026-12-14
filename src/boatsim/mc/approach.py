@@ -309,10 +309,12 @@ def report_markdown(df: pd.DataFrame) -> str:
     lines = [
         "# Cornwall approach study",
         "",
-        f"Our model of the Randolph team's boat, not their simulator. {n} approach voyages a "
-        f"case, starting 250 km out between 20 July and 31 October of {years[0]} to {years[-1]}, "
-        f"each up to {MAX_DAYS:.0f} days. Every case sails the same start days with the same "
-        "random draws.",
+        (
+            f"Our model of the Randolph team's boat, not their simulator. {n} approach voyages "
+            f"a case, starting 250 km out between 20 July and 31 October of {years[0]} to "
+            f"{years[-1]}, each up to {MAX_DAYS:.0f} days. Every case sails the same start days "
+            "with the same random draws."
+        ),
         "",
         (
             "| Case | Reached the hold (95% range) | Aground | on Scilly | on the Lizard "
