@@ -248,6 +248,92 @@ VARIANTS: dict[str, Variant] = {
         ((48.90, -7.20), (49.10, -6.20)),
         _LIZARD_HOLD_30KM,
     ),
+    # The Randolph team's science payload (#50, 28 Nov 2026; their docs/Science_Payload.md),
+    # for configs/randolph_rev_f.yaml on plan B. They asked for what their run 043d left
+    # out: the drag of the mounts, weed catch and payload failures. Every number is
+    # worked out in docs/qa/randolph-science-payload-2026-12.md and is a GUESS there.
+    # Values are absolute, for Rev F: 28.7 kg, 0.78 m^2 wetted, 34.06 Wh a day.
+    **{
+        name: Variant(
+            "science payload",
+            label,
+            design=design,
+            route=(*_HATTERAS, (49.35, -7.20), (49.50, -6.40), _LIZARD_HOLD_30KM),
+            finish=(*_LIZARD_HOLD_30KM, _HOLD_RADIUS_KM),
+            until=(11, 30),
+            against="randolph_cornwall_b",
+        )
+        for name, label, design in (
+            (
+                "science_core",
+                "Core science (barometer, sea temperature, board), boss faired, cable hidden",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.784),
+                ),
+            ),
+            (
+                "science_core_bluff",
+                "Core science, boss not faired and its cable in the open flow",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.90),
+                ),
+            ),
+            (
+                "science_full",
+                "Full science (core, hydrophone flush in a pocket, AIS)",
+                (
+                    ("hull", "mass_kg", 29.0),
+                    ("electronics", "hotel_load_wh_per_day", 35.66),
+                    ("hull", "wetted_area_m2", 0.806),
+                ),
+            ),
+            (
+                "science_full_proud",
+                "Full science, hydrophone standing proud of the hull and catching weed",
+                (
+                    ("hull", "mass_kg", 29.0),
+                    ("electronics", "hotel_load_wh_per_day", 35.66),
+                    ("hull", "wetted_area_m2", 1.10),
+                    ("hazards", "entangle_per_day", 0.0034),
+                    ("hazards", "entangle_clear_per_day", 0.2),
+                ),
+            ),
+            (
+                "science_core_weed",
+                "Core science, and the cable gives weed something to hold",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.784),
+                    ("hazards", "entangle_per_day", 0.003),
+                    ("hazards", "entangle_clear_per_day", 0.2),
+                ),
+            ),
+            (
+                "science_core_fault",
+                "Core science, and a payload fault can take the main box with it",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.784),
+                    ("hazards", "electronics_per_day", 0.003),
+                ),
+            ),
+            (
+                "science_limit",
+                "The limit: 0.5 kg and 5 Wh a day of science, mounts faired",
+                (
+                    ("hull", "mass_kg", 29.2),
+                    ("electronics", "hotel_load_wh_per_day", 39.06),
+                    ("hull", "wetted_area_m2", 0.806),
+                ),
+            ),
+        )
+    },
     # Finish targets along the Microtransat eastern line (Maya, Nov 2026), each
     # sailed straight there (great circle, which passes north of the Azores).
     # Since the baseline also goes straight to 39.5N 13.5W, target_39_5n matches

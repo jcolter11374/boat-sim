@@ -189,6 +189,37 @@ def test_cornwall_variants_sail_the_randolph_teams_own_route():
     assert b[3] == (49.35, -7.20) and b90[3] == (48.90, -7.20)  # B90 runs further south
 
 
+def test_science_rows_change_only_the_payload_and_pair_with_plan_b():
+    """The Randolph team's science payload (#50) on Rev F: same route and finish as plan B,
+    heavier, hungrier and draggier, and paired against plan B in the report."""
+    design = "configs/randolph_rev_f.yaml"
+    plan = S.SensitivityVoyage(
+        variant="randolph_cornwall_b", design_path=design, weather="constant"
+    )
+    base = plan.components(1).vessel.inner
+    names = [n for n in S.VARIANTS if n.startswith("science_")]
+    assert len(names) == 7
+    for name in names:
+        v = S.VARIANTS[name]
+        assert v.against == "randolph_cornwall_b"
+        assert v.route == S.VARIANTS["randolph_cornwall_b"].route
+        job = S.SensitivityVoyage(variant=name, design_path=design, weather="constant")
+        boat = job.components(1).vessel.inner
+        assert boat.hull.wetted_area_m2 > base.hull.wetted_area_m2
+    proud = (
+        S.SensitivityVoyage(variant="science_full_proud", design_path=design, weather="constant")
+        .components(1)
+        .vessel.inner
+    )
+    assert proud.hazards.entangle_per_day > base.hazards.entangle_per_day
+    fault = (
+        S.SensitivityVoyage(variant="science_core_fault", design_path=design, weather="constant")
+        .components(1)
+        .vessel.inner
+    )
+    assert fault.hazards.electronics_per_day > base.hazards.electronics_per_day
+
+
 def test_every_target_is_on_the_eastern_line():
     for name, v in S.VARIANTS.items():
         if isinstance(v.finish, tuple) and len(v.finish) == 2:
