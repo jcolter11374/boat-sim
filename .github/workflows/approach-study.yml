@@ -1,0 +1,116 @@
+# Cornwall approach study (issue #50): the last 250 km of the Randolph team's voyage,
+# sailed many times on the fine Cornwall coast with the tide, with and without an
+# onboard land check (boatsim.mc.approach). One job per year, then one combined report.
+# Run it by hand: Actions tab -> "Cornwall approach study" -> Run workflow.
+# To chase one voyage, fill in "trace" with its start day: the job prints it step by
+# step in its log. Uses the Copernicus secrets for currents; GitHub masks them in logs.
+name: Cornwall approach study
+on:
+  workflow_dispatch:
+    inputs:
+      first_year:
+        description: "First year (the hourly tide data starts in November 2020)"
+        default: "2021"
+      last_year:
+        description: "Last year"
+        default: "2025"
+      every_days:
+        description: "Start a voyage every N days from 20 July to 31 October"
+        default: "2"
+      cases:
+        description: "Cases to run (space separated; empty = all)"
+        default: ""
+      design:
+        description: "The boat"
+        default: "configs/randolph_rev_f.yaml"
+      trace:
+        description: "Trace one start day instead (YYYY-MM-DD): prints it step by step for the cases above (empty = b_none); the years are ignored"
+        default: ""
+permissions:
+  contents: read
+jobs:
+  years:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.y.outputs.list }}
+    steps:
+      - id: y
+        env:
+          TRACE: ${{ inputs.trace }}
+          FIRST: ${{ inputs.first_year || '2021' }}
+          LAST: ${{ inputs.last_year || '2025' }}
+        run: |
+          if [ -n "$TRACE" ]; then
+            echo "list=[${TRACE:0:4}]" >> "$GITHUB_OUTPUT"
+          else
+            echo "list=$(python3 -c "import json,os;print(json.dumps(list(range(int(os.environ['FIRST']), int(os.environ['LAST'])+1))))")" >> "$GITHUB_OUTPUT"
+          fi
+  run:
+    needs: years
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        year: ${{ fromJson(needs.years.outputs.list) }}
+    env:
+      BOATSIM_REQUIRE_LAND: "1"  # fail, not warn, if the land mask is missing (#70)
+      BOATSIM_NO_FETCH: "1"  # data is pre-fetched; a cache miss mid-run is an error
+      COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+      COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
+      YEAR: ${{ matrix.year }}
+      EVERY_DAYS: ${{ inputs.every_days || '2' }}
+      DESIGN: ${{ inputs.design || 'configs/randolph_rev_f.yaml' }}
+      CASES: ${{ inputs.cases }}
+      TRACE: ${{ inputs.trace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[data]'
+      # Starts run 20 July to 31 October; 30 days at sea reaches 30 November, and
+      # base's forecast looks a few days past that.
+      - name: Fetch currents (GLORYS12 daily means) for July to December
+        run: BOATSIM_NO_FETCH= python -m boatsim.oceandata fetch-glorys "$YEAR-07" "$YEAR-12"
+      - name: Fetch the hourly tidal stream for the Cornwall box (about 7 MB a month)
+        run: BOATSIM_NO_FETCH= python -m boatsim.oceandata fetch-smoc "$YEAR-07" "$YEAR-12" --kind tide --box cornwall
+      - name: Fetch weather (ERA5) for the same span
+        run: BOATSIM_NO_FETCH= python -m boatsim.oceandata fetch-era5 "$YEAR-07-18" "$YEAR-12-06" --workers 4
+      - name: Trace the one start day
+        if: ${{ inputs.trace != '' }}
+        run: python -m boatsim.mc.approach trace "$TRACE" --every-days "$EVERY_DAYS" --design "$DESIGN" ${CASES:+--cases $CASES}
+      - name: Run every case over the year's start days
+        if: ${{ inputs.trace == '' }}
+        run: python -m boatsim.mc.approach run "$YEAR" --every-days "$EVERY_DAYS" --workers 4 --design "$DESIGN" ${CASES:+--cases $CASES} --out runs/approach
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.trace == '' }}
+        with:
+          name: approach-${{ matrix.year }}
+          path: runs/approach/approach_${{ matrix.year }}.csv
+          retention-days: 90
+  report:
+    needs: run
+    if: ${{ always() && inputs.trace == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: approach-*
+          path: runs/in
+          merge-multiple: true
+      - name: Combine the years
+        run: python -m boatsim.mc.approach report runs/in/approach_*.csv --out runs/approach
+      - name: Show the report on the run page
+        run: cat runs/approach/approach_report.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approach
+          path: runs/approach/
+          retention-days: 90
