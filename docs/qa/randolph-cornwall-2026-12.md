@@ -1,0 +1,94 @@
+# The Randolph team's Cornwall approach in our model (December 2026)
+
+Asked for on issue #50 (their runs 044, 045 and 045b, and our reply of 14 December).
+Everything here is **our model of their boat, not their simulator**.
+
+## What we were asked
+
+Their own runs found boats going aground on the Isles of Scilly in August 2025 weather.
+Their boat's onboard land check looked at four points in the 15 km ahead and could step
+over a small island. They fixed that (a fine check plus a check along the track) and
+recommend "plan B" (pass 40 to 45 km south of Scilly). They asked what our model says.
+
+## What we built (PR #675)
+
+- A fine coastline for the last 300 km: `src/boatsim/runner/detail_coast.py` and
+  `data/land/detail_cornwall_v2.npz`, a 0.002 degree (about 200 m) mask made from their
+  `docs/data/coast/detail_cornwall_v2.json` plus their watch lines for Bishop Rock, the
+  Western Rocks, Seven Stones and Wolf Rock. Our normal mask (Natural Earth 1:10m at
+  0.02 degrees, about 2 km) has St Mary's and St Agnes but none of those rocks.
+- Tide: hourly tidal streams from Copernicus SMOC for a box 48N to 51N, 9.5W to 4W
+  (`oceandata/smoc.py`, kind `tide`), laid over the daily-mean GLORYS current the
+  voyages normally use. Streamed as a subset, no bulk download.
+- An onboard land check to try: `src/boatsim/autonomy/landwatch.py`. Two kinds:
+  "distance" (look 15 km ahead along the track in 0.5 km steps, 1.5 km either side) and
+  "time" (look as far as the boat would travel in 24 hours at its present speed over the
+  ground, at most 60 km). When land is inside the look-ahead it steers for the clearest
+  heading until it has 30 km of open water.
+- The study: `src/boatsim/mc/approach.py`, workflow `approach-study.yml`. Each voyage
+  starts 250 km out on the line from 42N 48W, with 110 days of weed already on the hull,
+  and has 30 days to reach a 5 km circle at the hold point. Starts every 2 days from
+  20 July to 31 October, 2021 to 2025: 260 voyages per case, the same weather for each
+  case, so cases are compared voyage by voyage (sign test).
+
+**Correction to what we said on #50 on 14 December.** We described the land check of our
+own boat's tactician. Our model of the Randolph boats runs with `tactician: false`, so
+until this study they had **no onboard land check at all**, only the base's route check
+(20 km margin). The "no onboard check" rows below are therefore what all our earlier
+Randolph numbers used.
+
+## Results (run 49334571458, 260 voyages per case)
+
+| Case | Reached the hold | Aground | on Scilly | on the Lizard | elsewhere | Lost | Still at sea | Median days |
+|---|---|---|---|---|---|---|---|---|
+| Plan B, 2 km coast, no tide, no check | 83.1% (78.0 to 87.1) | 16 | 2 | 1 | 13 | 18 | 10 | 9.4 |
+| Plan B, fine coast, no tide, no check | 83.1% (78.0 to 87.1) | 17 | 2 | 1 | 14 | 17 | 10 | 9.4 |
+| Plan B, fine coast, tide, no check | 83.5% (78.5 to 87.5) | 14 | 4 | 1 | 9 | 18 | 11 | 9.5 |
+| Plan B, fine coast, tide, 15 km check | 83.1% (78.0 to 87.1) | 15 | 4 | 0 | 11 | 17 | 12 | 9.5 |
+| Plan B, fine coast, tide, 24 hour check | 81.2% (76.0 to 85.4) | 14 | 3 | 0 | 11 | 18 | 17 | 9.5 |
+| Old plan (20 km south of Scilly), no check | 78.8% (73.5 to 83.4) | 25 | 8 | 5 | 12 | 19 | 11 | 8.8 |
+| Old plan, 24 hour check | 61.5% (55.5 to 67.2) | 34 | 3 | 6 | 25 | 29 | 37 | 12.8 |
+| B60 (60 km south), no check | 82.3% (77.2 to 86.5) | 16 | 3 | 3 | 10 | 19 | 11 | 9.8 |
+| B60, 24 hour check | 78.8% (73.5 to 83.4) | 19 | 2 | 1 | 16 | 19 | 17 | 9.8 |
+| B90 (90 km south), no check | 78.1% (72.7 to 82.7) | 19 | 2 | 2 | 15 | 18 | 20 | 11.1 |
+| B90, 15 km check | 78.1% (72.7 to 82.7) | 18 | 1 | 2 | 15 | 19 | 20 | 11.1 |
+| B90, 24 hour check | 74.2% (68.6 to 79.2) | 18 | 1 | 1 | 16 | 21 | 28 | 11.7 |
+
+"Lost" is any other loss; in the plan B row 16 of 18 are our model's "taken or snagged by
+fishing gear near land". Ranges are 95%.
+
+## What it says
+
+1. **Plan B is better than the old plan.** Groundings fall from 25 to 14 in 260 (17 voyages
+   aground only on the old plan against 6 only on plan B, p = 0.03). Scilly groundings fall
+   from 8 to 4 and Lizard groundings from 5 to 1. This agrees with their run 045.
+2. **B90 is no better than plan B, and slower.** 19 aground against 14, and 20 still at sea
+   after 30 days against 11 (median 11.1 days against 9.5). This agrees with their advice to
+   drop B90. B60 is level with plan B.
+3. **The fine coast and the tide change little on plan B in our model.** 16, 17 and 14
+   aground. The four Scilly groundings with tide are real small-rock cases the 2 km mask
+   half missed, but the total does not move.
+4. **Most groundings are not on Scilly.** Of plan B's 14, four are on Scilly and one on the
+   Lizard. The rest are boats that miss or drift past the hold and end up on Land's End and
+   Mount's Bay, the north coast of Cornwall and Devon, or Brittany. One went up the Channel
+   as far as 1.2E. A weeded boat that cannot hold station in a blow is the larger risk in
+   our model, not the last rocks before the hold.
+5. **Our onboard check did not help, and the 24 hour kind hurt.** 14 to 15 aground with or
+   without it on plan B. On the old plan the 24 hour check made things much worse (61.5%
+   reaching the hold against 78.8%): it turned away 8 times per voyage on average, boats ran
+   out of time, and "steer for the clearest water" took several north into the Bristol
+   Channel. This is a fault in our escape rule, not evidence about their fixed check, which
+   we did not copy. `LandWatch` stays in the code as an opt-in experiment, off by default.
+
+## Limits
+
+- Our weeded Rev F is slower than theirs: in a steady 10 m/s headwind with 110 days of weed
+  it makes about 0.19 m/s through the water where their figures say 0.3 to 0.45 m/s. That
+  makes drifting past the hold more likely in ours.
+- Grounding in our model is "the boat's position is on a land cell"; no surf, no depth.
+- Five years, late July to October only. The months with groundings are mostly October.
+
+## How to run it again
+
+Actions, "Cornwall approach study", or `python -m boatsim.mc.approach run --year 2025`
+then `report`. Tests: `tests/test_cornwall_approach.py`.
