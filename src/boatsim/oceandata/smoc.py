@@ -25,6 +25,12 @@ Product: Copernicus Marine GLOBAL_ANALYSISFORECAST_PHY_001_024
                   Stokes drift on top (the drifter check's "float" and
                   "kayak") counts it twice.
 
+    kind="tide"   hourly tidal stream only (utide/vtide of the same dataset,
+                  the model's barotropic tide). For adding tides to another
+                  current, GLORYS's daily mean say, in a small coastal box
+                  where the tide decides whether a slow boat clears the rocks
+                  (TideOverlay below; the Cornwall approach, issue #50).
+
 Coverage: an operational product, so it starts late: the hourly dataset
 begins 1 Nov 2020 (checked in Actions, 9 Nov 2026) and runs to the present.
 A month the data doesn't fully cover is refused rather than cached half
@@ -55,10 +61,15 @@ KINDS = {
     # kind: (dataset, (u variable, v variable), daily mean?)
     "model": (HOURLY, ("uo", "vo"), True),
     "total": (HOURLY, ("utotal", "vtotal"), False),
+    "tide": (HOURLY, ("utide", "vtide"), False),
 }
 FIRST_HOUR = datetime(2020, 11, 1)
 SMOC_BOX = Box(lat_min=33.0, lat_max=46.0, lon_min=-78.0, lon_max=-40.0)
 DEFAULT_CACHE = Path(os.environ.get("BOATSIM_DATA", "data")) / "smoc"
+# The Randolph team's landfall (#50): the Western Approaches, Scilly and west Cornwall,
+# with room for a boat to be set about for a fortnight. Hourly, about 7 MB a month.
+CORNWALL_BOX = Box(lat_min=48.0, lat_max=51.0, lon_min=-9.5, lon_max=-4.0)
+CORNWALL_CACHE = DEFAULT_CACHE / "cornwall"  # its own folder: tile names don't carry the box
 
 
 def _copernicus_open(dataset_id: str, variables, box: Box, start: datetime, end: datetime):
@@ -189,3 +200,39 @@ class SmocSource:
         t64 = to_datetime64(t)
         d = t64.astype("datetime64[D]").astype(object)
         return self._tiles.get((d.year, d.month)).sample(t64, lat, lon, ["current_u", "current_v"])
+
+
+class TideOverlay:
+    """An environment with the tidal stream added inside one box.
+
+    Our voyages run on GLORYS12 daily-mean currents, which hold no tide. Off
+    Cornwall the tide runs at 0.3 to 0.6 m/s, as fast as a small wing-sail boat
+    beats to windward, so there it decides who clears the rocks. Inside `tide`'s
+    box this adds its hourly stream to the wrapped environment's current; outside
+    it, and where the tide model has no value (land), nothing changes."""
+
+    def __init__(self, env, tide: SmocSource):
+        self.env = env
+        self.tide = tide
+
+    def __getattr__(self, name):  # ships, era5 and the rest: the wrapped environment's
+        return getattr(self.env, name)
+
+    def sample(self, t: datetime, lat: float, lon: float):
+        from dataclasses import replace
+
+        state = self.env.sample(t, lat, lon)
+        if not self.tide.box.contains(lat, lon):
+            return state
+        c = self.tide.sample(t, lat, lon)
+        u, v = c["current_u"], c["current_v"]
+        if not (np.isfinite(u) and np.isfinite(v)):
+            return state
+        return replace(
+            state, current_u=state.current_u + float(u), current_v=state.current_v + float(v)
+        )
+
+
+def cornwall_tide(fetch: bool = True, max_tiles: int = 3) -> SmocSource:
+    """The hourly tidal stream in CORNWALL_BOX, cached under data/smoc/cornwall."""
+    return SmocSource("tide", CORNWALL_CACHE, CORNWALL_BOX, fetch=fetch, max_tiles=max_tiles)

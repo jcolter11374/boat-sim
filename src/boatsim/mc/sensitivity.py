@@ -75,7 +75,9 @@ class Variant:
     # Finish: (lat, lon) of a Microtransat target on the eastern line, "old_rule"
     # for the pre-#80 rule (any landfall in Europe, Azores included), or "europe"
     # for any landfall in Europe without the Azores (the Randolph team's scoring).
-    finish: tuple[float, float] | str | None = None
+    # (lat, lon, radius_km) is a plain circle anywhere (PointFinish): the Randolph
+    # team's Cornwall holding point, which is not on the Microtransat line.
+    finish: tuple[float, float] | tuple[float, float, float] | str | None = None
     # Hours a forecast detour must save before the base sends it (base="replan"
     # only; None keeps the policy default, 6 h). Land and keep-out detours
     # ignore it.
@@ -130,6 +132,44 @@ class OldRuleFinish:
         if distance_m(lat, lon, 38.5, -28.0) < 300_000.0:
             return True
         return any(a <= lat <= b and c <= lon <= d for a, b, c, d in _OLD_EUROPE_BOXES)
+
+
+@dataclass(frozen=True)
+class PointFinish:
+    """A plain circle round a point, for a goal that is not on the Microtransat eastern line
+    (the Randolph team's holding point off Cornwall, #50). Running ashore anywhere is still a
+    grounding, as in their plan B scoring; the silence limit from #80 still applies."""
+
+    lat: float
+    lon: float
+    radius_m: float
+
+    def reached(self, lat: float, lon: float) -> bool:
+        from boatsim.geo import distance_m
+
+        return distance_m(lat, lon, self.lat, self.lon) <= self.radius_m
+
+
+# The Randolph team's Hatteras to Cornwall plans (#50; their docs/Launch_Plan.md and
+# collab/runs_043a/plan_B.json, runs_043b/plan_B90.json in sheltonr2/drone-boat). All drop
+# 45 km off Hatteras and pass south of the Grand Banks; they differ in how far south of
+# the Isles of Scilly the approach runs, and in where the boat waits to be picked up.
+_HATTERAS = ((34.95, -75.35), (35.0, -74.9), (42.0, -48.0))
+_LIZARD_HOLD_30KM = (49.70, -5.20)  # 30 km south of the Lizard (plan B, 26 Nov 2026)
+_LIZARD_OFFING = (49.85, -5.20)  # 12 km south of the Lizard (the plan up to 26 Nov)
+# Their circle is 3 km. Ours is our autopilot's 5 km waypoint radius: it calls the last
+# waypoint reached there and would not close to 3 km.
+_HOLD_RADIUS_KM = 5.0
+
+
+def _cornwall(label: str, approach: tuple[tuple[float, float], ...], hold) -> Variant:
+    return Variant(
+        "finish rule",
+        f"Randolph team's Hatteras to Cornwall plan: {label}",
+        route=(*_HATTERAS, *approach, hold),
+        finish=(*hold, _HOLD_RADIUS_KM),
+        until=(11, 30),
+    )
 
 
 def _target(lat: float, lon: float, label: str) -> Variant:
@@ -191,6 +231,109 @@ VARIANTS: dict[str, Variant] = {
         finish="europe",
         until=(11, 30),
     ),
+    # For configs/randolph_rev_e1.yaml (and later revisions): their own route and goal,
+    # so their boat is scored on the voyage they plan and not on ours to Portugal.
+    "randolph_cornwall_old": _cornwall(
+        "as first planned, about 20 km south of Scilly, wait 12 km off the Lizard",
+        ((49.60, -7.20), (49.70, -6.40), (49.83, -5.80)),
+        _LIZARD_OFFING,
+    ),
+    "randolph_cornwall_b": _cornwall(
+        "plan B, 40 to 45 km south of Scilly, wait 30 km off the Lizard",
+        ((49.35, -7.20), (49.50, -6.40)),
+        _LIZARD_HOLD_30KM,
+    ),
+    "randolph_cornwall_b90": _cornwall(
+        "B90, about 90 km south of Scilly, wait 30 km off the Lizard",
+        ((48.90, -7.20), (49.10, -6.20)),
+        _LIZARD_HOLD_30KM,
+    ),
+    # The Randolph team's science payload (#50, 28 Nov 2026; their docs/Science_Payload.md),
+    # for configs/randolph_rev_f.yaml on plan B. They asked for what their run 043d left
+    # out: the drag of the mounts, weed catch and payload failures. Every number is
+    # worked out in docs/qa/randolph-science-payload-2026-12.md and is a GUESS there.
+    # Values are absolute, for Rev F: 28.7 kg, 0.78 m^2 wetted, 34.06 Wh a day.
+    **{
+        name: Variant(
+            "science payload",
+            label,
+            design=design,
+            route=(*_HATTERAS, (49.35, -7.20), (49.50, -6.40), _LIZARD_HOLD_30KM),
+            finish=(*_LIZARD_HOLD_30KM, _HOLD_RADIUS_KM),
+            until=(11, 30),
+            against="randolph_cornwall_b",
+        )
+        for name, label, design in (
+            (
+                "science_core",
+                "Core science (barometer, sea temperature, board), boss faired, cable hidden",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.784),
+                ),
+            ),
+            (
+                "science_core_bluff",
+                "Core science, boss not faired and its cable in the open flow",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.90),
+                ),
+            ),
+            (
+                "science_full",
+                "Full science (core, hydrophone flush in a pocket, AIS)",
+                (
+                    ("hull", "mass_kg", 29.0),
+                    ("electronics", "hotel_load_wh_per_day", 35.66),
+                    ("hull", "wetted_area_m2", 0.806),
+                ),
+            ),
+            (
+                "science_full_proud",
+                "Full science, hydrophone standing proud of the hull and catching weed",
+                (
+                    ("hull", "mass_kg", 29.0),
+                    ("electronics", "hotel_load_wh_per_day", 35.66),
+                    ("hull", "wetted_area_m2", 1.10),
+                    ("hazards", "entangle_per_day", 0.0034),
+                    ("hazards", "entangle_clear_per_day", 0.2),
+                ),
+            ),
+            (
+                "science_core_weed",
+                "Core science, and the cable gives weed something to hold",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.784),
+                    ("hazards", "entangle_per_day", 0.003),
+                    ("hazards", "entangle_clear_per_day", 0.2),
+                ),
+            ),
+            (
+                "science_core_fault",
+                "Core science, and a payload fault can take the main box with it",
+                (
+                    ("hull", "mass_kg", 28.82),
+                    ("electronics", "hotel_load_wh_per_day", 35.26),
+                    ("hull", "wetted_area_m2", 0.784),
+                    ("hazards", "electronics_per_day", 0.003),
+                ),
+            ),
+            (
+                "science_limit",
+                "The limit: 0.5 kg and 5 Wh a day of science, mounts faired",
+                (
+                    ("hull", "mass_kg", 29.2),
+                    ("electronics", "hotel_load_wh_per_day", 39.06),
+                    ("hull", "wetted_area_m2", 0.806),
+                ),
+            ),
+        )
+    },
     # Finish targets along the Microtransat eastern line (Maya, Nov 2026), each
     # sailed straight there (great circle, which passes north of the Azores).
     # Since the baseline also goes straight to 39.5N 13.5W, target_39_5n matches
@@ -368,7 +511,9 @@ VARIANTS: dict[str, Variant] = {
     ),
 }
 
-FIRST_BATCH = tuple(VARIANTS)
+# The default batch. The Randolph team's Cornwall route and science-payload rows
+# (December 2026) are asked for by name, so the default run costs what it did.
+FIRST_BATCH = tuple(k for k in VARIANTS if not k.startswith(("randolph_cornwall", "science_")))
 
 
 @dataclass(frozen=True)
@@ -512,6 +657,8 @@ class SensitivityVoyage(MonthlyVoyage):
             c.finish = OldRuleFinish()
         elif v.finish == "europe":
             c.finish = EuropeLandfallFinish()
+        elif v.finish is not None and len(v.finish) == 3:
+            c.finish = PointFinish(v.finish[0], v.finish[1], v.finish[2] * 1000.0)
         elif v.finish is not None:
             c.finish = FinishTarget(*v.finish)
         for attr, value in v.link:

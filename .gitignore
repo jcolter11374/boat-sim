@@ -19,6 +19,7 @@ data/traffic/*
 !data/land/
 data/land/*
 !data/land/land_mask_v1.npz
+!data/land/detail_cornwall_v2.npz
 # Pyodide reference runner (tools/pyodide)
 tools/pyodide/node_modules/
 tools/pyodide/package-lock.json

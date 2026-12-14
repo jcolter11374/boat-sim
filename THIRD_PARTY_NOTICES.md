@@ -21,7 +21,9 @@ and docs. `configs/randolph_rev_c.yaml` was written by the Randolph team in our
 format (their `designs/boat-sim/randolph_rev_c.yaml`, 10 Nov 2026, shared on #50) and is
 kept as they wrote it (apart from our model note and `tactician: false`), as is
 `configs/randolph_rev_e1.yaml` (their `designs/boat-sim/randolph_rev_e1.yaml`, 21 Nov 2026,
-shared on #50); the Rev C righting-arm curve and point masses in
+shared on #50) and `configs/randolph_rev_e3.yaml` (their `designs/boat-sim/randolph_rev_e3.yaml`,
+24 Nov 2026); `configs/randolph_rev_f.yaml` is our edit of that Rev E3 file with the three
+numbers their `docs/Design_RevF.md` gives; the Rev C righting-arm curve and point masses in
 `sea3d/src/motion.ts` come from their `docs/data/revC_gz_curve.csv` and
 `simulator/drone_sim/design.py`. The Boatyard's Randolph Rev B and Rev C
 starting designs (`sea3d/src/yard/bases.ts`) take their parts, prices and weights
@@ -261,3 +263,21 @@ stored in git. Resampled by us.
 Yesteryear by Astigmatic (from Google Fonts), used for the boat's painted name. As a modified
 version it is renamed, as the SIL Open Font License 1.1 asks for its Reserved Font Name; the
 licence text is `sea3d/public/fonts/OFL-Yesteryear.txt`.
+
+## Fine Cornwall coastline (issue #50)
+
+`data/land/detail_cornwall_v2.npz` is a land and hazard mask for west Cornwall and the Isles
+of Scilly (49.78-50.55N, 6.55-3.95W, 0.002 degree cells), built by
+`src/boatsim/runner/detail_coast.py` from the Randolph team's `docs/data/coast/detail_cornwall_v2.json`
+and the watch lines in their `collab/runs_043a/plan_B.json` (sheltonr2/drone-boat, MIT). Their file
+is made from:
+
+- OpenStreetMap shoreline, © OpenStreetMap contributors, ODbL 1.0. As a derived database the
+  mask is under the ODbL 1.0, separate from this repo's MIT code.
+- EMODnet Bathymetry Consortium (2024), EMODnet Digital Bathymetry (DTM), CC-BY 4.0: patches
+  shallower than 2 m.
+- UK Hydrographic Office, Wrecks and Obstructions, Open Government Licence v3.0: points and
+  areas in under 5 m of water. Contains public sector information licensed under the OGL v3.0.
+
+Not for navigation. Used only by the Cornwall approach study (`boatsim.mc.approach`), never by
+the game or the standard odds.

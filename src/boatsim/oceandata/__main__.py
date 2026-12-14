@@ -65,7 +65,13 @@ def main(argv: list[str] | None = None) -> None:
     sm = sub.add_parser("fetch-smoc", help="cache SMOC surface-current months (#73)")
     sm.add_argument("start", help="YYYY-MM")
     sm.add_argument("end", help="YYYY-MM")
-    sm.add_argument("--kind", choices=["model", "total"], default="model")
+    sm.add_argument("--kind", choices=["model", "total", "tide"], default="model")
+    sm.add_argument(
+        "--box",
+        choices=["gulf-stream", "cornwall"],
+        default="gulf-stream",
+        help="cornwall: the Western Approaches box, cached under data/smoc/cornwall",
+    )
     c = sub.add_parser("check-glorys", help="print size and Gulf Stream speed for a cached month")
     c.add_argument("month", help="YYYY-MM")
     s = sub.add_parser("sample", help="print the environment at one point")
@@ -111,7 +117,10 @@ def main(argv: list[str] | None = None) -> None:
         from boatsim.oceandata import smoc
 
         for y, m in _months(a.start, a.end):
-            path = smoc.fetch_month(y, m, a.kind)
+            if a.box == "cornwall":
+                path = smoc.fetch_month(y, m, a.kind, smoc.CORNWALL_CACHE, smoc.CORNWALL_BOX)
+            else:
+                path = smoc.fetch_month(y, m, a.kind)
             with xr.open_dataset(path) as ds:
                 speed = np.hypot(ds.current_u, ds.current_v)
                 print(
