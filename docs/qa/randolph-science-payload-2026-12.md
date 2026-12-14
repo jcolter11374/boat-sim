@@ -53,6 +53,48 @@ The weed and fault rows are "what if their rule is broken" cases. Their rules (n
 that catches weed, every payload behind its own fuse and switch) are meant to make both
 impossible; the rows show what the rules are worth.
 
-## Results
+## Results (run 49332757535)
 
-To be filled in from the run (see the PR and issue #50).
+Rev F (`configs/randolph_rev_f.yaml`), Hatteras to the hold on plan B, one launch every
+2 days from 1 April to 30 June, 2021 to 2025: 230 voyages per row, the same weather and
+the same luck for each, so each row is compared with plan B voyage by voyage. "Gained" is
+voyages that finish with the payload and not without; "lost" the reverse; "chance" is
+how likely a split that uneven is if the payload made no difference (sign test). Our
+model of their boat, not their simulator.
+
+| Row | Finished | Odds (95% range) | Gained | Lost | Chance | Median days | Lowest battery charge |
+|---|---|---|---|---|---|---|---|
+| Plan B, no payload | 100 of 230 | 43% (37 to 50) | | | | 109 | 75% |
+| `science_core`: core, boss faired, cable hidden | 97 | 42% (36 to 49) | 13 | 16 | 71% | 105 | 72% |
+| `science_core_bluff`: boss not faired, cable in the flow | 92 | 40% (34 to 46) | 12 | 20 | 22% | 115 | 66% |
+| `science_full`: core, flush hydrophone, AIS | 93 | 40% (34 to 47) | 12 | 19 | 28% | 110 | 66% |
+| `science_full_proud`: hydrophone proud, catching weed | 67 | 29% (24 to 35) | 7 | 40 | under 1% | 125 | 0% |
+| `science_core_weed`: core, cable holds weed | 95 | 41% (35 to 48) | 11 | 16 | 44% | 107 | 71% |
+| `science_core_fault`: a payload fault can take the main box | 89 | 39% (33 to 45) | 13 | 24 | 10% | 106 | 70% |
+| `science_limit`: 0.5 kg and 5 Wh a day, mounts faired | 90 | 39% (33 to 46) | 13 | 23 | 13% | 109 | 53% |
+
+Passage time, for voyages that finish both ways: the faired core costs nothing we can see
+(47 faster, 37 slower); the unfaired boss is slower in 57 of 80 (median 3.7 days); the
+proud hydrophone is slower in 54 of 60 (median 16.4 days).
+
+What it says:
+
+1. **The core payload, faired, is free in our model.** 97 against 100 finishes, and the
+   voyage-by-voyage split (13 gained, 16 lost) is what chance gives. Weight and power at
+   this size do not show.
+2. **Drag is what costs, not weight or power.** The same instruments with the boss left
+   bluff and the cable in the flow drop to 92 finishes and add about 4 days. That is not a
+   proven loss at 230 voyages (chance 22%), but the slower passage is clear.
+3. **A hydrophone standing proud of the hull is the one clear loss.** 67 finishes against
+   100, 40 voyages lost against 7 gained, 16 days slower, and it is the only row where the
+   battery runs flat (the boat is at sea longer and slower, so less sun per mile). The
+   flush hydrophone in a pocket costs about what the bluff boss does.
+4. **Their two rules are worth keeping.** Breaking "nothing that catches weed" with only a
+   cable costs little here (95), but breaking "every payload behind its own fuse and
+   switch" costs 11 finishes (89; 24 lost against 13 gained, chance 10%).
+5. **The 0.5 kg and 5 Wh a day limit is safe for power.** Lowest charge 53% against 75%;
+   the boat never runs low. Finishes 90 against 100 is suggestive, not proven (chance 13%).
+
+Limits: the drag figures are our estimates (see the working above), not tank or CFD
+numbers, and the weed rates for the "rule broken" rows are assumptions. 230 voyages can
+show a loss of about 8 points or more; smaller effects need more launches.
