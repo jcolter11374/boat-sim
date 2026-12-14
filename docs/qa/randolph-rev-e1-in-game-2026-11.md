@@ -32,7 +32,9 @@ Rev E1 is a third Randolph base, key `reve1`, beside `revc` and `revb`.
 
 - **How she rides** (`RANDOLPH_REVE1` in `motion.ts`): the weight (28.5 kg), waterline
   (106 mm) and GM (0.180 m) are theirs. They have published no Rev E1 righting-arm curve
-  or inertias, so those are Rev C5's, scaled by the GMs and the weights.
+  or inertias at first, so those were Rev C5's, scaled by the GMs and the weights. Since
+  14 Dec 2026 they are the team's own: `docs/data/revE1_gz_curve.csv` and
+  `designs/revE1_geometry.json` (posted on #50, 24 Nov), in `RANDOLPH_REVE1`.
 - **How she looks:** the 3D model is the Rev C5 one. Rev E1's visible changes (the weed
   fairing between fin and bulb, a thicker tail boom) are not drawn. The team has offered a
   3D file of Rev E1; we asked for a `.glb` on 23 Nov.
