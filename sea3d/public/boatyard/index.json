@@ -223,6 +223,28 @@
     "stock_pearson31_2-vane.monitor"
    ],
    "commit": "e6dc4c3"
+  },
+  {
+   "builds": [
+    "reve1",
+    "reve1-brain.two-box",
+    "reve1-drive.wing-thruster",
+    "reve1-rsol.deck-60w-rbat.lfp-384wh",
+    "reve1-rudder.single",
+    "reve1-tracker.none"
+   ],
+   "commit": "244d119"
+  },
+  {
+   "builds": [
+    "reve1",
+    "reve1-brain.two-box",
+    "reve1-drive.wing-thruster",
+    "reve1-rsol.deck-60w-rbat.lfp-384wh",
+    "reve1-rudder.single",
+    "reve1-tracker.none"
+   ],
+   "commit": "244d119"
   }
  ],
  "builds": [
@@ -3476,6 +3498,508 @@
      "start": "2020-06-15T12:00",
      "outcome": "lost",
      "days": 138.48
+    }
+   ]
+  },
+  {
+   "id": "reve1",
+   "boat": "Randolph Rev E1",
+   "label": "Randolph Rev E1, as built",
+   "note": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+   "options": {
+    "base": "reve1",
+    "drive": "wing",
+    "brain": "one-box",
+    "rudder": "twin",
+    "rsol": "deck-40w",
+    "rbat": "lfp-192wh",
+    "keel": "bulb-9kg",
+    "tracker": "yb3",
+    "sat": "rockblock-9603n",
+    "light": "hella-naviled-360",
+    "paint": "micron-csc",
+    "spares": "spares-full",
+    "cruise_w": 0
+   },
+   "current": false,
+   "odds": {
+    "voyages": 100,
+    "finished": 28,
+    "odds": 0.28,
+    "low95": 0.201,
+    "high95": 0.375,
+    "within_150": 28,
+    "median_days": 110.3,
+    "odds_unknown_10": 0.243,
+    "endings": {
+     "still at sea": 42,
+     "arrived": 28,
+     "taken or snagged by fishermen [near land]": 14,
+     "ran aground before the finish": 4,
+     "disqualified: silent too long": 3,
+     "electronics box dead: silent and uncontrolled [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.7 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 5.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.8 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.5 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 5.8 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.9 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.8 m) [open ocean]": 1
+    }
+   },
+   "replays": [
+    {
+     "file": "reve1/2020-04-01.json",
+     "start": "2020-04-01T12:00",
+     "outcome": "lost",
+     "days": 13.12
+    },
+    {
+     "file": "reve1/2020-04-15.json",
+     "start": "2020-04-15T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1/2020-05-01.json",
+     "start": "2020-05-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1/2020-05-15.json",
+     "start": "2020-05-15T12:00",
+     "outcome": "lost",
+     "days": 138.47
+    },
+    {
+     "file": "reve1/2020-06-01.json",
+     "start": "2020-06-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1/2020-06-15.json",
+     "start": "2020-06-15T12:00",
+     "outcome": "arrived",
+     "days": 125.71
+    }
+   ]
+  },
+  {
+   "id": "reve1-drive.wing-thruster",
+   "boat": "Randolph Rev E1",
+   "label": "Randolph Rev E1 + small motor",
+   "note": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+   "options": {
+    "base": "reve1",
+    "drive": "wing-thruster",
+    "brain": "one-box",
+    "rudder": "twin",
+    "rsol": "deck-40w",
+    "rbat": "lfp-192wh",
+    "keel": "bulb-9kg",
+    "tracker": "yb3",
+    "sat": "rockblock-9603n",
+    "light": "hella-naviled-360",
+    "paint": "micron-csc",
+    "spares": "spares-full",
+    "cruise_w": 5
+   },
+   "current": false,
+   "odds": {
+    "voyages": 100,
+    "finished": 65,
+    "odds": 0.65,
+    "low95": 0.553,
+    "high95": 0.736,
+    "within_150": 65,
+    "median_days": 73.5,
+    "odds_unknown_10": 0.577,
+    "endings": {
+     "arrived": 65,
+     "still at sea": 19,
+     "ran aground before the finish": 6,
+     "disqualified: silent too long": 3,
+     "taken or snagged by fishermen [near land]": 3,
+     "stuck inverted or keel lost (breaking seas, Hs 5.5 m) [open ocean]": 2,
+     "stuck inverted or keel lost (breaking seas, Hs 5.4 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 7.4 m) [open ocean]": 1
+    }
+   },
+   "replays": [
+    {
+     "file": "reve1-drive.wing-thruster/2020-04-01.json",
+     "start": "2020-04-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-drive.wing-thruster/2020-04-15.json",
+     "start": "2020-04-15T12:00",
+     "outcome": "lost",
+     "days": 69.44
+    },
+    {
+     "file": "reve1-drive.wing-thruster/2020-05-01.json",
+     "start": "2020-05-01T12:00",
+     "outcome": "aground",
+     "days": 137.76
+    },
+    {
+     "file": "reve1-drive.wing-thruster/2020-05-15.json",
+     "start": "2020-05-15T12:00",
+     "outcome": "arrived",
+     "days": 92.89
+    },
+    {
+     "file": "reve1-drive.wing-thruster/2020-06-01.json",
+     "start": "2020-06-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-drive.wing-thruster/2020-06-15.json",
+     "start": "2020-06-15T12:00",
+     "outcome": "arrived",
+     "days": 65.6
+    }
+   ]
+  },
+  {
+   "id": "reve1-brain.two-box",
+   "boat": "Randolph Rev E1",
+   "label": "Randolph Rev E1 + backup autopilot",
+   "note": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+   "options": {
+    "base": "reve1",
+    "drive": "wing",
+    "brain": "two-box",
+    "rudder": "twin",
+    "rsol": "deck-40w",
+    "rbat": "lfp-192wh",
+    "keel": "bulb-9kg",
+    "tracker": "yb3",
+    "sat": "rockblock-9603n",
+    "light": "hella-naviled-360",
+    "paint": "micron-csc",
+    "spares": "spares-full",
+    "cruise_w": 0
+   },
+   "current": false,
+   "odds": {
+    "voyages": 100,
+    "finished": 37,
+    "odds": 0.37,
+    "low95": 0.282,
+    "high95": 0.468,
+    "within_150": 37,
+    "median_days": 109.9,
+    "odds_unknown_10": 0.321,
+    "endings": {
+     "arrived": 37,
+     "still at sea": 23,
+     "taken or snagged by fishermen [near land]": 12,
+     "both electronics boxes dead: silent and uncontrolled [open ocean]": 10,
+     "ran aground before the finish": 9,
+     "disqualified: silent too long": 4,
+     "stuck inverted or keel lost (breaking seas, Hs 3.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 5.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.7 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.5 m) [open ocean]": 1,
+     "both electronics boxes dead: silent and uncontrolled [near land]": 1
+    }
+   },
+   "replays": [
+    {
+     "file": "reve1-brain.two-box/2020-04-01.json",
+     "start": "2020-04-01T12:00",
+     "outcome": "lost",
+     "days": 13.12
+    },
+    {
+     "file": "reve1-brain.two-box/2020-04-15.json",
+     "start": "2020-04-15T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-brain.two-box/2020-05-01.json",
+     "start": "2020-05-01T12:00",
+     "outcome": "lost",
+     "days": 3.92
+    },
+    {
+     "file": "reve1-brain.two-box/2020-05-15.json",
+     "start": "2020-05-15T12:00",
+     "outcome": "disqualified",
+     "days": 64.26
+    },
+    {
+     "file": "reve1-brain.two-box/2020-06-01.json",
+     "start": "2020-06-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-brain.two-box/2020-06-15.json",
+     "start": "2020-06-15T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    }
+   ]
+  },
+  {
+   "id": "reve1-rudder.single",
+   "boat": "Randolph Rev E1",
+   "label": "Randolph Rev E1, one rudder",
+   "note": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+   "options": {
+    "base": "reve1",
+    "drive": "wing",
+    "brain": "one-box",
+    "rudder": "single",
+    "rsol": "deck-40w",
+    "rbat": "lfp-192wh",
+    "keel": "bulb-9kg",
+    "tracker": "yb3",
+    "sat": "rockblock-9603n",
+    "light": "hella-naviled-360",
+    "paint": "micron-csc",
+    "spares": "spares-full",
+    "cruise_w": 0
+   },
+   "current": false,
+   "odds": {
+    "voyages": 100,
+    "finished": 26,
+    "odds": 0.26,
+    "low95": 0.184,
+    "high95": 0.354,
+    "within_150": 26,
+    "median_days": 115.2,
+    "odds_unknown_10": 0.226,
+    "endings": {
+     "still at sea": 48,
+     "arrived": 26,
+     "taken or snagged by fishermen [near land]": 8,
+     "ran aground before the finish": 6,
+     "disqualified: silent too long": 4,
+     "electronics box dead: silent and uncontrolled [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 5.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.9 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.7 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 6.5 m) [near land]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.8 m) [open ocean]": 1
+    }
+   },
+   "replays": [
+    {
+     "file": "reve1-rudder.single/2020-04-01.json",
+     "start": "2020-04-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rudder.single/2020-04-15.json",
+     "start": "2020-04-15T12:00",
+     "outcome": "aground",
+     "days": 121.29
+    },
+    {
+     "file": "reve1-rudder.single/2020-05-01.json",
+     "start": "2020-05-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rudder.single/2020-05-15.json",
+     "start": "2020-05-15T12:00",
+     "outcome": "lost",
+     "days": 138.47
+    },
+    {
+     "file": "reve1-rudder.single/2020-06-01.json",
+     "start": "2020-06-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rudder.single/2020-06-15.json",
+     "start": "2020-06-15T12:00",
+     "outcome": "lost",
+     "days": 113.65
+    }
+   ]
+  },
+  {
+   "id": "reve1-rsol.deck-60w-rbat.lfp-384wh",
+   "boat": "Randolph Rev E1",
+   "label": "Randolph Rev E1, bigger panels and battery",
+   "note": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+   "options": {
+    "base": "reve1",
+    "drive": "wing",
+    "brain": "one-box",
+    "rudder": "twin",
+    "rsol": "deck-60w",
+    "rbat": "lfp-384wh",
+    "keel": "bulb-9kg",
+    "tracker": "yb3",
+    "sat": "rockblock-9603n",
+    "light": "hella-naviled-360",
+    "paint": "micron-csc",
+    "spares": "spares-full",
+    "cruise_w": 0
+   },
+   "current": false,
+   "odds": {
+    "voyages": 100,
+    "finished": 31,
+    "odds": 0.31,
+    "low95": 0.228,
+    "high95": 0.406,
+    "within_150": 31,
+    "median_days": 117.1,
+    "odds_unknown_10": 0.268,
+    "endings": {
+     "still at sea": 44,
+     "arrived": 31,
+     "taken or snagged by fishermen [near land]": 10,
+     "ran aground before the finish": 5,
+     "disqualified: silent too long": 3,
+     "electronics box dead: silent and uncontrolled [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 5.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.8 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.9 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.0 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 6.3 m) [open ocean]": 1
+    }
+   },
+   "replays": [
+    {
+     "file": "reve1-rsol.deck-60w-rbat.lfp-384wh/2020-04-01.json",
+     "start": "2020-04-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rsol.deck-60w-rbat.lfp-384wh/2020-04-15.json",
+     "start": "2020-04-15T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rsol.deck-60w-rbat.lfp-384wh/2020-05-01.json",
+     "start": "2020-05-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rsol.deck-60w-rbat.lfp-384wh/2020-05-15.json",
+     "start": "2020-05-15T12:00",
+     "outcome": "lost",
+     "days": 138.47
+    },
+    {
+     "file": "reve1-rsol.deck-60w-rbat.lfp-384wh/2020-06-01.json",
+     "start": "2020-06-01T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    },
+    {
+     "file": "reve1-rsol.deck-60w-rbat.lfp-384wh/2020-06-15.json",
+     "start": "2020-06-15T12:00",
+     "outcome": "timeout",
+     "days": 150.0
+    }
+   ]
+  },
+  {
+   "id": "reve1-tracker.none",
+   "boat": "Randolph Rev E1",
+   "label": "Randolph Rev E1, no backup tracker",
+   "note": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+   "options": {
+    "base": "reve1",
+    "drive": "wing",
+    "brain": "one-box",
+    "rudder": "twin",
+    "rsol": "deck-40w",
+    "rbat": "lfp-192wh",
+    "keel": "bulb-9kg",
+    "tracker": "none",
+    "sat": "rockblock-9603n",
+    "light": "hella-naviled-360",
+    "paint": "micron-csc",
+    "spares": "spares-full",
+    "cruise_w": 0
+   },
+   "current": false,
+   "odds": {
+    "voyages": 100,
+    "finished": 27,
+    "odds": 0.27,
+    "low95": 0.193,
+    "high95": 0.364,
+    "within_150": 27,
+    "median_days": 115.9,
+    "odds_unknown_10": 0.234,
+    "endings": {
+     "arrived": 27,
+     "electronics box dead: silent and uncontrolled [open ocean]": 24,
+     "disqualified: silent too long": 20,
+     "still at sea": 12,
+     "taken or snagged by fishermen [near land]": 7,
+     "electronics box dead: silent and uncontrolled [near land]": 3,
+     "ran aground before the finish": 2,
+     "stuck inverted or keel lost (breaking seas, Hs 3.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.4 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 5.6 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 4.8 m) [open ocean]": 1,
+     "stuck inverted or keel lost (breaking seas, Hs 3.7 m) [open ocean]": 1
+    }
+   },
+   "replays": [
+    {
+     "file": "reve1-tracker.none/2020-04-01.json",
+     "start": "2020-04-01T12:00",
+     "outcome": "lost",
+     "days": 12.94
+    },
+    {
+     "file": "reve1-tracker.none/2020-04-15.json",
+     "start": "2020-04-15T12:00",
+     "outcome": "disqualified",
+     "days": 101.01
+    },
+    {
+     "file": "reve1-tracker.none/2020-05-01.json",
+     "start": "2020-05-01T12:00",
+     "outcome": "lost",
+     "days": 3.92
+    },
+    {
+     "file": "reve1-tracker.none/2020-05-15.json",
+     "start": "2020-05-15T12:00",
+     "outcome": "lost",
+     "days": 138.47
+    },
+    {
+     "file": "reve1-tracker.none/2020-06-01.json",
+     "start": "2020-06-01T12:00",
+     "outcome": "lost",
+     "days": 17.12
+    },
+    {
+     "file": "reve1-tracker.none/2020-06-15.json",
+     "start": "2020-06-15T12:00",
+     "outcome": "timeout",
+     "days": 150.0
     }
    ]
   },

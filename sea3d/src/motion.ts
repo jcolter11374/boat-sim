@@ -302,23 +302,42 @@ export const RANDOLPH_REVC: HullParams = {
 };
 
 // --- Randolph team Rev E1 (drone-boat designs/boat-sim/randolph_rev_e1.yaml, MIT) ---
-// Their current design (21 Nov 2026): Rev C5's hull, wing and keel with a bilge pump,
-// sealed servos, a weed fairing and a stouter tail boom. 28.5 kg all up, waterline
-// 0.106 m above the bottom, GM 0.180 m (their docs/Design_RevE.md). They publish no
-// Rev E1 GZ curve or inertias yet, so those are GUESSES from Rev C5: its GZ curve
-// scaled by the two GMs, its inertias scaled by the weights, its CG position kept.
+// Their current design when it came in (21 Nov 2026): Rev C5's hull, wing and keel with a
+// bilge pump, sealed servos, a weed fairing and a stouter tail boom. 28.5 kg all up,
+// waterline 0.106 m above the bottom, GM 0.180 m.
+// The righting-arm curve and the inertias are THEIRS, from their simulator (#50, 24 Nov
+// 2026): docs/data/revE1_gz_curve.csv (heel 0 to 180 deg, wing feathered) and
+// designs/revE1_geometry.json (28.52 kg; CG 0.817 m aft of the bow and 0.023 m below the
+// hull-bottom datum; about the CG Ixx 2.931, Iyy 5.346, Izz 2.465, Ixz -0.431 kg m^2).
+// Until then they were Rev C5's, scaled. Their file has -0.0003 m at 0 deg and +0.0003 m
+// at 180 deg; both are 0 here, as gz() mirrors the table for the other side. Rev E3's
+// files are the same. Rev F (28.7 kg, a camera on the stern post) has none of its own yet.
 export const REVE1_GM = 0.18;
 const REVE1_WATERLINE = 0.106;
+export const REVE1_CG_BELOW_BOTTOM = 0.023; // their CG, below the hull-bottom datum
+export const REVE1_CG_AFT_OF_BOW = 0.817;
+const reve1Gz: [number, number][] = [
+  [0, 0.0], [5, 0.0154], [10, 0.031], [15, 0.0465], [20, 0.0617], [25, 0.0766], [30, 0.0911], [35, 0.1052],
+  [40, 0.1183], [45, 0.1293], [50, 0.1381], [55, 0.1449], [60, 0.1497], [65, 0.1521], [70, 0.1532], [75, 0.1531],
+  [80, 0.1527], [85, 0.1645], [90, 0.1674], [95, 0.2671], [100, 0.3413], [105, 0.3537], [110, 0.3493], [115, 0.3373],
+  [120, 0.3202], [125, 0.2991], [130, 0.2749], [135, 0.2483], [140, 0.2202], [145, 0.1907], [150, 0.1604],
+  [155, 0.1298], [160, 0.0996], [165, 0.071], [170, 0.045], [175, 0.0224], [180, 0.0],
+];
+export const REVE1_IXX = 2.931;
+export const REVE1_IYY = 5.346;
+export const REVE1_IZZ = 2.465; // not used yet (no yaw model)
+export const REVE1_IXZ = -0.431; // not used yet (no yaw model)
 export const RANDOLPH_REVE1: HullParams = {
   ...RANDOLPH_REVC,
   name: "Randolph Rev E1",
   mass: 28.5,
-  gzTable: revcGz.map(([a, gz]) => [a, +((gz * REVE1_GM) / REVC_GM).toFixed(4)]),
-  rollInertia: (REVC_IXX * 28.5) / 26.9,
-  pitchInertia: (REVC_IYY * 28.5) / 26.9,
-  cgBelowWaterline: REVE1_WATERLINE + REVC_CG_BELOW_BOTTOM,
+  gzTable: reve1Gz,
+  rollInertia: REVE1_IXX, // their Ixx about the CG
+  pitchInertia: REVE1_IYY, // their Iyy about the CG
+  cgBelowWaterline: REVE1_WATERLINE + REVE1_CG_BELOW_BOTTOM,
+  cgX: REVE1_CG_AFT_OF_BOW,
   source:
-    "drone-boat designs/boat-sim/randolph_rev_e1.yaml (mass), docs/Design_RevE.md (waterline, GM); GZ curve, inertias and CG scaled from Rev C5 (GUESS)",
+    "drone-boat designs/boat-sim/randolph_rev_e1.yaml (mass), docs/data/revE1_gz_curve.csv (GZ), designs/revE1_geometry.json (inertias and CG)",
 };
 
 // --- Stock vessels (Theo, configs/stock_*.yaml) ---------------------------------
