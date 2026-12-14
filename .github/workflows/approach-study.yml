@@ -6,11 +6,6 @@
 # step in its log. Uses the Copernicus secrets for currents; GitHub masks them in logs.
 name: Cornwall approach study
 on:
-  # TEMPORARY: a new workflow can't be started by hand until it is on main, so this
-  # one push starts the first full run from the branch. Removed in the next commit.
-  push:
-    branches: ["claude/randolph-cornwall-route"]
-    paths: [".github/workflows/approach-study.yml"]
   workflow_dispatch:
     inputs:
       first_year:
