@@ -83,7 +83,7 @@ LABEL_NAMES = {
 MODEL_NOTE = {
     "revc": "Our model of the Randolph team's Rev C5, from their published design.",
     "revb": "Our model of the Randolph team's earlier Rev B, from their published design.",
-    "reve1": "Our model of the Randolph team's current Rev E1, from the file they wrote for us. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
+    "reve1": "Our model of the Randolph team's current design at Rev E1, from the file they wrote for us. Their later Rev E3 and Rev F (stock solar panels, a new modem, a camera) sail the same in their own runs. It leaves out their bilge pump, tail detent, backup controller and weed-shedding manoeuvre.",
     "stock_pearson31_2": "Our model of Randolph and Becky's own boat, from Pearson's published specs.",
     "stock_cruiser31": "Our model, from Beneteau's published specs and an ORC certificate.",
 }
