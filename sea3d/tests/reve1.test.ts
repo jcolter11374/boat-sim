@@ -52,5 +52,16 @@ test("Rev E1 rides like a slightly heavier Rev C5, and can race", () => {
   const at = (h: typeof RANDOLPH_REVC, deg: number) => h.gzTable.find(([a]) => a === deg)![1];
   assert.ok(at(RANDOLPH_REVE1, 20) < at(RANDOLPH_REVC, 20) && at(RANDOLPH_REVE1, 20) > 0.9 * at(RANDOLPH_REVC, 20));
   assert.ok(at(RANDOLPH_REVE1, 120) > 0, "still rights itself from upside down");
+  // Their own curve and inertias (#50, 24 Nov 2026), no longer Rev C5's scaled.
+  assert.equal(at(RANDOLPH_REVE1, 5), 0.0154);
+  assert.equal(at(RANDOLPH_REVE1, 105), 0.3537, "largest righting arm 0.354 m at 105 degrees");
+  assert.ok(Math.abs(at(RANDOLPH_REVE1, 5) / Math.sin((5 * Math.PI) / 180) - 0.18) < 0.005, "GM 0.180 m");
+  assert.equal(RANDOLPH_REVE1.rollInertia, 2.931);
+  assert.equal(RANDOLPH_REVE1.pitchInertia, 5.346);
+  assert.ok(Math.abs(RANDOLPH_REVE1.cgBelowWaterline - 0.129) < 1e-9, "CG 23 mm below the hull bottom, 129 mm below the waterline");
+  assert.equal(RANDOLPH_REVE1.cgX, 0.817);
+  assert.equal(at(RANDOLPH_REVE1, 0), 0);
+  assert.equal(at(RANDOLPH_REVE1, 180), 0);
+  assert.match(RANDOLPH_REVE1.source, /revE1_gz_curve\.csv/);
   assert.deepEqual(racePick("kayak,reve1", "1", null), { a: {}, b: { base: "reve1" }, launch: 1, breakdowns: true });
 });
