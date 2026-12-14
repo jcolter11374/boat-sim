@@ -58,6 +58,10 @@ test("Rev E1 rides like a slightly heavier Rev C5, and can race", () => {
   assert.ok(Math.abs(at(RANDOLPH_REVE1, 5) / Math.sin((5 * Math.PI) / 180) - 0.18) < 0.005, "GM 0.180 m");
   assert.equal(RANDOLPH_REVE1.rollInertia, 2.931);
   assert.equal(RANDOLPH_REVE1.pitchInertia, 5.346);
+  assert.ok(Math.abs(RANDOLPH_REVE1.cgBelowWaterline - 0.129) < 1e-9, "CG 23 mm below the hull bottom, 129 mm below the waterline");
+  assert.equal(RANDOLPH_REVE1.cgX, 0.817);
+  assert.equal(at(RANDOLPH_REVE1, 0), 0);
+  assert.equal(at(RANDOLPH_REVE1, 180), 0);
   assert.match(RANDOLPH_REVE1.source, /revE1_gz_curve\.csv/);
   assert.deepEqual(racePick("kayak,reve1", "1", null), { a: {}, b: { base: "reve1" }, launch: 1, breakdowns: true });
 });
