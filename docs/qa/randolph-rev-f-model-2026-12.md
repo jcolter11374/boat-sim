@@ -15,7 +15,7 @@ to be brought up to date. This changes how the boat looks only: no sailing numbe
   triangles to 959. The camera board inside the cup is left out.
 - **Which way the camera looks.** Their Rev F write-up says the camera looks aft. Their 3D
   model, and its own part note ("looking forward and 10 deg down"), put the cup ahead of the
-  post with the window at its forward end. We copied the model as published. If they turn the
+  post with the window facing forward, 12 mm inside the cup's hood. We copied the model as published. If they turn the
   pod round, running the script again will follow.
 - **Solar panels.** Since their Rev E3 the boat carries two stock 10 W panels, 380 x 250 mm, at
   670 to 1050 mm and 1090 to 1470 mm from the bow. Ours were 420 x 280 and 400 x 280. Both the
@@ -35,6 +35,17 @@ not at quite the same angle (the script's drag coasts), so compare the parts, no
 
 The same model is shown for every Randolph revision in the game (Rev B, C5, E1 and later), as
 before, so the older revisions also show the camera pod.
+
+## When their boat changes again
+
+```
+git clone --depth 1 https://github.com/sheltonr2/drone-boat /tmp/drone-boat
+python sea3d/scripts/randolph_fittings.py /tmp/drone-boat/build-files/viewer/model.json
+python sea3d/blender/build_randolph.py sea3d/public/models/randolph.glb
+```
+
+New parts need a line in the script's `PICK` table, and the version in
+`tests/randolphLook.test.ts` needs changing to match.
 
 ## Cost
 

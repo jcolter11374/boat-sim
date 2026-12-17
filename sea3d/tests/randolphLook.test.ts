@@ -87,6 +87,7 @@ test("the fittings add few things to draw, and move with the right part", () => 
 });
 
 test("the Randolph boat carries their Rev F camera pod and Rev E3 solar panels", () => {
+  // Change this when the fittings are made again from a later revision of their model.
   assert.equal(file.their_version, "F");
   // The pod: clamp P28 round the stern post, housing P29 ahead of it, the window at its forward end.
   const box = (id: string) => {
