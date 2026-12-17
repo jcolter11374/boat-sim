@@ -98,6 +98,27 @@ export function handBackNote(km: number): string {
   return `Navigator's note: for the next 4 days the forecast favours the autopilot over your order (about ${n} km better against the ghost). To hand her back, open Orders.`;
 }
 
+/** The first time in a spell of steering yourself that the forecast puts the autopilot ahead, the clock
+ * stops and asks (playtest, 17 Dec 2026: a first-time player pressed an arrow key once, as the steering
+ * tip says, and sailed 58 days on that one heading past 18 of the notes above, onto the Canary Islands).
+ * keep: your order in words ("your 100°"). */
+export function handBackCard(km: number, keep: string): { text: string; back: string; keep: string } {
+  const n = Math.max(5, Math.round(Math.abs(km) / 5) * 5);
+  return {
+    text: `Navigator's check: she is still on ${keep}, not on the autopilot. For the next 4 days the forecast favours the autopilot (about ${n} km better against the ghost). Hand her back?`,
+    back: "Hand her back to the autopilot (same as the ghost)",
+    keep: `Keep ${keep}`,
+  };
+}
+/** After that the note, and not every day: once per forecast look-ahead (4 days). */
+export const HAND_BACK_NOTE_GAP_H = 96;
+/** What to say when you steer and the forecast favours the autopilot: the card once per spell of your
+ * own orders (asked: already asked this spell), then the note, at most every HAND_BACK_NOTE_GAP_H. */
+export function handBackSay(asked: boolean, h: number, lastToldH: number): "card" | "note" | null {
+  if (!asked) return "card";
+  return h - lastToldH >= HAND_BACK_NOTE_GAP_H ? "note" : null;
+}
+
 /** The night call may follow a push this soon (hours): the push is what runs the battery down,
  * so "night is coming and she is low" must not wait out the usual two quiet days after it. */
 export const NIGHT_AFTER_PUSH_H = 12;

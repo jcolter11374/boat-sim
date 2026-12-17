@@ -183,6 +183,7 @@ export function callName(label: string): string {
     [/^Stay on (.*)/i, "Stayed on $1"],
     [/^Hand her back (.*)/i, "Handed her back $1"],
     [/^Keep (\d+% power)/i, "Kept $1"],
+    [/^Keep (your \d+°|the planned route|straight at the finish)/i, "Kept $1"],
     [/^Let the autopilot decide/i, "Let the autopilot decide"],
   ];
   for (const [re, to] of past) if (re.test(head)) return head.replace(re, to);
@@ -190,12 +191,26 @@ export function callName(label: string): string {
 }
 
 /** Where this leaves you: one line that turns the result into a reason to go again. `rate` is the build's finish rate, 0-1, if known. */
-export function leaves(c: Card, rate: number | null, boatName = "This build", started = true): string {
+/** Hours before the same event note may come again: the log can name one thing twice (6 hours), and a
+ * thing that happens every day ("Battery ran flat") is told three times, then once every four days. */
+export const repeatGapH = (told: number): number => (told < 3 ? 6 : 96);
+
+/** A list with repeats folded: ["eased off for the night", "eased off for the night"] reads "eased off for the night twice". */
+export function countedList(items: readonly string[]): string[] {
+  const n = new Map<string, number>();
+  for (const i of items) n.set(i, (n.get(i) ?? 0) + 1);
+  return [...n].map(([i, k]) => (k === 1 ? i : k === 2 ? `${i} twice` : `${i} ${k} times`));
+}
+
+/** ownOrder: she ended on an order of yours, not on the autopilot. */
+export function leaves(c: Card, rate: number | null, boatName = "This build", started = true, ownOrder = false): string {
   if (!started) return rate === null ? "This one never reached the start, so it doesn't count as a race." : `${boatName} finishes ${Math.round(rate * 100)}% of launches. This one never reached the start, so it doesn't count as a race.`;
   if (rate === null) return c.boat.outcome === "arrived" ? "One voyage is one roll of the dice. Try another launch day to see more." : "One voyage is one roll of the dice. Play again, or try another launch day.";
   const pct = `${Math.round(rate * 100)}%`;
   const base = `${boatName} finishes ${pct} of launches.`;
   if (c.boat.outcome === "arrived") return `${base} This was one of them.`;
+  // Not luck: the ghost got there on the autopilot and she was lost on an order of yours.
+  if (ownOrder && c.ghost.outcome === "arrived") return `${base} The ghost made it on the autopilot; she was lost on your own order. Next time, hand her back in Orders when the navigator says the autopilot looks better.`;
   if (rate >= 0.5) return `${base} This was one of the unlucky ones.`;
   return `${base} Try another design in the Boatyard?`;
 }

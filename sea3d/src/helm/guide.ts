@@ -106,8 +106,8 @@ export function tipWords(tip: Exclude<TipId, "goal">, touch = false): Tip {
   return {
     head: "You can steer her yourself, any time.",
     body: touch
-      ? "Open Orders, on the left, to turn her yourself or hand her back to the autopilot. More decisions are coming."
-      : "Press \u2190 or \u2192 to turn her: that takes her off the autopilot. Space pauses. The Orders panel on the left hands her back. More decisions are coming.",
+      ? "Open Orders, on the left, to turn her yourself. She then keeps going that way until you hand her back to the autopilot there. More decisions are coming."
+      : "Press \u2190 or \u2192 to turn her: that takes her off the autopilot. Space pauses. She then keeps going that way until you hand her back: the Orders panel on the left has the button. More decisions are coming.",
   };
 }
 

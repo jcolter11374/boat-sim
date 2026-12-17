@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { EASE_POWER, PUSH_LEVELS, SUNRISE_GHI, morningPower, handBackNote, nightLine, nightOpener, pickPush, powerAfter, pushCard, pushHeading, pushOrders, worthAskingAgain } from "../src/helm/powerCall.ts";
+import { EASE_POWER, PUSH_LEVELS, SUNRISE_GHI, morningPower, HAND_BACK_NOTE_GAP_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, powerAfter, pushCard, pushHeading, pushOrders, worthAskingAgain } from "../src/helm/powerCall.ts";
 
 const sail = (lead_km: number, soc_min: number, power?: number) => ({ hours: 96, stw: 1, soc: 0, km: 400, outcome: "at_sea", lead_km, soc_min, power });
 
@@ -86,4 +86,15 @@ test("handing her back after a push puts the panel's power back to what it was",
   assert.equal(powerAfter("auto", 0.4, null), 0.4, "no push: nothing to put back");
   assert.equal(powerAfter(95, 0.5, 0.25), 0.5, "an order of your own keeps the power asked for");
   assert.equal(powerAfter("finish", 0.1, 0.25), 0.1, "easing off for the night is still your order");
+});
+
+test("steering yourself with the autopilot forecast ahead: asked once, then a note every 4 days (playtest, 17 Dec)", () => {
+  assert.equal(handBackSay(false, 200, -Infinity), "card", "the first time in a spell of your own orders the clock stops and asks");
+  assert.equal(handBackSay(true, 224, 200), null, "a day later: nothing, she was asked");
+  assert.equal(handBackSay(true, 200 + HAND_BACK_NOTE_GAP_H, 200), "note", "four days on: the note");
+  const c = handBackCard(113, "your 100°");
+  assert.match(c.text, /^Navigator's check: she is still on your 100°, not on the autopilot\./);
+  assert.match(c.text, /about 115 km better against the ghost\)\. Hand her back\?$/);
+  assert.equal(c.back, "Hand her back to the autopilot (same as the ghost)");
+  assert.equal(c.keep, "Keep your 100°");
 });

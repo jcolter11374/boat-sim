@@ -90,7 +90,8 @@ import { OPTION_COLOURS, drawCallMap, type LandMask, type Line } from "./helm/ca
 import { bundleUrl, loadChallenges, startLabel, type Challenge } from "./helm/challenges";
 import { CALLS, HONEST, briefing, callAllowed, callToast, goalChip, missionHead, starsText, type Stars } from "./helm/mission";
 import { START_H, knockdownNote } from "./helm/roughStart";
-import { EASE_POWER, MOTORS_STOP_SOC, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackNote, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
+import { countedList, repeatGapH } from "./helm/story";
+import { EASE_POWER, MOTORS_STOP_SOC, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
 import { afterBlow, backWords, SLOW_POWER, stormKeep, stormNote, type Slowed } from "./helm/stormCall";
 import { escFoot, escPick, type EscWhy } from "./helm/escChoice";
 import { loadPorts, portHint, portName } from "./helm/ports";
@@ -790,6 +791,7 @@ async function setOrder(h: Heading, p = power): Promise<void> {
   // Every order counts, whatever it says: the slider and the arrow keys write `order` and `power`
   // before they get here, so "did it change?" cannot be told from them (review of #660).
   orderSeq++;
+  if (h === "auto") handBackAsked = false; // the next spell of her own orders is asked about afresh
   // Back on the autopilot after a push: the panel's power goes back to what it was (helm/powerCall.ts).
   p = powerAfter(h, p, powerBeforePush);
   if (h === "auto" && powerBeforePush !== null) {
@@ -1016,9 +1018,10 @@ function showOrder(): void {
       ? WATCH ? "The autopilot is steering." : "Autopilot steering, like the ghost"
       : order === "finish"
         ? "Aiming at the finish"
-        : order === "route" ? "Following the route" : `Steering ${String(Math.round(order)).padStart(3, "0")}°`;
+        : order === "route" ? "Following the route" : `Steering ${String(Math.round(order)).padStart(3, "0")}°${mode === "base" || WATCH ? "" : ", until you change it"}`;
   $("c-orderv").textContent = linkCut ? "No link" : document.body.classList.contains("at-wheel") ? "At the wheel" : order === "auto" ? "Autopilot" : order === "finish" ? "To the finish" : order === "route" ? "The route" : `Steer ${String(Math.round(order)).padStart(3, "0")}°`;
   $("b-auto").setAttribute("aria-pressed", String(order === "auto"));
+  $("b-auto").textContent = order === "auto" ? "Autopilot" : "Hand back to the autopilot";
   $("b-auto").hidden = mode === "base"; // base can't hand the boat to the ghost's autopilot
   $("b-finish").setAttribute("aria-pressed", String(order === "finish"));
   // On autopilot the autopilot sets its own power, as it does for the ghost.
@@ -1485,8 +1488,9 @@ function newEvents(): void {
       const text = cut ? NO_LINK_WORDS[cut] : knockedAtStart(e, who) ?? describeEvent(e, who === "boat" ? "your boat" : "the ghost");
       // The log can name one failure twice (the part, then what it means): one note is enough.
       const key = `${who} ${text}`;
-      if (lastNote[key] !== undefined && e.h - lastNote[key] < 6) continue;
+      if (lastNote[key] !== undefined && e.h - lastNote[key] < repeatGapH(noteCount[key] ?? 0)) continue;
       lastNote[key] = e.h;
+      noteCount[key] = (noteCount[key] ?? 0) + 1;
       (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
       if (who === "boat" && hour - e.h < 3) moment(e);
     }
@@ -1495,6 +1499,7 @@ function newEvents(): void {
   shownEvents.ghost = evs.ghost.length;
 }
 const lastNote: Record<string, number> = {};
+const noteCount: Record<string, number> = {};
 
 // ---------- "Sound on?" (#334) ----------
 // No autoplay, ever; but sound sells the sea, and it's easy to miss the button. So once you
@@ -3040,7 +3045,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
     const was = Math.round(streamCall.lead);
     const where = Math.abs(km) < 1 ? "level with the ghost" : `${Math.abs(km).toLocaleString()} km ${km > 0 ? "ahead of" : "behind"} the ghost`;
     // One number, and no credit to the Stream for a later call's doing: fold the later calls in.
-    const later = streamCall.later;
+    const later = countedList(streamCall.later);
     const also = later.length ? ` You also ${later.length > 1 ? `${later.slice(0, -1).join(", ")} and ${later[later.length - 1]}` : later[0]}.` : "";
     const span = `${Math.round((streamCall.after ?? 72) / 24)} days`;
     const text = later.length ? `${streamCall.since ?? "Since the Stream"}: ${where} after ${span}.${also}` : streamCall.now ? `${streamCall.now}: she's now ${where}.` : `${streamCall.chose}: ${where} after ${span}.`;
@@ -3157,6 +3162,9 @@ let lastCallH = -Infinity; // the first call of a voyage is never held back
 let lastCallKind = ""; // the night call may follow a push sooner than the usual gap (helm/powerCall.ts)
 /** The forecast gain (days) of the last push you said "stay" to: only a clearly better one asks again. */
 let pushTurnedDown: number | null = null;
+/** "The forecast favours the autopilot": asked once per spell of your own orders, then a note every 4 days (helm/powerCall.ts). */
+let handBackAsked = false;
+let handBackToldH = -Infinity;
 let routeLookedH = -Infinity;
 let callCount = 0;
 /** Hours of quiet before the next route check: 72 to 120, fixed by the voyage and the call count. */
@@ -3308,8 +3316,34 @@ function maybeRouteCheck(st: Status): boolean {
     // put under 90 km ahead lost on the median (34 km from day 15 on), as the autopilot re-routes all the time.
     if (!(better && !ask) && !ask && order !== "auto" && pace > 1 && (auto.lead_km - now.lead_km) / pace >= ROUTE_GAIN_DAYS) {
       // Steering yourself and the autopilot now looks better, at no price: a note, not a question.
-      const text = handBackNote(auto.lead_km - now.lead_km);
-      whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.info));
+      const km = auto.lead_km - now.lead_km;
+      const say = handBackSay(handBackAsked, h, handBackToldH);
+      if (say === "card") {
+        // The first time in a spell of her own orders it is a question (helm/powerCall.ts): notes alone were sailed past.
+        handBackAsked = true;
+        handBackToldH = h;
+        lastCallH = h;
+        lastCallKind = "handback";
+        callCount++;
+        page.decisions.push({ kind: "handback", day: st.day });
+        const words = handBackCard(km, orderWords(order));
+        const d: Decision = {
+          kind: "handback",
+          text: words.text,
+          choices: [
+            { label: words.back, title: "The autopilot steers, as it does for the ghost", act: () => setOrder("auto"), order: { heading: "auto" } },
+            { label: words.keep, title: "Carry on as you are", act: () => undefined, order: mine, esc: "keep" },
+          ],
+        };
+        const view: Outlook = { ...o, orders: [auto, now] };
+        askAt(() => showDecision(d, view, [true, true]));
+        return;
+      }
+      if (say === "note") {
+        handBackToldH = h;
+        const text = handBackNote(km);
+        whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.info));
+      }
     }
     if (!ask) return resume();
     lastCallH = h;
@@ -4042,7 +4076,7 @@ async function showStanding(build: string): Promise<void> {
   const name = resultsBoatName(sailedAs());
   const p = document.createElement("p");
   p.className = "standing";
-  p.textContent = leaves(page.card, rate, name, page.started.me);
+  p.textContent = leaves(page.card, rate, name, page.started.me, order !== "auto");
   // Not in a challenge (Ines): the odds read as a scolding there, and they belong in the Boatyard.
   if (!mission()) box.append(p);
   const t = standingText(s);
