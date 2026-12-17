@@ -136,8 +136,8 @@ def test_land_watch_acts_on_the_track_not_only_the_heading():
     # 25 km south of the Western Rocks, asked to steer east (clear water), but being
     # set due north at 0.5 m/s: 14 hours from the rocks.
     for mode, acts in (("distance", False), ("time", True)):
-        w = LandWatch(_Steer(90.0), land, mode=mode)
-        cmd = _sail(w, 49.64, -6.40, cog=0.0, sog_ms=0.5, hours=1.0)
+        w = LandWatch(_Steer(90.0), land, mode=mode, net_hours=2.0)
+        cmd = _sail(w, 49.64, -6.40, cog=0.0, sog_ms=0.5, hours=2.0)
         assert (w.escapes > 0) == acts, mode
         if acts:
             assert 90.0 < cmd.heading < 270.0  # steers for open water to the south
