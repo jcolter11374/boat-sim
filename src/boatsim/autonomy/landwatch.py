@@ -38,14 +38,15 @@ boat that beats at 0.3 to 0.45 m/s can't claw off against 0.5 m/s of tide.
   ends inside 5 km of the hold. A boat left to hold station there for days
   would want the check to keep looking past it.
 * **What it does.** It depends on which line met land.
-  - *The wanted heading does, or a track the boat has sailed itself* (one
-    within `own_deg` of where its bow has pointed): it is steering at land, so
-    go round.
+  - *The wanted heading does* (the boat is being steered at land): go round.
+    While it is going round, its own track (one within `own_deg` of where its
+    bow has pointed) counts as steering too: a track lags a turn by an hour
+    or two, and is no set.
     Of the headings that are clear for `escape_clear_km` and that the boat can
     sail (not within `no_go_deg` of the wind, when it has a wind vane), take
     the one nearest the bearing of the waypoint.
-  - *Only a track it has not steered does* (the boat is pointed at clear water
-    but is being carried at land by wind or tide): steer across the set. It finds which way
+  - *Only a track does* (the boat is pointed at clear water but is being
+    carried at land by wind or tide): steer across the set. It finds which way
     the track would have to swing the least to clear the land (the open side)
     and steers `cross_deg` from the track to that side: mostly across the
     drift, a little against it. A slow boat cannot stop a fast drift, but its
@@ -132,6 +133,7 @@ class LandWatch:
         side_bias_deg: float = 30.0,  # GUESS: how much more swing the waypoint's side may need
         on_purpose_deg: float = 60.0,  # the autopilot's largest crab angle
         own_deg: float = 45.0,  # GUESS: a track this near the bow's heading is the boat's own
+        freeze_crab: bool = True,
     ):
         if mode not in ("distance", "time"):
             raise ValueError(f"mode must be 'distance' or 'time', not {mode!r}")
@@ -154,6 +156,7 @@ class LandWatch:
         self.side_bias_deg = side_bias_deg
         self.on_purpose_deg = on_purpose_deg
         self.own_deg = own_deg
+        self.freeze_crab = freeze_crab
         self._fixes: deque[tuple[datetime, float, float, float]] = deque()  # t, lat, lon, bow
         self.escaping_until: datetime | None = None
         self.escape_heading: float | None = None
@@ -188,6 +191,8 @@ class LandWatch:
         `own_deg` from where the bow has pointed, on average, over the same
         `hours`. Otherwise the boat has sailed that way itself (a track lags a
         turn by an hour or two, so right after one it still points the old way)."""
+        if self.own_deg <= 0.0:
+            return True
         east = north = 0.0
         for t, _, _, bow in self._fixes:
             if (s.t - t) <= timedelta(hours=hours):
@@ -236,7 +241,11 @@ class LandWatch:
         lines = [("heading", wanted, reach)]
 
         def kind(cog: float, hours: float) -> str:
-            return "track" if self._carried(s, cog, hours) else "heading"
+            # Only while it is already going round land: then its own track, still
+            # pointing at that land, is no set. At any other time a track that
+            # meets land is treated as a set (the safer reading: it turns away).
+            rounding = self._round_side is not None
+            return "heading" if rounding and not self._carried(s, cog, hours) else "track"
 
         if now is not None:
             near = self._cut_at_waypoint(s, now[0], self.lookahead_km, wp, wanted)
@@ -347,7 +356,7 @@ class LandWatch:
         follower not to learn a crab angle from it (the flag the sailing tactician
         uses while it tacks). Left to learn, it swung the wanted heading by up to
         60 degrees during an escape and the escape hunted (review of PR #679)."""
-        guidance = getattr(self.inner, "guidance", None)
+        guidance = getattr(self.inner, "guidance", None) if self.freeze_crab else None
         if guidance is not None and hasattr(guidance, "tacking"):
             guidance.tacking = on
 

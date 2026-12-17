@@ -94,9 +94,17 @@ CHECKS: dict[str, tuple[str, dict]] = {
     "time": ("24 hour check", {"mode": "time"}),
     "time_cross90": ("24 hour check, square across the set", {"mode": "time", "cross_deg": 90.0}),
     "time_hold6": ("24 hour check, held 6 hours", {"mode": "time", "hold_hours": 6.0}),
-    "time_cross150": (
-        "24 hour check, mostly against the set",
-        {"mode": "time", "cross_deg": 150.0},
+    "time_own0": (
+        "24 hour check, its own track never counted as steering",
+        {"mode": "time", "own_deg": 0.0},
+    ),
+    "time_nofreeze": (
+        "24 hour check, the waypoint follower left to learn a crab angle",
+        {"mode": "time", "freeze_crab": False},
+    ),
+    "time_cutalways": (
+        "24 hour check, every track cut at the waypoint",
+        {"mode": "time", "on_purpose_deg": 180.0},
     ),
     "time_net2": (
         "24 hour check, long look on the last 2 hours' track",
@@ -125,11 +133,15 @@ CASES: dict[str, Case] = {
     "old_distance": Case("old", check="distance", against="old_none"),
     "old_time_cross90": Case("old", check="time_cross90", against="old_time"),
     "old_time_hold6": Case("old", check="time_hold6", against="old_time"),
-    "old_time_cross150": Case("old", check="time_cross150", against="old_time"),
+    "old_time_own0": Case("old", check="time_own0", against="old_time"),
+    "old_time_nofreeze": Case("old", check="time_nofreeze", against="old_time"),
+    "old_time_cutalways": Case("old", check="time_cutalways", against="old_time"),
     "old_time_net2": Case("old", check="time_net2", against="old_time"),
     "b_time_cross90": Case("b", check="time_cross90", against="b_time"),
     "b_time_hold6": Case("b", check="time_hold6", against="b_time"),
-    "b_time_cross150": Case("b", check="time_cross150", against="b_time"),
+    "b_time_own0": Case("b", check="time_own0", against="b_time"),
+    "b_time_nofreeze": Case("b", check="time_nofreeze", against="b_time"),
+    "b_time_cutalways": Case("b", check="time_cutalways", against="b_time"),
     "b_time_net2": Case("b", check="time_net2", against="b_time"),
 }
 
