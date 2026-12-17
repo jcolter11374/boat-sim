@@ -2,6 +2,7 @@
 made-up coasts so each rule is tested on its own. The real-coast tests and the study
 are in test_cornwall_approach.py."""
 
+import itertools
 import math
 from datetime import datetime, timedelta
 
@@ -29,14 +30,15 @@ class _Steer:
 
 
 def _drift(watch, lat, lon, cog, sog_ms, hours, wp=(49.0, -4.0), wind_from=None, t0=T0):
-    """Feed the watch 10-minute fixes of a boat moving over the ground at cog/sog."""
+    """Feed the watch 10-minute fixes of a boat moving over the ground at cog/sog,
+    its bow on the heading its autopilot asks for."""
     mission = Mission(waypoints=[Waypoint(*wp)])
-    cmd = None
+    cmd, bow = None, watch.inner.heading
     for k in range(int(hours * 6) + 1):
         e, n = heading_to_vector(cog, sog_ms * 600.0 * k)
         la, lo = move(lat, lon, e, n)
         s = Sensors(
-            t=t0 + timedelta(minutes=10 * k), lat=la, lon=lo, heading=0.0, soc=1.0,
+            t=t0 + timedelta(minutes=10 * k), lat=la, lon=lo, heading=bow, soc=1.0,
             wind_from_deg=wind_from, wind_speed_ms=None if wind_from is None else 8.0,
         )  # fmt: skip
         cmd = watch.update(s, mission, s.t)
@@ -153,8 +155,97 @@ def test_it_keeps_the_heading_it_picked_while_that_still_serves():
 
 
 def test_hemmed_in_it_takes_the_heading_with_the_most_water():
-    # In a bay open only to the south-west, steered at the head of it.
-    bay = _Coast(lambda lat, lon: lat >= 50.0 or lon >= -4.9 or lat <= 49.80)
+    # In a bay 34 km long, closed on every side, steered at the head of it: no
+    # heading has 30 km of clear water, so it takes the longest one.
+    bay = _Coast(lambda lat, lon: lat >= 50.0 or lon >= -4.9 or lat <= 49.80 or lon <= -5.38)
     w = LandWatch(_Steer(0.0), bay, mode="distance")
     cmd, _ = _drift(w, 49.93, -5.0, cog=0.0, sog_ms=0.3, hours=0.5, wp=(50.5, -5.0))
-    assert cmd.heading == 270.0
+    assert cmd.heading == 240.0
+    # With the wind from there it takes the longest one it can sail.
+    w = LandWatch(_Steer(0.0), bay, mode="distance")
+    cmd, _ = _drift(
+        w, 49.93, -5.0, cog=0.0, sog_ms=0.3, hours=0.5, wp=(50.5, -5.0), wind_from=250.0
+    )
+    assert abs(wrap180(cmd.heading - 250.0)) >= 50.0 and cmd.heading != 0.0
+
+
+def test_a_set_that_crosses_the_waypoint_is_still_looked_along_past_it():
+    # Set north at 0.6 m/s over a waypoint 11 km off the coast while steering east
+    # for it: the set will not stop at the waypoint, so the look is not cut there.
+    w = LandWatch(_Steer(90.0), NORTH_SHORE, mode="time", net_hours=2.0)
+    _drift(w, 49.60, -5.0, cog=0.0, sog_ms=0.6, hours=2.0, wp=(49.90, -5.0))
+    assert w.escapes == 1 and w.history[0][1] == "track"
+
+
+def test_an_escape_carries_on_through_a_lost_fix_and_can_be_copied():
+    import copy
+
+    w = LandWatch(_Steer(0.0), NORTH_SHORE, mode="distance")
+    cmd, (la, lo) = _drift(w, 49.93, -5.0, cog=0.0, sog_ms=0.3, hours=0.5, wp=(50.5, -5.0))
+    assert w.escape_heading is not None and cmd.heading == w.escape_heading
+    blind = Sensors(t=T0 + timedelta(hours=1), lat=la, lon=lo, heading=0.0, soc=1.0, gps_ok=False)
+    mission = Mission(waypoints=[Waypoint(50.5, -5.0)])
+    assert w.update(blind, mission, blind.t).heading == w.escape_heading
+    assert copy.deepcopy(w).escapes == w.escapes
+
+
+def _sail_round_island(set_north_ms: float, mode: str):
+    """The real waypoint follower inside the check, on a boat making 0.4 m/s through
+    the water toward a waypoint with an island 10 km square in the way, in a steady
+    set north. Returns (arrived, headings steered while escaping, the follower's
+    crab angle while escaping, the watch)."""
+    from boatsim.autonomy.guidance import WaypointAutopilot
+    from boatsim.geo import distance_m
+
+    class _Inner:  # as SafeModeAutopilot holds it
+        def __init__(self):
+            self.guidance = WaypointAutopilot(steer="track")
+
+        def update(self, sensors, mission, t):
+            return self.guidance.update(sensors, mission, t)
+
+    island = _Coast(lambda lat, lon: 49.45 <= lat <= 49.55 and -4.86 <= lon <= -4.72)
+    w = LandWatch(_Inner(), island, mode=mode)
+    wp = (49.5, -4.3)
+    mission = Mission(waypoints=[Waypoint(*wp)])
+    la, lo, t, bow = 49.50, -5.2, T0, 90.0
+    steered, crab = [], []
+    for _ in range(6 * 90):
+        s = Sensors(t=t, lat=la, lon=lo, heading=bow, soc=1.0)
+        bow = w.update(s, mission, t).heading
+        if w.escape_heading is not None:
+            steered.append(bow)
+            crab.append(w.inner.guidance.crab_deg)
+        e, n = heading_to_vector(bow, 0.4 * 600.0)
+        la, lo = move(la, lo, e, n + set_north_ms * 600.0)
+        t += timedelta(minutes=10)
+        assert not island.on_land(la, lo)
+        if distance_m(la, lo, *wp) < 5000.0:
+            return True, steered, crab, w
+    return False, steered, crab, w
+
+
+def test_it_goes_round_an_island_on_one_side_and_gets_there():
+    # Before the check kept to one side, the waypoint follower's pull back to its
+    # line flipped it between north about and south about and the boat stopped
+    # 3 km short of the island for good. And when the follower was left to learn
+    # a crab angle from the escape, its wanted heading swung by up to 95 degrees.
+    for set_north in (0.0, 0.1, 0.2, -0.2):
+        for mode in ("distance", "time"):
+            arrived, steered, crab, w = _sail_round_island(set_north, mode)
+            assert arrived and steered, (set_north, mode)
+            assert max(crab) - min(crab) < 3.0, (set_north, mode)
+            changes = sum(1 for a, b in itertools.pairwise(steered) if a != b)
+            assert changes <= 10, (set_north, mode)  # was over 100 when it hunted
+            assert all(kind == "heading" for _, kind, _ in w.history)
+
+
+def test_a_track_the_boat_sailed_itself_is_not_taken_for_a_set():
+    # Sailing north at the coast on purpose (bow north, track north): steered at it.
+    w = LandWatch(_Steer(0.0), NORTH_SHORE, mode="distance")
+    _drift(w, 49.90, -5.0, cog=0.0, sog_ms=0.4, hours=1.0, wp=(50.5, -5.0))
+    assert [kind for _, kind, _ in w.history] == ["heading"]
+    # Bow east, track north: carried at it.
+    w = LandWatch(_Steer(90.0), NORTH_SHORE, mode="distance")
+    _drift(w, 49.90, -5.0, cog=0.0, sog_ms=0.4, hours=1.0)
+    assert [kind for _, kind, _ in w.history] == ["track"]

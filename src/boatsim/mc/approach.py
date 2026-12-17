@@ -21,8 +21,9 @@ What a case sets:
 * the tide: off (GLORYS daily means, as all our crossings), or the hourly tidal
   stream added (oceandata/smoc.py TideOverlay);
 * the onboard land check (autonomy/landwatch.py): none, "distance" (15 km along
-  heading and track, like their fine and track checks), or "time" (as far as the
-  boat will be carried in 24 hours).
+  heading and track, like their fine and track checks), or "time" (as well, as
+  far as the boat will be carried in 24 hours). CHECKS also has "time" with one
+  setting changed, for the trial cases (TRIAL_CASES, not run unless asked for).
 
 Everything here is our model of their boat, not their simulator.
 
@@ -93,8 +94,12 @@ CHECKS: dict[str, tuple[str, dict]] = {
     "time": ("24 hour check", {"mode": "time"}),
     "time_cross90": ("24 hour check, square across the set", {"mode": "time", "cross_deg": 90.0}),
     "time_hold6": ("24 hour check, held 6 hours", {"mode": "time", "hold_hours": 6.0}),
+    "time_cross150": (
+        "24 hour check, mostly against the set",
+        {"mode": "time", "cross_deg": 150.0},
+    ),
     "time_net2": (
-        "24 hour check on the last 2 hours' track",
+        "24 hour check, long look on the last 2 hours' track",
         {"mode": "time", "net_hours": 2.0},
     ),
 }
@@ -120,11 +125,18 @@ CASES: dict[str, Case] = {
     "old_distance": Case("old", check="distance", against="old_none"),
     "old_time_cross90": Case("old", check="time_cross90", against="old_time"),
     "old_time_hold6": Case("old", check="time_hold6", against="old_time"),
+    "old_time_cross150": Case("old", check="time_cross150", against="old_time"),
     "old_time_net2": Case("old", check="time_net2", against="old_time"),
     "b_time_cross90": Case("b", check="time_cross90", against="b_time"),
     "b_time_hold6": Case("b", check="time_hold6", against="b_time"),
+    "b_time_cross150": Case("b", check="time_cross150", against="b_time"),
     "b_time_net2": Case("b", check="time_net2", against="b_time"),
 }
+
+
+# The trial cases: run them with `--cases`. A plain `run` sails the rest.
+TRIAL_CASES = tuple(c for c in CASES if CASES[c].check not in ("none", "distance", "time"))
+STANDARD_CASES = tuple(c for c in CASES if c not in TRIAL_CASES)
 
 
 def start_point(approach: str) -> tuple[float, float]:
@@ -237,8 +249,8 @@ class ApproachVoyage:
         hold = APPROACHES[case.approach][2]
         c.finish = PointFinish(*hold, HOLD_RADIUS_KM * 1000.0)
         if case.check != "none":
-            # The boat's own closest angle to the wind: the check never picks a
-            # heading the sails would refuse.
+            # The boat's own closest angle to the wind, so the check prefers
+            # headings the sails will hold.
             no_go = getattr(getattr(c.vessel, "sail", None), "min_upwind_twa_deg", 50.0)
             c.autopilot = LandWatch(c.autopilot, land, no_go_deg=no_go, **CHECKS[case.check][1])
         return c
@@ -284,7 +296,7 @@ def _tagged(args):
 
 
 def run_year(
-    year: int, cases=tuple(CASES), every_days: int = 2, workers: int | None = 4, **job_kw
+    year: int, cases=STANDARD_CASES, every_days: int = 2, workers: int | None = 4, **job_kw
 ) -> pd.DataFrame:
     """Every case over the same start days and seeds (seed = year * 1000 + i)."""
     starts = start_days(year, every_days)
@@ -417,7 +429,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="every case over one year's start days")
     r.add_argument("year", type=int)
-    r.add_argument("--cases", nargs="*", default=list(CASES), choices=list(CASES))
+    r.add_argument("--cases", nargs="*", default=list(STANDARD_CASES), choices=list(CASES))
     r.add_argument("--every-days", type=int, default=2)
     r.add_argument("--design", default="configs/randolph_rev_f.yaml")
     r.add_argument("--out", default="runs/approach")
