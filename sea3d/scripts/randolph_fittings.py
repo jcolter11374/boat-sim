@@ -3,7 +3,7 @@
 The Randolph team publish their boat as a browser 3D viewer (their repo sheltonr2/drone-boat,
 build-files/viewer/model.json, MIT licence: see THIRD_PARTY_NOTICES.md). Its hull, wing, keel and
 panels we already draw ourselves from their numbers (blender/build_randolph.py); what our model
-lacked was the fittings: the stern post's brackets, radar reflector and light, the wind-vane
+lacked was the fittings: the stern post's brackets, radar reflector, camera pod and light, the wind-vane
 housing and arm, the satellite modem's bowl, the wing's clamp, servo housing, tail fin and
 counterweight pod, the weed fairing and the printed rudders. This script copies those meshes,
 places them, thins each to a few hundred triangles (their files are print-ready, 5 to 18 thousand
@@ -43,6 +43,11 @@ PICK: dict[str, tuple[str, str, int]] = {
     "radar": ("fixed", "asa", 200),
     "P05": ("fixed", "asa", 500),
     "gps": ("fixed", "dark", 80),
+    # Rev F (27 Nov 2026): the camera pod on the stern post. The window is drawn dark, as a lens
+    # reads from outside; the camera board behind it is left out.
+    "P28": ("fixed", "asa", 400),
+    "P29": ("fixed", "asa", 500),
+    "camwindow": ("fixed", "dark", 60),
     "P20": ("fixed", "asa", 300),
     "navlight": ("fixed", "asa", 120),  # the lens; its light is drawn by boats/navlights.ts
     "P03": ("fixed", "asa", 300),

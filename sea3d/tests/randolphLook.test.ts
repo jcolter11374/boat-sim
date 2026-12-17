@@ -85,3 +85,36 @@ test("the fittings add few things to draw, and move with the right part", () => 
     assert.ok(Math.abs(lo + hi) / 2e4 < 0.002, `${p.id} sits on the centreline`);
   }
 });
+
+test("the Randolph boat carries their Rev F camera pod and Rev E3 solar panels", () => {
+  assert.equal(file.their_version, "F");
+  // The pod: clamp P28 round the stern post, housing P29 ahead of it, the window at its forward end.
+  const box = (id: string) => {
+    const part = file.parts.find((p) => p.id === id);
+    assert.ok(part, `${id} is in the fittings`);
+    assert.equal(part.group, "fixed", `${id} is fixed to the hull`);
+    const pos = i16(part.pos);
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < pos.length; i++) {
+      lo[i % 3] = Math.min(lo[i % 3], pos[i] / 1e4);
+      hi[i % 3] = Math.max(hi[i % 3], pos[i] / 1e4);
+    }
+    return { lo, hi };
+  };
+  const clamp = box("P28");
+  const cup = box("P29");
+  const windowGlass = box("camwindow");
+  assert.ok(clamp.lo[0] < 1.53 && clamp.hi[0] > 1.53, "the clamp is round the stern post (x 1.53 m)");
+  assert.ok(cup.hi[0] <= clamp.lo[0] + 0.002, "the camera housing is ahead of the clamp");
+  assert.ok(windowGlass.lo[0] < cup.lo[0] + 0.02, "the window is at the housing's forward end");
+  // Between the radar reflector (up to 0.47 m) and the antenna platform (from 0.548 m).
+  for (const b of [clamp, cup]) assert.ok(b.lo[1] > 0.47 && b.hi[1] < 0.548, "the pod sits between the reflector and the platform");
+  // Two stock 10 W panels, 380 x 250 mm, the same in the Blender build and the drawn-in-code boat.
+  const build = read("../blender/build_randolph.py");
+  const model = read("../src/boats/model.ts");
+  for (const [name, x0, x1] of [["panel_fwd", "0.67", "1.05"], ["panel_aft", "1.09", "1.47"]]) {
+    assert.ok(build.includes(`panel("${name}", ${x0}, ${x1}, 0.25, deck, 4, 2)`), `${name} in build_randolph.py`);
+    assert.ok(model.includes(`kit.panel(g, ${x0}, ${x1}, 0.25, rDeck, 4, 2);`), `${name} in model.ts`);
+  }
+});

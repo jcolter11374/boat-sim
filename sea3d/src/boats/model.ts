@@ -347,9 +347,9 @@ export function buildRandolph(quality: Quality): BoatModel {
     rp.position.x = 1.4;
     g.add(rp);
     kit.mesh(kit.foil(0.12, 0.12, 1.378, 1.378, 0.05, -0.19, 0.12), antifoul, rp).position.x = -1.4;
-    // Two solar panels on the aft deck.
-    kit.panel(g, 0.65, 1.07, 0.28, rDeck, 4, 2);
-    kit.panel(g, 1.08, 1.48, 0.28, rDeck, 4, 2);
+    // Two solar panels on the aft deck (their Rev E3: two stock 10 W panels, 380 x 250 mm).
+    kit.panel(g, 0.67, 1.05, 0.25, rDeck, 4, 2);
+    kit.panel(g, 1.09, 1.47, 0.25, rDeck, 4, 2);
     // Hatch.
     kit.box(g, kit.std(0xc9d2d6), 0.33, 0.53, rDeck(0.43, 0) - 0.002, rDeck(0.43, 0) + 0.012, -0.11, 0.11);
     // Mast tube (2 in PVC) and bearing housing.
@@ -382,6 +382,8 @@ export function buildRandolph(quality: Quality): BoatModel {
     kit.box(g, dark, 1.49, 1.545, 0.15, 0.2, -0.02, 0.02);
     kit.cyl(g, glass, 0.01, 1.53, 0.15, 0.65); // 20 x 2 mm fibreglass tube
     kit.cyl(g, pvc, 0.04, 1.53, 0.553, 0.567);
+    // Rev F camera pod: a clamp on the post and the camera's cup ahead of it, 472 to 522 mm up.
+    kit.box(g, kit.std(0xefefea), 1.434, 1.56, 0.474, 0.52, -0.023, 0.023);
     kit.cyl(g, dark, 0.018, 1.53, 0.65, 0.69);
     const vane = new THREE.Group();
     vane.name = "vane_pivot";
