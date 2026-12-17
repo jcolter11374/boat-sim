@@ -76,6 +76,38 @@ live site at main `264bc4e` (after #643 and #644), with `?perf`.
   first frame, 4 frames over 60 ms, no step down. The pane was in the background, so treat the
   frame rate as rough.
 
+## 17 Dec 2026: John's own Chrome was not using his graphics card
+
+Measured on the live site (main `7ab405a`) with `?perf`, in John's ordinary Chrome 158 on Windows,
+through the Claude in Chrome extension, with the tab in front (`visibilityState` visible, focused),
+1920x911 window. An empty profile for the site (no `boatsim.*` saves).
+
+- **What the page reported.** Graphics: `ANGLE (Microsoft, Microsoft Basic Render Driver ... Direct3D11)`.
+  That is Windows drawing on the processor, with no graphics card. WebGPU found no adapter at all.
+  The earlier measurements (15 and 21 Nov) ran in other browsers on the same PC (a Chrome opened by
+  Playwright, and the Claude app's built-in browser), and both reported the GTX 1660 Ti. So the
+  title's speed work so far was measured on a card that John's everyday browser was not using.
+- **How it ran.** The page saw software graphics and started on Low, as designed. First 14 s:
+  204 frames, typical frame 33.3 ms (30 a second), one in ten slower than 50 ms, 16 frames over
+  50 ms, 5 over 100 ms, worst 417 ms. 39 shader programs. Freezes: 400 ms at 6.2 s (no page script
+  in it, the browser's own drawing), then 367 ms and 417 ms back to back at 11.6 to 12.0 s, when the
+  title's far boats and shore arrive (one 322 ms frame callback and 9.1 MB of uploads). A later
+  frame took 1,017 ms. After 14 s the frame count fell off (66 frames in the next 21 s), which looks
+  like the window no longer being in front, so only the first 14 s are counted here.
+- **What it means.** On this browser the game cannot be made smooth by more shader work: the
+  processor is drawing every pixel. The fix is on the PC. Usual causes of this exact name: the PC is
+  being used over Remote Desktop, the card's driver is missing or has crashed, or (less often with
+  this name) the browser's graphics acceleration is off. **Not yet known which**; John was asked.
+- **Change (this PR).** Nothing on the page said any of this. The title now shows one line under
+  the menu when it finds software graphics, "Drawing without a graphics card, so the sea runs
+  slowly. Why?", and Why? opens two sentences on the likely cause and the browser setting
+  (`sea3d/src/noCardNote.ts`). It takes the place of the "Free and open source" line, so the menu
+  keeps its height. `?gl=full` (screenshots) shows no line. Pictures:
+  [desktop](screens/title-no-card-2026-12-17/desktop-help-open.jpg),
+  [phone](screens/title-no-card-2026-12-17/phone-help-open.jpg) (cloud, SwiftShader).
+- **Still to do.** Measure again once John's Chrome reports the GTX 1660 Ti: the first-time load
+  after #643, and the look change after #650, have still not been timed on the card in his own browser.
+
 ## How to measure (on a PC with a graphics card)
 
 The scripts are in `sea3d/tools/real-gpu/`. Each one opens a visible copy of the installed Google
@@ -89,6 +121,9 @@ use `http://localhost:4173/` after `npm run build && npx vite preview`).
   shader programs built in each frame. This is where the table above comes from.
 - `shots5.mjs`: screenshots at 0.6, 1.5, 3, 4.8 and 6.5 s.
 - `lookchange.mjs`: changes the title from High to Low and prints how long the page was locked.
+
+Quickest check of all: open the live site with `?perf` added and read the `gpu` line of Copy report.
+If it names "Basic Render Driver", SwiftShader or llvmpipe, the browser is not using the graphics card.
 
 A local build without the Blender boats draws the code-built boats instead, which have different
 shaders. To match the live site, copy the live site's `models/*.glb` into `sea3d/public/models/`

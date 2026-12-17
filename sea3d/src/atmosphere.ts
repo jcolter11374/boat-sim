@@ -328,6 +328,7 @@ export class Atmosphere {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     const gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
     // ?gl=full draws everything even on software graphics (slow; for screenshots).
+    this.gpu = gpu;
     this.software = softwareGpu(gpu);
     this.sky.scale.setScalar(HORIZON * 3);
     deepenSky(this.sky.material);
@@ -663,6 +664,8 @@ export class Atmosphere {
   /** True when the browser draws without a graphics card (software GL, as on
    *  CI or some office PCs): the glow is skipped there, it costs too much. */
   readonly software: boolean;
+  /** The graphics card's name as the browser gives it (WebGL's unmasked renderer). */
+  readonly gpu: string;
 
   private glowScale = 1;
   private glowRadius = 0.55;
