@@ -95,16 +95,20 @@ through the Claude in Chrome extension, with the tab in front (`visibilityState`
   frame took 1,017 ms. After 14 s the frame count fell off (66 frames in the next 21 s), which looks
   like the window no longer being in front, so only the first 14 s are counted here.
 - **What it means.** On this browser the game cannot be made smooth by more shader work: the
-  processor is drawing every pixel. The fix is on the PC. Usual causes of this exact name: the PC is
-  being used over Remote Desktop, the card's driver is missing or has crashed, or (less often with
-  this name) the browser's graphics acceleration is off. **Not yet known which**; John was asked.
-- **Change (this PR).** Nothing on the page said any of this. The title now shows one line under
+  processor is drawing every pixel. The fix is on the PC. Chrome on Windows gives this name whenever
+  it draws in software (it dropped SwiftShader there in 2025 and uses Windows' own software drawing
+  instead). Likeliest causes, in order: Chrome's "Use graphics acceleration when available" is off;
+  Chrome gave up on the card after its graphics process crashed; the card's driver is missing; the
+  PC is being used over Remote Desktop. **Not yet known which**; John was asked.
+- **Change (PR #678).** Nothing on the page said any of this. The title now shows one line under
   the menu when it finds software graphics, "Drawing without a graphics card, so the sea runs
-  slowly. Why?", and Why? opens two sentences on the likely cause and the browser setting
-  (`sea3d/src/noCardNote.ts`). It takes the place of the "Free and open source" line, so the menu
-  keeps its height. `?gl=full` (screenshots) shows no line. Pictures:
-  [desktop](screens/title-no-card-2026-12-17/desktop-help-open.jpg),
-  [phone](screens/title-no-card-2026-12-17/phone-help-open.jpg) (cloud, SwiftShader).
+  slowly. Why?", and Why? opens a small panel just above the line with what to do, the browser
+  setting first (`sea3d/src/noCardNote.ts`). On a desktop the line takes the place of the "Free and
+  open source" line; on a phone or a short window, where that line is already hidden, it is an added
+  line. The panel floats over the menu's last lines, so the menu never grows (checked at 1568x744,
+  1280x620, 390x780 and 360x640: no scroll, wordmark whole). `?gl=full` (screenshots) shows no line.
+  Pictures: [desktop](screens/title-no-card-2026-12-17/desktop-help-open.jpg),
+  [small phone](screens/title-no-card-2026-12-17/phone-help-open.jpg) (cloud, SwiftShader).
 - **Still to do.** Measure again once John's Chrome reports the GTX 1660 Ti: the first-time load
   after #643, and the look change after #650, have still not been timed on the card in his own browser.
 

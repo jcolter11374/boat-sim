@@ -102,17 +102,20 @@
   #title .myboat button:hover { color: var(--gold); }
   #title .myboat button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
   #title .fine { color: rgba(242,232,213,.62); font: 400 13.5px/1.4 "Fraunces", Georgia, serif; margin: 6px 0 0; }
-  /* No graphics card (noCardNote.ts): takes the place of the line above it, so the menu keeps its height. */
+  /* No graphics card (noCardNote.ts): takes the place of the line above it (an added line where that one is hidden). */
   #title .fine:has(+ #t-nocard:not([hidden])) { display: none; }
   #title #t-nocard { color: rgba(242,232,213,.85); display: block; }
   #title #t-nocard[hidden] { display: none; }
   #title #t-nocard button { all: unset; cursor: pointer; color: var(--cream); text-decoration: underline; text-decoration-color: rgba(216,182,121,.6); text-underline-offset: 4px; }
   #title #t-nocard button:hover { color: var(--gold); }
   #title #t-nocard button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
-  #title #t-nocard .help { display: block; margin-top: 4px; color: rgba(242,232,213,.72); }
   #title #t-nocard .help[hidden] { display: none; }
-  /* A phone's menu can't grow upwards without cutting the wordmark: the open help takes the intro line's room. */
-  @media (max-width: 699px) { #title:has(#t-nocard .help:not([hidden])) .tag { display: none; } #title #t-nocard .help { margin-top: 2px; } }
+  /* The help opens as a small panel floating just above the line, over the menu's last lines, so the menu never
+     grows: a phone's card can't grow upwards without cutting the wordmark, and a laptop's has no room under it.
+     (Not position: fixed: the card's own fade-in animation makes the card what "fixed" is measured from.) */
+  #title #t-nocard { position: relative; }
+  #title #t-nocard .help { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; box-sizing: border-box;
+    margin: 0; padding: 10px 14px; text-align: left; background: rgb(11,19,36); border: 1px solid rgba(216,182,121,.55); border-radius: 6px; color: var(--cream); z-index: 5; }
   /* The sound switch (titleSound.ts): a small speaker in the corner, no pill; the waves show when it's on. */
   #t-sound { position: absolute; top: 18px; left: 20px; width: 36px; height: 36px; padding: 6px; box-sizing: border-box; cursor: pointer;
     background: none; border: 0; color: rgba(242,232,213,.55); transition: color .2s ease; }

@@ -5,6 +5,7 @@
 // sunrise and sunset, stars and a dim moonlight at night, and grey, close haze
 // in a blow. Reflections on the water and hulls follow the sky as it changes.
 
+import { isNoCard } from "./noCardNote";
 import { NAV_NIGHT } from "./boats/navlights";
 import * as THREE from "three";
 import { setNightLook } from "./boats/nightlook";
@@ -192,7 +193,7 @@ function deepenSky(m: THREE.ShaderMaterial): void {
 
 /** Whether this graphics "card" is software drawing on the processor (no graphics card): ?gl=full draws everything anyway (slow; for screenshots). */
 function softwareGpu(gpu: string): boolean {
-  return /swiftshader|llvmpipe|software|basic render/i.test(gpu) && new URLSearchParams(location.search).get("gl") !== "full";
+  return isNoCard(gpu) && new URLSearchParams(location.search).get("gl") !== "full";
 }
 
 /**

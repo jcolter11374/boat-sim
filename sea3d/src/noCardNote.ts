@@ -8,40 +8,37 @@
  * docs/qa/title-load-2026-11.md.
  */
 
-/** Which kind of software drawing a graphics name is, or null for a real graphics card. */
-export type NoCardKind = "windows" | "browser";
-
 /**
- * `gpu` is WebGL's unmasked renderer name. "Microsoft Basic Render Driver" is Windows itself with no
- * card to offer (Remote Desktop, or the card's driver missing); SwiftShader, llvmpipe and the like
- * are the browser (or Linux) drawing on the processor, most often with graphics acceleration off.
+ * Names WebGL gives for drawing on the processor. Chrome on Windows gives "Microsoft Basic Render
+ * Driver" (it has used Windows' own software drawing since it dropped SwiftShader there in 2025):
+ * with graphics acceleration off, after the graphics process has crashed too often, or when Windows
+ * has no card to offer. SwiftShader and llvmpipe are the same thing in other browsers and on Linux.
+ * The one pattern for the whole game: atmosphere.ts steps the look down on it too.
  */
-export function noCardKind(gpu: string): NoCardKind | null {
-  if (/basic render/i.test(gpu)) return "windows";
-  if (/swiftshader|llvmpipe|software/i.test(gpu)) return "browser";
-  return null;
+export const SOFTWARE_GPU = /swiftshader|llvmpipe|software|basic render/i;
+
+/** Whether a graphics name (WebGL's unmasked renderer) is software drawing. */
+export function isNoCard(gpu: string): boolean {
+  return SOFTWARE_GPU.test(gpu);
 }
 
 export const NO_CARD_LINE = "Drawing without a graphics card, so the sea runs slowly.";
 
-/** What to do about it, in plain words: the likeliest cause for this kind first. */
-export function noCardHelp(kind: NoCardKind): string {
-  const setting = 'In the browser\'s settings, search for "graphics acceleration", turn it on and relaunch.';
-  const windows = "Windows isn't giving this browser a graphics card. That happens over Remote Desktop, or when the card's driver is missing.";
-  return kind === "windows"
-    ? `${windows} If neither is the case: ${setting.charAt(0).toLowerCase()}${setting.slice(1)}`
-    : `If this computer has a graphics card, the browser isn't using it. ${setting}`;
-}
+/** What to do about it, in plain words, likeliest first. "acceleration" finds the setting in Chrome, Edge and Firefox. */
+export const NO_CARD_HELP =
+  'If this computer has a graphics card, the browser isn\'t using it. In the browser\'s settings, search for "acceleration", ' +
+  "turn it on and relaunch. If it is on already, close every browser window and open it again. " +
+  "A missing driver for the card, or using the computer over Remote Desktop, can cause it too.";
 
 /**
- * Shows the line under the title's menu, in place of the "Free and open source" line (so the menu
- * keeps its height), with a "Why?" that opens the help. Does nothing on a real graphics card, or when
+ * Shows the line under the title's menu, with a "Why?" that opens the help. On a desktop it takes
+ * the place of the "Free and open source" line; on a phone or a short window, where that line is
+ * already hidden, it is an added line. The help opens as a small panel just above the line, so the menu never grows (index.html). Does nothing on a real graphics card, or when
  * the title's markup isn't there.
  */
 export function mountNoCardNote(gpu: string, doc: Document = document): boolean {
-  const kind = noCardKind(gpu);
   const el = doc.getElementById("t-nocard");
-  if (!kind || !el) return false;
+  if (!isNoCard(gpu) || !el) return false;
   const why = doc.createElement("button");
   why.type = "button";
   why.textContent = "Why?";
@@ -49,7 +46,9 @@ export function mountNoCardNote(gpu: string, doc: Document = document): boolean 
   const help = doc.createElement("span");
   help.className = "help";
   help.hidden = true;
-  help.textContent = noCardHelp(kind);
+  help.id = "t-nocard-help";
+  help.textContent = NO_CARD_HELP;
+  why.setAttribute("aria-controls", help.id);
   why.addEventListener("click", () => {
     help.hidden = !help.hidden;
     why.setAttribute("aria-expanded", String(!help.hidden));
