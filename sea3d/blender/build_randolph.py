@@ -7,8 +7,8 @@ Run with Blender's Python module (pip install bpy==4.2.0, Python 3.11):
 The hull, wing, keel and panels are drawn here from the numbers in
 src/boats/model.ts buildRandolph, which come from the Randolph team's published
 design (their repo's design.py). The fittings (stern post brackets, radar
-reflector, light, wind vane, modem bowl, wing clamp, tail fin, counterweight
-pod, weed fairing, printed rudder) are their own published shapes, thinned out
+reflector, Rev F camera pod, light, wind vane, modem bowl, wing clamp, tail fin,
+counterweight pod, weed fairing, printed rudder) are their own published shapes, thinned out
 (randolph_fittings.json, made by scripts/randolph_fittings.py; MIT, see
 THIRD_PARTY_NOTICES.md). The colours are the ones their viewer and launch plan
 give: hi-vis orange topsides, a white boot stripe, dark red antifouling, and a
@@ -191,9 +191,10 @@ def build(out: Path) -> None:
     # Keel fin (root 170, tip 150 mm chord, 430 mm deep) and the D72 lead bulb (about 9.2 kg; Rev B had D68, 8.2 kg).
     foil("keel", 0.17, 0.15, 0.657, 0.67, 0.02, -0.43, 0.12, antifoul)
     lathe("bulb", bulb_profile(0.32, 0.072, 0.4), 40, antifoul, (0.579, -0.434, 0))
-    # Two solar panels on the aft deck.
-    panel("panel_fwd", 0.65, 1.07, 0.28, deck, 4, 2)
-    panel("panel_aft", 1.08, 1.48, 0.28, deck, 4, 2)
+    # Two solar panels on the aft deck: since their Rev E3, two stock 10 W panels, 380 x 250 mm,
+    # at x 670 to 1050 and 1090 to 1470 (their model's solar1 and solar2).
+    panel("panel_fwd", 0.67, 1.05, 0.25, deck, 4, 2)
+    panel("panel_aft", 1.09, 1.47, 0.25, deck, 4, 2)
     # Mast tube (2 in PVC) and the printed bearing housing's rim on deck.
     cylinder("mast_tube", 0.03, WING_X, 0.0, 0.25, 0, pvc)
     cylinder(
