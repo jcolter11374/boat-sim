@@ -62,16 +62,21 @@ decision's tip, the chart, the Cascais arrival, the Boatyard's part pickers and 
 
 ## Fixed in this change
 
-- The steering tip now ends "She then keeps going that way until you hand her back: the Orders panel on
-  the left has the button" (`helm/guide.ts`).
+- The steering tip now says "that takes her off the autopilot, and she keeps going that way until you
+  hand her back. The Orders panel on the left has the button." (`helm/guide.ts`).
 - In Orders, off the autopilot, the order reads "Steering 100°, until you change it" and the button
   reads "Hand back to the autopilot" (`showOrder` in `helm.ts`).
 - The first time in a spell of steering yourself that the forecast favours the autopilot, the clock
-  stops and asks: "she is still on your 100°, not on the autopilot ... Hand her back?" (`handBackCard`,
+  stops and asks: "she is still sailing your 100°, not on the autopilot ... Hand her back?" (`handBackCard`,
   `handBackSay` in `helm/powerCall.ts`). After that the note, at most once every four days (it came daily).
 - The same event note is told three times, then once every four days (`repeatGapH` in `helm/story.ts`).
 - "eased off for the night twice", not the same words joined by "and" (`countedList`).
-- Lost on an order of your own while the ghost got there: the results say so, in place of "unlucky".
+- Asked to hand her back, kept your own order, and lost her while the ghost got there: the results say so,
+  in place of "unlucky". Only then: a loss after one of the game's own cards, or from base, reads as before.
+
+An independent review of the first commit found three edge bugs (the results line blamed every loss off
+the autopilot, base mode included; the Azores card did not reset "asked"; a daily repeat lost its sound
+and flash with its note) and they are fixed in the second commit.
 
 ## Measured
 

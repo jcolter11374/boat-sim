@@ -1488,7 +1488,12 @@ function newEvents(): void {
       const text = cut ? NO_LINK_WORDS[cut] : knockedAtStart(e, who) ?? describeEvent(e, who === "boat" ? "your boat" : "the ghost");
       // The log can name one failure twice (the part, then what it means): one note is enough.
       const key = `${who} ${text}`;
-      if (lastNote[key] !== undefined && e.h - lastNote[key] < repeatGapH(noteCount[key] ?? 0)) continue;
+      // The log names one failure twice within hours: nothing more for it. A daily repeat only loses its note, not its moment.
+      if (lastNote[key] !== undefined && e.h - lastNote[key] < 6) continue;
+      if (lastNote[key] !== undefined && e.h - lastNote[key] < repeatGapH(noteCount[key] ?? 0)) {
+        if (who === "boat" && hour - e.h < 3) moment(e);
+        continue;
+      }
       lastNote[key] = e.h;
       noteCount[key] = (noteCount[key] ?? 0) + 1;
       (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
@@ -3129,6 +3134,7 @@ async function goByAzores(st: Status): Promise<void> {
     }
     order = "auto"; // the simulator has her on the autopilot, its route now by the islands
     orderSeq++;
+    handBackAsked = false; // as setOrder does
     // Back on the autopilot after a push: the panel's power goes back to what it was, as setOrder does.
     if (powerBeforePush !== null) {
       power = powerAfter("auto", power, powerBeforePush);
@@ -3320,7 +3326,6 @@ function maybeRouteCheck(st: Status): boolean {
       const say = handBackSay(handBackAsked, h, handBackToldH);
       if (say === "card") {
         // The first time in a spell of her own orders it is a question (helm/powerCall.ts): notes alone were sailed past.
-        handBackAsked = true;
         handBackToldH = h;
         lastCallH = h;
         lastCallKind = "handback";
@@ -3336,7 +3341,8 @@ function maybeRouteCheck(st: Status): boolean {
           ],
         };
         const view: Outlook = { ...o, orders: [auto, now] };
-        askAt(() => showDecision(d, view, [true, true]));
+        // Marked as asked only once the card is really up: a later question can take its place.
+        askAt(() => (handBackAsked = true, showDecision(d, view, [true, true])));
         return;
       }
       if (say === "note") {
@@ -4076,7 +4082,8 @@ async function showStanding(build: string): Promise<void> {
   const name = resultsBoatName(sailedAs());
   const p = document.createElement("p");
   p.className = "standing";
-  p.textContent = leaves(page.card, rate, name, page.started.me, order !== "auto");
+  // "On your own order" only when the navigator did ask this spell and she stayed off the autopilot (hands on, your own voyage).
+  p.textContent = leaves(page.card, rate, name, page.started.me, mode === "hands_on" && !THEIRS && handBackAsked);
   // Not in a challenge (Ines): the odds read as a scolding there, and they belong in the Boatyard.
   if (!mission()) box.append(p);
   const t = standingText(s);

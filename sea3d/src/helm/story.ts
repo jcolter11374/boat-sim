@@ -202,7 +202,7 @@ export function countedList(items: readonly string[]): string[] {
   return [...n].map(([i, k]) => (k === 1 ? i : k === 2 ? `${i} twice` : `${i} ${k} times`));
 }
 
-/** ownOrder: she ended on an order of yours, not on the autopilot. */
+/** ownOrder: the navigator asked to hand her back and she ended on an order of yours all the same. */
 export function leaves(c: Card, rate: number | null, boatName = "This build", started = true, ownOrder = false): string {
   if (!started) return rate === null ? "This one never reached the start, so it doesn't count as a race." : `${boatName} finishes ${Math.round(rate * 100)}% of launches. This one never reached the start, so it doesn't count as a race.`;
   if (rate === null) return c.boat.outcome === "arrived" ? "One voyage is one roll of the dice. Try another launch day to see more." : "One voyage is one roll of the dice. Play again, or try another launch day.";

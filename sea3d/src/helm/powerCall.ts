@@ -105,7 +105,7 @@ export function handBackNote(km: number): string {
 export function handBackCard(km: number, keep: string): { text: string; back: string; keep: string } {
   const n = Math.max(5, Math.round(Math.abs(km) / 5) * 5);
   return {
-    text: `Navigator's check: she is still on ${keep}, not on the autopilot. For the next 4 days the forecast favours the autopilot (about ${n} km better against the ghost). Hand her back?`,
+    text: `Navigator's check: she is still sailing ${keep}, not on the autopilot. For the next 4 days the forecast favours the autopilot (about ${n} km better against the ghost). Hand her back?`,
     back: "Hand her back to the autopilot (same as the ghost)",
     keep: `Keep ${keep}`,
   };

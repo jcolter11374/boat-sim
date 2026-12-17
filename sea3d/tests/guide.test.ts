@@ -58,8 +58,8 @@ test("the goal says what the game is, where to, and who the ghost is", () => {
 
 test("the steering tip names only keys that do something on the autopilot, and none on a touch screen", () => {
   const keys = tipWords("steer").body;
-  assert.match(keys, /← or → to turn her: that takes her off the autopilot\. Space pauses\./);
-  assert.match(keys, /keeps going that way until you hand her back/, "one press leaves her on that heading for good: say so");
+  assert.match(keys, /← or → to turn her: that takes her off the autopilot, and she keeps going that way until you hand her back\./);
+  assert.match(keys, /Space pauses\./);
   assert.doesNotMatch(keys, /↑|↓|power/);
   const phone = tipWords("steer", true).body;
   assert.doesNotMatch(phone, /Press|Space|←/);
