@@ -264,7 +264,9 @@ export function describeEvent(e: ReplayEvent, boat = ""): string {
     case "start_line":
       return "Crossed the race's starting line";
     case "finish_line":
-      return "Crossed the race's finish line" + d;
+      // The line is about 4,000 km long and only the 25 km round the target is a finish (runner/arrival.py).
+      // The bare words read as "she has finished" 1,500 km from the target (new-player playtest, Dec 2026).
+      return "Crossed the race's long finish line. Only the part within 25 km of the target, west of Lisbon, counts as a finish" + d;
     case "arrived":
       return "Reached the finish target";
     case "part_failed":
@@ -302,7 +304,8 @@ export function isNotable(e: ReplayEvent): boolean {
 
 export type Tone = "good" | "bad" | "warn" | "info";
 export function toneOf(e: ReplayEvent): Tone {
-  if (["arrived", "start_line", "finish_line"].includes(e.kind)) return "good";
+  if (["arrived", "start_line"].includes(e.kind)) return "good";
+  if (e.kind === "finish_line") return "info"; // crossing the long line is not a finish (see describeEvent)
   if (["lost", "aground", "disqualified", "ship_strike", "battery_empty"].includes(e.kind)) return "bad";
   if (["part_failed", "capsize", "safe_mode", "timeout", "reports_stopped", "beacon_quiet", "one_motor", "motors_off", "safe_box_down", "lost_comms"].includes(e.kind)) return "warn";
   if (/silent|iridium|comms/i.test(e.detail)) return "warn";
