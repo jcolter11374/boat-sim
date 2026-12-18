@@ -64,6 +64,7 @@ from boatsim.autonomy.helm import (
     AZORES_TAKEN_WEST_OF,
     HelmAutopilot,
     OrderMission,
+    azores_clear_marks,
     azores_marks_ahead,
     sail_orders_for,
 )
@@ -430,6 +431,7 @@ class Game:
         self.last_close = False
         self._events_seen = 0  # mine's log events already looked at (_step)
         self.via_azores = False  # the autopilot's route goes by the Azores (order "azores")
+        self.round_azores = False  # ... or round them, clear of the fishing waters (order "clear")
         self.silence_warned: set[str] = set()  # "row" and/or "total": warned already
         self.last_silence: str | None = None
         self._route = default_mission(self.drop).waypoints
@@ -444,7 +446,7 @@ class Game:
         engine: bool | None = None,
         trim: float | None = None,
     ) -> dict:
-        """heading: degrees, "finish", "route", "azores" or "auto"; power: 0 to 1 of full
+        """heading: degrees, "finish", "route", "azores", "clear" or "auto"; power: 0 to 1 of full
         drive power. "auto" (hands on only, where every game starts) hands the
         boat back to the ghost's own autopilot, power and all, so with no other
         orders both boats sail the same voyage; power is then ignored.
@@ -492,6 +494,10 @@ class Game:
             }
         if heading == "azores" and self.mode == "hands_on":
             return self._set_trim(self._order_azores(t, sails, engine), share, t)
+        if heading == "clear":
+            if self.mode != "hands_on":
+                raise ValueError("clear is a hands-on order; from base, send the route instead")
+            return self._set_trim(self._order_clear(t, sails, engine), share, t)
         check = HelmAutopilot(self.finish, sail_plans=self.sail_plans, has_engine=self.has_engine)
         # same validation in both modes; from base "azores" is a route like any other
         check.set_order("route" if heading == "azores" else heading, power, sails, engine)
@@ -558,15 +564,27 @@ class Game:
         c = v.c
         # Share what is read-only and big (the weather, the land); copy the rest.
         memo = {id(x): x for x in (c.env, c.forecast, c.land) if x is not None}
-        if heading == AUTO:
+        route = None
+        if heading == "clear":
+            # The autopilot on the route round the Azores, as the order would set it.
+            if sails is not None or engine is not None:
+                raise ValueError("on auto the autopilot sets the sails and engine")
+            steer, base = copy.deepcopy(self._auto, memo)
+            route = self._clear_route()
+            if route is not None and hasattr(base, "route"):
+                base.route = list(route)
+                base._current = None
+        elif heading == AUTO:
             steer, base = copy.deepcopy(self._auto, memo)
         else:
             steer = copy.deepcopy(self.helm, memo)
             steer.set_order(heading, power, sails, engine)
             base = copy.deepcopy(self.base, memo)
-        return self._sail_copy(v, steer, base, hours, memo)
+        return self._sail_copy(v, steer, base, hours, memo, route)
 
-    def _sail_copy(self, v: Voyage, steer, base, hours: float, memo: dict) -> dict:
+    def _sail_copy(
+        self, v: Voyage, steer, base, hours: float, memo: dict, route: list | None = None
+    ) -> dict:
         """Sail a throw-away copy of voyage `v` for `hours` in the forecast issued
         now (never the truth), steered by `steer` with `base`, breakdowns off."""
         from boatsim.oceandata.grid import OutsideCoverage
@@ -575,6 +593,9 @@ class Game:
         memo = {**memo, **{id(x): x for x in (c.env, c.forecast, c.land) if x is not None}}
         w = copy.deepcopy(v, memo)
         w.c.env = c.forecast.issue(v.state.t)  # the copy sails in the forecast, not the truth
+        if route is not None:  # a planned route to try (the order "clear")
+            w.mission = Mission(waypoints=list(route), version=w.mission.version + 1)
+            w.pending_down = []
         # The real boat's hazard numbers, read before the copy's are switched off: the copy
         # rolls no dice, but the card can still say how many knockdowns the line's seas mean.
         haz = c.vessel.hazards
@@ -777,6 +798,12 @@ class Game:
             # base's corrections to it, alone.
             self._route_auto(self._azores_route())
             dropped = not self.via_azores
+        elif self.round_azores and (reroute or not self.on_auto):
+            # Round the islands, from where she is now (after steering herself the corner
+            # she was making for may be behind her, or no longer needed).
+            wps = self._clear_route()
+            if wps is not None:
+                self._route_auto(wps)
         self._trim.inner, self.mine.c.base = self._auto
         o = {
             "t": _iso(t),
@@ -798,9 +825,32 @@ class Game:
         if sails is not None or engine is not None:  # before anything is changed
             raise ValueError("on auto the autopilot sets the sails and engine")
         self.via_azores = True
+        self.round_azores = False
         o = self._order_auto(t, sails, engine, reroute=True)  # sets the route (_azores_route)
         o["heading"] = "azores"
         return o
+
+    def _order_clear(self, t: datetime, sails: str | None, engine: bool | None) -> dict:
+        """Go round the Azores (hands on): the autopilot takes her, as on "auto", with
+        the corners of the box round the island group (autonomy/helm.py
+        AZORES_CLEAR_BOX) that are still ahead of her as its planned route, then the
+        finish, so she stays out of the fishing waters within 150 km of the islands.
+        With nothing in the way it is a plain "auto". The route stays for the rest
+        of the voyage and takes the place of a route by the islands."""
+        if sails is not None or engine is not None:  # before anything is changed
+            raise ValueError("on auto the autopilot sets the sails and engine")
+        self.via_azores = False
+        self.round_azores = True
+        o = self._order_auto(t, sails, engine, reroute=True)  # sets the route (_clear_route)
+        o["heading"] = "clear"
+        return o
+
+    def _clear_route(self) -> list[Waypoint] | None:
+        """The corners round the Azores still ahead of her, then the finish; None when
+        her way to the finish is already clear (the route she has is left alone)."""
+        s = self.mine.state
+        marks = azores_clear_marks(s.lat, s.lon, self.finish)
+        return [Waypoint(*m) for m in (*marks, self.finish)] if marks else None
 
     def _azores_route(self) -> list[Waypoint]:
         """The Azores marks still ahead of her, then the finish. A mark is kept
@@ -1167,6 +1217,7 @@ class Game:
             "mode": self.mode,
             # the autopilot is sailing its route by the Azores (order "azores")
             "via_azores": self.via_azores and self.on_auto,
+            "round_azores": self.round_azores and self.on_auto,
             "show_true_position": True,
             "order": (
                 {"heading": AUTO, "power": self._cruise()}

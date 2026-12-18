@@ -35,7 +35,9 @@ Owner: Sam.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
+from itertools import pairwise
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -71,6 +73,62 @@ def azores_marks_ahead(lon: float) -> list[tuple[float, float]]:
     """The Azores marks still to be passed by a boat at this longitude (she has
     passed a mark once she is east of it), nearest first."""
     return [m for m in AZORES_MARKS if lon < m[1]]
+
+
+# Going round the Azores (new-player playtest, 18 Dec 2026): the hazard model risks a boat
+# being taken or snagged by fishing boats within 150 km of land (vessel/hazards.py
+# capture_near_land_km), and a boat that has strayed south of the planned route is led
+# through the islands by the straight line to her next mark. The box is the island group with
+# that margin and a little more: measured on the land mask, its edges are 168 km or more from
+# any land. (south, north, west, east) in degrees.
+AZORES_CLEAR_BOX = (35.4, 41.3, -33.2, -23.1)
+
+
+def _crosses_azores_box(a: tuple[float, float], b: tuple[float, float]) -> bool:
+    """True if the straight line a to b (lat, lon; flat-map, good enough at this size) passes
+    through the inside of the box. Touching an edge or a corner is not crossing."""
+    s, n, w, e = AZORES_CLEAR_BOX
+    eps = 1e-6
+    t0, t1 = 0.0, 1.0
+    dlat, dlon = b[0] - a[0], b[1] - a[1]
+    for d, lo, hi, x in ((dlat, s + eps, n - eps, a[0]), (dlon, w + eps, e - eps, a[1])):
+        if abs(d) < 1e-12:
+            if not lo < x < hi:
+                return False
+            continue
+        ta, tb = (lo - x) / d, (hi - x) / d
+        t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+        if t0 >= t1:
+            return False
+    return True
+
+
+def azores_clear_marks(
+    lat: float, lon: float, finish: tuple[float, float]
+) -> list[tuple[float, float]]:
+    """Marks that take a boat at (lat, lon) to the finish round the Azores box instead of
+    through it: the box's corners on the shorter side, north or south, that are still ahead
+    of her. Empty when her straight line to the finish is already clear, or she is already
+    inside the box (too late to go round)."""
+    from boatsim.geo import distance_m
+
+    s, n, w, e = AZORES_CLEAR_BOX
+    here = (lat, lon)
+    if (s < lat < n and w < lon < e) or not _crosses_azores_box(here, finish):
+        return []
+    best: list[tuple[float, float]] = []
+    best_m = math.inf
+    for side in (n, s):
+        marks = [m for m in ((side, w), (side, e)) if lon < m[1]]
+        while len(marks) > 1 and not _crosses_azores_box(here, marks[1]):
+            marks = marks[1:]
+        pts = [here, *marks, finish]
+        if any(_crosses_azores_box(p, q) for p, q in pairwise(pts)):
+            continue
+        m = sum(distance_m(*p, *q) for p, q in pairwise(pts))
+        if m < best_m:
+            best, best_m = marks, m
+    return best
 
 
 def sail_orders_for(vessel) -> tuple[tuple[str, ...], bool]:

@@ -116,3 +116,7 @@ test("a voyage that ends before the start line never started (Microtransat rules
   assert.match(leaves(both, 0.83, "Our kayak", false), /never reached the start, so it doesn't count as a race\./);
   assert.equal(headline(both), "Lost on day 3.9, and so was the ghost.");
 });
+
+test("going round the islands is named in the past on the results", () => {
+  assert.equal(callName("Go round the islands: longer, but clear of the fishing boats"), "Went round the islands");
+});
