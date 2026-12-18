@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Card } from "../src/helm/game";
-import { PUSH_ODDS, callLines, callName, headline, leaves, numbers, plainEnding, story } from "../src/helm/story";
+import { PUSH_ODDS, callLines, callName, countedList, headline, leaves, numbers, plainEnding, repeatGapH, story } from "../src/helm/story";
 
 const side = (outcome: string, days: number, ending?: Card["boat"]["ending"]): Card["boat"] => ({ outcome, days, battery_low: 0.4, breakdowns: [], ending });
 const card = (over: Partial<Card>): Card => ({
@@ -89,6 +89,19 @@ test("where this leaves you turns a loss into a reason to go again", () => {
   assert.match(leaves(lost, 0.17), /Try another design in the Boatyard\?/);
   assert.match(leaves(card({}), 0.83), /This was one of them\./);
   assert.match(leaves(lost, null), /roll of the dice/);
+  // Lost on an order of her own while the ghost got there on the autopilot is not bad luck (playtest, 17 Dec).
+  const steered = card({ verdict: "lost", boat: side("lost", 62.7), ghost: side("arrived", 54.4) });
+  assert.match(leaves(steered, 0.83, "Our kayak", true, true), /^Our kayak finishes 83% of launches\. The ghost made it on the autopilot; she was lost on your own order\./);
+  assert.match(leaves(steered, 0.83, "Our kayak", true, false), /unlucky ones/, "lost on the autopilot too: luck");
+});
+
+test("the same thing is not told over and over (playtest, 17 Dec)", () => {
+  assert.equal(repeatGapH(0), 6);
+  assert.equal(repeatGapH(2), 6);
+  assert.equal(repeatGapH(3), 96, "the fourth \"Battery ran flat\" waits four days");
+  assert.deepEqual(countedList(["eased off for the night", "pushed to 50% power", "eased off for the night"]), ["eased off for the night twice", "pushed to 50% power"]);
+  assert.deepEqual(countedList(["a", "a", "a"]), ["a 3 times"]);
+  assert.equal(callName("Keep your 100°"), "Kept your 100°");
 });
 
 test("a voyage that ends before the start line never started (Microtransat rules, Sam)", () => {
