@@ -432,6 +432,7 @@ class Game:
         self._events_seen = 0  # mine's log events already looked at (_step)
         self.via_azores = False  # the autopilot's route goes by the Azores (order "azores")
         self.round_azores = False  # ... or round them, clear of the fishing waters (order "clear")
+        self._rerouted = False  # an order has changed the autopilot's planned route
         self.silence_warned: set[str] = set()  # "row" and/or "total": warned already
         self.last_silence: str | None = None
         self._route = default_mission(self.drop).waypoints
@@ -802,6 +803,10 @@ class Game:
             # Round the islands, from where she is now (after steering herself the corner
             # she was making for may be behind her, or no longer needed).
             wps = self._clear_route()
+            if wps is None and self._rerouted:
+                # Her way to the finish is clear now, but an earlier order left marks on the
+                # route (by the islands, or corners she no longer needs): straight for the finish.
+                wps = [Waypoint(*self.finish)]
             if wps is not None:
                 self._route_auto(wps)
         self._trim.inner, self.mine.c.base = self._auto
@@ -874,6 +879,7 @@ class Game:
         collected yet are replaced too, at their own times, so an "all well" for
         the straight route cannot undo this one a few hours later."""
         v = self.mine
+        self._rerouted = True
         base = self._auto[1]
         if hasattr(base, "route"):
             base.route = list(wps)
@@ -1216,8 +1222,10 @@ class Game:
             "no_link": self.link_lost(),
             "mode": self.mode,
             # the autopilot is sailing its route by the Azores (order "azores")
-            "via_azores": self.via_azores and self.on_auto,
-            "round_azores": self.round_azores and self.on_auto,
+            # ... also while she follows that route on an order of her own ("route": a push,
+            # a slow-down), so the page does not ask about the islands again
+            "via_azores": self.via_azores and (self.on_auto or self.helm.heading == "route"),
+            "round_azores": self.round_azores and (self.on_auto or self.helm.heading == "route"),
             "show_true_position": True,
             "order": (
                 {"heading": AUTO, "power": self._cruise()}

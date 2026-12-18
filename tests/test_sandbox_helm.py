@@ -921,3 +921,20 @@ def test_going_round_the_azores_is_the_autopilot_on_a_route_round_them(env):
     assert before  # the planned route existed to be left alone
     with pytest.raises(ValueError):
         g.order("clear", 0.5, sails="down")
+
+
+def test_going_round_after_going_by_the_azores_takes_the_islands_off_the_route(env):
+    """ "clear" given where her way to the finish is already open must not leave an
+    earlier route by the islands in place (review of the "clear" order, 18 Dec 2026)."""
+    g = Game(env, launch_index=MAY1, max_days=2.0)
+    g.order("azores", 0.5)
+    assert len(g.mine.mission.waypoints) == 3
+    g.order(90.0, 0.5)
+    g.mine.state.lat, g.mine.state.lon = 46.0, -40.0  # well north: nothing in her way
+    g.order("clear", 0.5)
+    assert [(w.lat, w.lon) for w in g.mine.mission.waypoints] == [FINISH]
+    assert [(w.lat, w.lon) for w in g.mine.c.base.route] == [FINISH]
+    assert g.status()["round_azores"] and not g.status()["via_azores"]
+    # A push keeps the route ("route"): the status still says she is going round.
+    g.order("route", 0.5)
+    assert g.status()["round_azores"]

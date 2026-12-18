@@ -29,8 +29,8 @@ near the coast" on day 41.8, in the middle of the Azores:
   asked when she is going by the Azores on purpose (the "azores" order), nor once she is among them.
 - **A new simulator order, "clear"** (`src/boatsim/sandbox/helm.py`, `autonomy/helm.py`). Like
   "azores" it hands her to the autopilot with a planned route: the corners, still ahead of her, of a
-  box round the island group (35.4 to 41.3 N, 33.2 to 23.1 W), on whichever side is shorter, then the
-  same finish. Measured on the land mask, the box's edges are 168 km or more from any land. The
+  box round the island group (35.2 to 41.5 N, 33.2 to 23.1 W), on whichever side is shorter, then the
+  same finish. Measured on the land mask, the box's edges are 167 km or more from any land. The
   finish rule is untouched. The forecast on the card sails this route (`preview("clear")`). After a
   spell steering herself the route is worked out again from where she is. The ghost's voyage does
   not change, and no voyage changes unless the order is given.
@@ -51,7 +51,24 @@ Picture: `docs/qa/screens/new-player-playtest-2026-12/islands-card.png`.
 
 Tests: `sea3d/tests/islands.test.ts` (7), one more in `story.test.ts`; 718 unit tests pass, 0 fail;
 `tsc --noEmit` clean. Python: `tests/test_sandbox_helm.py` has two new tests (the marks, and the
-order with its preview and a save loaded again); that file and `test_sandbox_outlook.py`: 62 pass.
+order with its preview and a save loaded again); that file and `test_sandbox_outlook.py`: 63 pass.
+
+## Independent review (18 Dec 2026) and what it changed
+
+Nothing blocking; saving, loading and the forecast copy were checked and are sound. Fixed after it:
+
+- "clear" given after "azores", from a place where her way to the finish was already open, left the
+  route by the islands in place while the game said she was going round. Now the route becomes
+  straight for the finish. The same when she hands back after steering herself and the corners are
+  no longer needed. New test in `tests/test_sandbox_helm.py`.
+- After a push (the order "The route") the status no longer said she was going round, so the card
+  could ask again with the wrong words. The status now says so on "The route" too, for the route by
+  the islands as well.
+- A straight line on the globe along the box's south edge bows about 12 km into it, so the box was
+  widened from 35.4 to 41.3 N to 35.2 to 41.5 N.
+
+Left: a card turned down is asked again straight after a reload of the page. The replay above was
+made before these fixes and with the narrower box; it was not repeated.
 
 ## Not done, and known limits
 

@@ -81,7 +81,7 @@ def azores_marks_ahead(lon: float) -> list[tuple[float, float]]:
 # through the islands by the straight line to her next mark. The box is the island group with
 # that margin and a little more: measured on the land mask, its edges are 168 km or more from
 # any land. (south, north, west, east) in degrees.
-AZORES_CLEAR_BOX = (35.4, 41.3, -33.2, -23.1)
+AZORES_CLEAR_BOX = (35.2, 41.5, -33.2, -23.1)
 
 
 def _crosses_azores_box(a: tuple[float, float], b: tuple[float, float]) -> bool:
