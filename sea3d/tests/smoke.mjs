@@ -961,8 +961,12 @@ try {
     if (!(await page.evaluate(() => document.getElementById("ss-who").hidden))) fail("the plain Set sail card must open short, Who steers under More ways to sail");
     await page.evaluate(() => (document.getElementById("more").open = true));
     await page.waitForFunction(() => !document.getElementById("ss-who").hidden, null, { timeout: 10000 }).catch(() => fail("opening More ways to sail didn't show Who steers"));
-    const plain = await page.evaluate(() => ({ who: document.querySelector('#ss-who-opts .ss-pill[aria-pressed="true"]')?.textContent, go: document.getElementById("go").textContent }));
-    if (plain.who !== "You" || plain.go !== "Set sail") fail(`the plain Set sail card must open on You with Set sail: ${JSON.stringify(plain)}`);
+    // With a voyage still at sea in this browser (the helm checks above leave one), the bright button is
+    // "Continue your voyage" and this one reads "Start a new crossing" (#670, 26 Nov: never dimmed, says what it
+    // would do). The check still expected "Set sail" there and failed every hand run from 17 Dec at the latest.
+    const plain = await page.evaluate(() => ({ who: document.querySelector('#ss-who-opts .ss-pill[aria-pressed="true"]')?.textContent, go: document.getElementById("go").textContent, atSea: !document.getElementById("ss-continue").hidden }));
+    const goWords = plain.atSea ? "Start a new crossing" : "Set sail";
+    if (plain.who !== "You" || plain.go !== goWords) fail(`the plain Set sail card must open on You with "${goWords}": ${JSON.stringify(plain)}`);
     await page.goto(`${URL}helm.html?quality=low&who=autopilot`);
     await page.waitForFunction(() => document.querySelector("#ss-who-opts .ss-pill"), null, { timeout: 60000 }).catch(() => fail("the Set sail card has no Who steers row"));
     const ws = await page.evaluate(() => ({
