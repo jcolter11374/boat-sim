@@ -710,6 +710,10 @@ function drawMine(): void {
     const a = Object.assign(document.createElement("a"), { href: myBoatYardLink(mine), textContent: mine.name });
     line.append("Your boat now: ", a, ". Saving this design replaces it.");
   } else line.append(`Your boat now: ${mine.name} (a stock boat). Saving this design replaces it.`);
+  // "Take her to sea" saves this design as the player's boat: say so where another one is saved now.
+  const swap = $("sail-now-line");
+  swap.hidden = !mine || here;
+  swap.textContent = mine && !here ? `She becomes your boat, in place of ${mine.name}.` : "";
 }
 function saveMine(): void {
   if (!cat) return;
@@ -957,6 +961,15 @@ function sailItYourself(tested: string): void {
   if (!here || (typed && typed !== mine.name)) saveMine();
   location.href = askedQuality && askedQuality !== "high" ? `./helm.html?quality=${encodeURIComponent(askedQuality)}` : "./helm.html";
 }
+// "Take her to sea", always on the panel (new-player playtest, Dec 2026): the Boatyard's only way out
+// used to be "Watch a voyage" until a six-launch test had been run. The design on the stand becomes the
+// player's boat, as with "Sail it yourself", tested or not.
+$("sail-now").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (!cat) return void (location.href = "./helm.html"); // the parts list has not loaded: her saved boat, as the link says
+  sailItYourself(status.share);
+});
+
 function sailButton(): HTMLElement {
   const wrap = document.createElement("div");
   wrap.className = "sail-it";
