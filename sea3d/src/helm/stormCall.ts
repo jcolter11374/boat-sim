@@ -47,7 +47,9 @@ export function stormKeep(opts: StormOpt[]): boolean[] {
   if (!hold || opts.every((o) => o.hs == null)) return opts.map(() => true);
   const keep = opts.map((o) => {
     if (o.kind === "hold") return true;
-    if (o.kind === "dodge") return o.hs == null || hold.hs == null || hold.hs - o.hs >= DODGE_CALMER_M || fewer(hold, o);
+    // Calmer water with more knockdowns expected in it is no way round.
+    const worse = hold.knock != null && o.knock != null && o.knock > hold.knock;
+    if (o.kind === "dodge") return o.hs == null || hold.hs == null || (hold.hs - o.hs >= DODGE_CALMER_M && !worse) || fewer(hold, o);
     if (hold.knock == null || o.knock == null) return true;
     const saves = hold.soc != null && o.soc != null && hold.soc < SLOW_SAVES_BELOW && o.soc - hold.soc >= SLOW_SAVES_SOC;
     return fewer(hold, o) || saves;

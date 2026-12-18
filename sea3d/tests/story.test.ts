@@ -77,6 +77,7 @@ test("each call says what it was worth until the next one", () => {
   // Already apart at the call, and the choice was the ghost's own: the gap is the weather's doing, not the call's (playtest, 17 Dec).
   assert.deepEqual(callLines([{ day: 22.6, chose: "Stayed on the autopilot", lead: -107, ghost: true }], -300), ["Day 22.6 · Stayed on the autopilot (same as the ghost) · lost 193 km anyway, on the weather where she was"]);
   assert.equal(callName("Take the gamble: steer 070°"), "Took the gamble");
+  assert.deepEqual(callLines([{ day: 9.4, chose: "Stayed on the autopilot", lead: -12, ghost: true }], -40), ["Day 9.4 · Stayed on the autopilot · lost 28 km to the ghost"], "under 20 km apart at the call: as before");
   assert.equal(callName("Stay on the autopilot (same as the ghost)"), "Stayed on the autopilot");
   assert.equal(callName("Hand her back to the autopilot (same as the ghost)"), "Handed her back to the autopilot");
   assert.equal(callName("Keep 30% power"), "Kept 30% power");

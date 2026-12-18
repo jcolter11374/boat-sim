@@ -36,8 +36,9 @@ and a crossing had long stretches with nothing to do. John, 18 Dec: "why is ever
 6. **Quiet stretches run faster** (`quietStepUp` in `helm/timebar.ts`): after 3 voyage days with no
    card, stop or note of her own, the clock steps from six hours a second to a day a second, says so
    once, and goes back at the next card, stop or note. Never over a speed the player picked.
-7. **Breakdown stops say what they mean** (`replay/data.ts`): the backup box ("if that fails too, she
-   can't steer or call home") and water in the hull ("makes a computer box likelier to fail").
+7. **Breakdown stops say what they mean** (`replay/data.ts`): the backup box ("She needs one of her
+   two computer boxes to steer and call home") and water in the hull ("It makes a computer box
+   likelier to fail"). The words do not say which box is still working, because the stop does not know.
 
 ## Before and after, the same two players
 
@@ -59,6 +60,29 @@ The whole crossing's real time at the game's own speed was not measured (the rep
 
 Unit tests: 709 pass (`stormCall`, `stakes`, `routeCall`, `timebar`, `story`). Python: `tests/test_sandbox_outlook.py`
 (4 pass, one new). Pictures: `docs/qa/screens/new-player-playtest-2026-12/storm-card-with-knockdowns.png`, `gamble-card.png`.
+
+## Independent review (18 Dec 2026) and what it changed
+
+A second reader went through the change before merging. Nothing serious; these were fixed:
+
+- The mouse wheel on the time bar started from the stepped-up speed during a quiet stretch, so one
+  notch jumped past what the player meant. The wheel now starts from the usual speed.
+- The breakdown words could say something untrue ("if that fails too") when the main box had already
+  failed. Reworded as above.
+- "Take the gamble" turned down was asked again at the next check. It now waits 8 voyage days
+  (`GAMBLE_AGAIN_H = 192`).
+- On a guided first crossing the clock could step up before the first "Your call" card, hurrying a
+  newcomer past the tips. No step-up until that first card has been seen.
+- A turn-away that is calmer but expects more knockdowns is no longer offered, only the safer of two
+  turn-aways is kept, and with no forecast only one is shown. A heading of 360 is written 000.
+- `sea3d/tools/qa/reload-while-slowed.mjs` looks for the "Slow down" option, which the default launch
+  day may no longer offer, so it can exit 2 there. It is not run by CI; a note in its header says so.
+
+Left as it is: storm, Stream and hand-back notes do not end a quiet stretch by themselves (the card
+that comes with each one does).
+
+After the fixes: `tsc --noEmit` clean, unit tests 709 pass, 0 fail. The browser replays above were
+made before these fixes and were not repeated.
 
 ## Still wrong (not in this change)
 

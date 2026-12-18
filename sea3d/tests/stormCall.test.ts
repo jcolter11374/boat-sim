@@ -23,6 +23,9 @@ test("an option stays only if it buys something: fewer knockdowns, or a battery 
   assert.deepEqual(stormKeep([hold(5.0, 3.0), dodge(4.6, 1.5)]), [true, true], "0.4 m calmer but half the knockdowns: a real way round");
   assert.deepEqual(stormKeep([hold(5.0, 3.0), dodge(4.6, 2.5)]), [true, false], "half a knockdown saved is not a reason");
   assert.deepEqual(stormKeep([hold(5.0, 0.4), dodge(4.9, 0.1)]), [true, false], "nothing much expected either way");
+  assert.deepEqual(stormKeep([hold(6.0, 2.0), dodge(5.0, 3.0)]), [true, false], "a metre calmer but more knockdowns expected: no way round");
+  assert.deepEqual(stormKeep([hold(6.0), dodge(5.0, 3.0), slow(6.0, 2.0)]), [true, true, true], "no count for holding course: judged on waves, slowing stays");
+  assert.deepEqual(stormKeep([hold(6.0), dodge(5.0), dodge(5.1)]), [true, true, false], "two ways round and no counts: the calmer one");
   assert.deepEqual(stormKeep([hold(6.0, 5.0), dodge(5.0, 3.0), dodge(4.8, 1.0), slow(6.0, 5.0, 0.5)]), [true, false, true, false], "two ways round: only the safer one is offered");
 });
 

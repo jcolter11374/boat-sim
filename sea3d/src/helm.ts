@@ -75,7 +75,7 @@ import { HEADING, HeldAxis, POWER, keyAxis, latestOnly } from "./helm/keys";
 import { rollFromWheel } from "./helm/wheel";
 import { VoyageKeeper } from "./helm/voyageKeeper";
 import { REAL_TIME as SAVED_REAL_TIME, backOnResume, clearVoyage, loadVoyage, sameOrder, welcomeBack, type SavedBack } from "./helm/voyageSave";
-import { ROUTE_BIG_KM, routeBigCard } from "./helm/routeCall";
+import { GAMBLE_AGAIN_H, ROUTE_BIG_KM, routeBigCard } from "./helm/routeCall";
 import { baseOption, stakeWords } from "./helm/stakes";
 import { FrameJudge, PREF_KEY, SlowWatch, isLevel, levelSettings, startLevel, type Level } from "./helm/autoQuality";
 import { Ghost } from "./helm/ghost";
@@ -1931,7 +1931,7 @@ function tickClock(dt: number): boolean {
   // Ease off as the simulator's lead runs down, so a slow computer sees slower, smooth time rather than stop-start.
   if (easeUpAt !== null && hour >= easeUpAt) setRate(DEFAULT_RATE);
   // Days with nothing to do go by at a day a second, until something comes up (helm/timebar.ts).
-  if (!SPECTATE && !THEIRS && mode === "hands_on" && !looking && !callComing && quietStepUp(rate, DEFAULT_RATE, ratePicked, hour - quietFromH)) {
+  if (!SPECTATE && !THEIRS && mode === "hands_on" && !looking && !callComing && !(guided && !wasSeen("call")) && quietStepUp(rate, DEFAULT_RATE, ratePicked, hour - quietFromH)) {
     quietFast = true;
     setRate(QUIET_RATE);
     if (!quietTold) {
@@ -2742,7 +2742,7 @@ function wheelOffered(): boolean {
 }
 async function takeWheel(): Promise<void> {
   if (wheel.on || !wheelOffered()) return;
-  wheelRate = rate || lastRate;
+  wheelRate = quietFast ? DEFAULT_RATE : rate || lastRate; // a quiet stretch's faster time is not hers to come back to
   setRate(0, true);
   if (inFlight) await inFlight;
   const s = page.status;
@@ -3021,7 +3021,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       const toFinish = bearing([st.boat.lat, st.boat.lon], (game.boat?.course.target ?? [39.5, -13.5]) as [number, number]);
       const south = Math.round(((toFinish + 50) % 360) / 5) * 5;
       // The other way round (playtest, 17 Dec): the calmer water is not always to the south-east.
-      const north = Math.round(((toFinish - 50 + 360) % 360) / 5) * 5;
+      const north = (Math.round(((toFinish - 50 + 360) % 360) / 5) * 5) % 360;
       const what = kind === "gale" ? "the gale" : "the waves";
       const did: Record<string, string> = { hold: `held course through ${what}`, dodge: `dodged ${what}`, slow: `slowed for ${what}` };
       const slowTo: Heading = order === "auto" ? "route" : order;
@@ -3210,6 +3210,8 @@ let lastCallKind = ""; // the night call may follow a push sooner than the usual
 /** The forecast gain (days) of the last push you said "stay" to: only a clearly better one asks again. */
 let pushTurnedDown: number | null = null;
 /** "The forecast favours the autopilot": asked once per spell of your own orders, then a note every 4 days (helm/powerCall.ts). */
+/** The gamble card, turned down: not put again for two looks' worth of days (helm/routeCall.ts). */
+let gambleDeclinedH = -Infinity;
 let handBackAsked = false;
 let handBackToldH = -Infinity;
 let routeLookedH = -Infinity;
@@ -3356,7 +3358,7 @@ function maybeRouteCheck(st: Status): boolean {
       askAt(() => showDecision(d, view, [true, true]));
       return;
     }
-    if (better && !ask && gainKm >= ROUTE_BIG_KM) {
+    if (better && !ask && gainKm >= ROUTE_BIG_KM && h - gambleDeclinedH >= GAMBLE_AGAIN_H) {
       // A line the forecast puts far ahead, in no worse seas: the note says it is a gamble, with the
       // odds measured (routing-findings.md: forecast gains of 90 km or more paid 7 times in 8).
       // Asked as a card (helm/routeCall.ts): a note left the decision in the margin.
@@ -3375,7 +3377,7 @@ function maybeRouteCheck(st: Status): boolean {
             else streamCall = { h, chose: `Since you steered ${fmtDeg(b.best)}`, since: `Since you steered ${fmtDeg(b.best)}`, lead: st.lead_km, later: [], after: LOOK_H };
             return setOrder(b.best);
           }, order: { heading: b.best, power } },
-          { label: words.keep, title: "Carry on as you are", act: () => undefined, order: mine, esc: "keep" },
+          { label: words.keep, title: "Carry on as you are", act: () => void (gambleDeclinedH = h), order: mine, esc: "keep" },
         ],
       };
       const view: Outlook = { ...o, orders: [best, now] };
@@ -3555,6 +3557,11 @@ function maybeDecide(force = false): boolean {
       const at = (i: number) => keep[i];
       return showDecision({ ...d, choices: d.choices.filter((_, i) => at(i)) }, { ...o, orders: o.orders.filter((_, i) => at(i)) }, has.filter((_, i) => at(i)));
     }
+    if (!o && (d.kind === "gale" || d.kind === "waves")) {
+      // No forecast to pick the safer way round by: the south-east one only, as the card always had.
+      const second = d.choices.findIndex((c, i) => c.storm === "dodge" && d.choices.slice(0, i).some((x) => x.storm === "dodge"));
+      return showDecision({ ...d, choices: d.choices.filter((_, i) => i !== second) }, o, has.filter((_, i) => i !== second));
+    }
     showDecision(d, o, has);
   });
   return true;
@@ -3585,7 +3592,7 @@ function costWords(p: Preview, all: Preview[], waves = false, meaning = false): 
     // The worst along this option's own way over the next 4 days, not the peak at her spot that the card's
     // text gives (side by side, "up to 5.3 m" over "to 6.1 m" read as a contradiction: Elena).
     // On a storm card the count comes first where the simulator gives one: it is what the options differ by.
-    out.push(waves && p.knockdowns != null ? `${knockWords(p.knockdowns)} · worst waves ${p.hs_max.toFixed(1)} m` : `worst waves ${p.hs_max.toFixed(1)} m${meaning && p.hs_max >= CHASE_SEAS_M ? ": a knockdown is likelier" : ""}`);
+    out.push(waves && p.knockdowns != null && all.some((x) => (x.knockdowns ?? 0) > 0) ? `${knockWords(p.knockdowns)} · worst waves ${p.hs_max.toFixed(1)} m` : `worst waves ${p.hs_max.toFixed(1)} m${meaning && p.hs_max >= CHASE_SEAS_M ? ": a knockdown is likelier" : ""}`);
   const soc = all.map((x) => x.soc_min ?? 1);
   if (p.soc_min != null && Math.max(...soc) - Math.min(...soc) >= 0.08)
     // Under 15% the motors stop, so "down to 0%" read as a bug (Rosa's feel write-up; Elena's words, 14 Nov).

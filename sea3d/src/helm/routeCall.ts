@@ -9,6 +9,9 @@
 /** A free line the forecast puts this far ahead (km, over the 4-day look) is still told. Measured, 8 cases. */
 export const ROUTE_BIG_KM = 90;
 
+/** Turned down, the gamble is not put again for this many voyage hours (8 days: two of the forecast's looks). */
+export const GAMBLE_AGAIN_H = 192;
+
 /** The same thing as a "Your call" card (new-player playtest, 17 Dec 2026): as a note it was a decision
  *  the game left in the margin ("To try it, change her heading in Orders"), in crossings with twenty
  *  days and no card. `keep`: the option that changes nothing, in the card's words. */
