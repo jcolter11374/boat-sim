@@ -32,18 +32,21 @@ test("only levels clearly above the power in force are offered", () => {
 });
 
 test("the card says how far, where the ghost is, and what a flat battery costs", () => {
-  const c = sprintCard("stretch", 293, 12.4, false, [0.5, 0.8], "Stay on the autopilot (same as the ghost)");
+  const c = sprintCard("stretch", 293, 12.4, "at_sea", [0.5, 0.8], "Stay on the autopilot (same as the ghost)");
   assert.equal(
     c.text,
     "The last stretch: 290 km to the finish line, and the ghost is 12 km behind. The battery only has to last to the line now, but run it flat and she stops until the sun charges it.",
   );
   assert.deepEqual(c.labels, ["Sprint: 50% power", "Sprint: 80% power"]);
   assert.equal(c.keep, "Stay on the autopilot (same as the ghost)");
-  const d = sprintCard("day", 58, -30, false, [0.8, 1], "Keep 50% power");
+  const d = sprintCard("day", 58, -30, "at_sea", [0.8, 1], "Keep 50% power");
   assert.match(d.text, /^The last day: 60 km to the finish line, and the ghost is 30 km ahead\./);
   assert.deepEqual(d.labels, ["Sprint: 80% power", "Flat out: 100% power"]);
-  assert.match(sprintCard("day", 58, 400, true, [1], "x").text, /and the ghost has already finished\./);
-  assert.match(sprintCard("day", 58, 1.2, false, [1], "x").text, /and the ghost is level with you\./);
+  assert.match(sprintCard("day", 58, 400, "finished", [1], "x").text, /and the ghost has already finished\./);
+  assert.match(sprintCard("day", 58, 400, "out", [1], "x").text, /and the ghost is out of the race\./, "a lost ghost has not finished");
+  assert.match(c.title, /same route/);
+  assert.match(sprintCard("day", 58, 0, "at_sea", [1], "x", true).title, /heading she holds now/);
+  assert.match(sprintCard("day", 58, 1.2, "at_sea", [1], "x").text, /and the ghost is level with you\./);
 });
 
 test("each option's forecast is its time to the line, or how far it gets", () => {
@@ -64,7 +67,9 @@ test("the results list names the sprint in the past tense", () => {
 });
 
 test("near the line the clock's runs are short until the last day's card has been put", () => {
-  assert.equal(sprintRunCap(900, false), null);
-  assert.equal(sprintRunCap(150, false), 6);
-  assert.equal(sprintRunCap(40, true), null, "asked: full speed to the line");
+  assert.equal(sprintRunCap(900, false, 0.9), null);
+  assert.equal(sprintRunCap(150, false, 0.9), 6);
+  assert.equal(sprintRunCap(40, true, 0.9), null, "asked: full speed to the line");
+  assert.equal(sprintRunCap(150, false, 0.2), null, "no card can come with nothing to spend");
+  assert.equal(sprintRunCap(10, false, 0.9), null, "past the card's window");
 });

@@ -87,9 +87,33 @@ Now a dodge ends the same way: once the blow has passed she goes back to the ord
 ("She's back on the autopilot, as before." / "She's back on her course from before."), unless an
 order has been given since. With the fix the same player dodged on day 6 and finished.
 
+### Independent review, and what it changed
+
+- **"It has passed" could be said before the storm came.** The test was 18 hours since the card,
+  calm now and nothing rough in the next 12 hours; a card asked 42 hours ahead passed it at 18
+  hours. For "hold" and "slow" that only cost an early note; with a dodge it would have turned her
+  back into the blow. The reviewer's emulation found it on 3 of 6 cards (23 Apr day 6.25; 15 May
+  days 1.75 and 17.5). Now the spell also waits for the hour the forecast first had it rough.
+  Replayed: the day-6 dodge of 23 Apr now ends on day 10.1 ("She's back on the autopilot, as
+  before"), not about day 7.
+- A dodge, then "slow down" on a second card while still dodging, kept the dodge heading for good:
+  both now go back to the order from before the first.
+- A dodge or slow-down chosen while eased off for the night goes back to the power from before the
+  night, not to 10%.
+- A dodge is saved as a dodge, so its note is right after "Continue your voyage".
+- "Still dodging, as you chose" is said only while she is.
+- A ghost that was lost is "out of the race", not "already finished".
+- The 6-hour cap near the line applies only while the last day's card can still come.
+- Card words: "on the heading she holds now" when she steers herself; "Keep 50% power" when she
+  is already pushed.
+
+Left as they are: `asked` flags are not kept over a reload (the Stream's are not either), so a
+sprint card can be asked again after "Continue your voyage"; a second blow less than 1 m worse
+than the last one answered gets a note, not a card (so since #654).
+
 ## Checks
 
-- Unit tests: 732 pass (was 725), with new `sea3d/tests/sprint.test.ts`. `tsc --noEmit` clean.
+- Unit tests: 732 pass (was 725), after the review's fixes too, with new `sea3d/tests/sprint.test.ts`. `tsc --noEmit` clean.
 - Played in a cloud browser (default launch day 23 Apr 2020, our kayak, always the last option
   except on the sprint cards):
   - took 50% on the last-stretch card (at 230 km, forecast "2 days 9 hours" against the autopilot's
@@ -97,6 +121,8 @@ order has been given since. With the fix the same player dodged on day 6 and fin
   - stayed on the autopilot at the last stretch and took 80% on the last-day card (forecast
     12 hours against 18): finished on day 54.8 (she was 45 km behind the ghost when asked).
   - That crossing had 6 cards; the last two were the sprint's.
+  - after the review's fixes, the same player again: dodge from day 6.0 to 10.1, 6 cards, both
+    sprint cards, finished on day 56.5 (the ghost 54.4; the longer dodge cost her about 2 days).
 - Not checked: a sprint with one motor dead; the cards on a boat other than our kayak; a phone.
   The speed guard cannot run in a cloud thread; read it from the PR's checks.
 

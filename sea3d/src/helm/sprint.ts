@@ -65,22 +65,26 @@ export function spanWords(hours: number): string {
   return `${d} day${d === 1 ? "" : "s"}${r ? ` ${r} hour${r === 1 ? "" : "s"}` : ""}`;
 }
 
-/** Where the ghost is, in a clause. ghostDone: she has already crossed the line. */
-function ghostWords(leadKm: number, ghostDone: boolean): string {
-  if (ghostDone) return "the ghost has already finished";
+/** The ghost: still sailing, across the line, or out of it (lost, aground). */
+export type GhostState = "at_sea" | "finished" | "out";
+/** Where the ghost is, in a clause. */
+function ghostWords(leadKm: number, ghost: GhostState): string {
+  if (ghost === "finished") return "the ghost has already finished";
+  if (ghost === "out") return "the ghost is out of the race";
   const n = Math.round(Math.abs(leadKm));
   if (n < 3) return "the ghost is level with you";
   return `the ghost is ${n.toLocaleString("en-US")} km ${leadKm > 0 ? "behind" : "ahead"}`;
 }
 
 /** The card's words. keep: the option that changes nothing, in the card's words. */
-export function sprintCard(stage: SprintStage, kmToFinish: number, leadKm: number, ghostDone: boolean, levels: number[], keep: string): { text: string; labels: string[]; title: string; keep: string } {
+/** steering: she holds a heading of her own, not a route. */
+export function sprintCard(stage: SprintStage, kmToFinish: number, leadKm: number, ghost: GhostState, levels: number[], keep: string, steering = false): { text: string; labels: string[]; title: string; keep: string } {
   // Short on purpose: with three options under it the card must fit a 720 px high window.
-  const open = `${stage === "stretch" ? "The last stretch" : "The last day"}: ${km10(kmToFinish)} km to the finish line, and ${ghostWords(leadKm, ghostDone)}.`;
+  const open = `${stage === "stretch" ? "The last stretch" : "The last day"}: ${km10(kmToFinish)} km to the finish line, and ${ghostWords(leadKm, ghost)}.`;
   return {
     text: `${open} The battery only has to last to the line now, but run it flat and she stops until the sun charges it.`,
     labels: levels.map((p) => (p >= 0.995 ? "Flat out: 100% power" : `Sprint: ${pct(p)} power`)),
-    title: "More power to the motors, on the same route, to the finish line",
+    title: steering ? "More power to the motors, on the heading she holds now" : "More power to the motors, on the same route, to the finish line",
     keep,
   };
 }
@@ -104,6 +108,7 @@ export function sprintStake(p: Pick<Preview, "hours" | "km" | "outcome" | "soc_m
  * the card's window is 45 km wide. */
 export const SPRINT_RUN_H = 6;
 export const SPRINT_SHORT_RUNS_KM = 160;
-export function sprintRunCap(kmToFinish: number, askedDay: boolean): number | null {
-  return !askedDay && kmToFinish <= SPRINT_SHORT_RUNS_KM ? SPRINT_RUN_H : null;
+/** Only while the last day's card can still come (not yet put, battery to spend, not at the line). */
+export function sprintRunCap(kmToFinish: number, askedDay: boolean, soc: number): number | null {
+  return !askedDay && soc >= SPRINT_MIN_SOC && kmToFinish <= SPRINT_SHORT_RUNS_KM && kmToFinish > SPRINT_DAY_UNTIL_KM ? SPRINT_RUN_H : null;
 }

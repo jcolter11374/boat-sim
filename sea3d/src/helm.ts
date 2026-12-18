@@ -1872,7 +1872,7 @@ async function clockRun(): Promise<void> {
   // Eased off for a night: short runs, so the morning is not stepped over (helm/powerCall.ts).
   // Near the line too, so the last day's sprint card is not stepped over (helm/sprint.ts).
   const st0 = game.status;
-  const nearLine = !SPECTATE && mode === "hands_on" && st0 && !st0.over && !mission() && !st0.sailboat ? sprintRunCap(st0.boat.km_to_finish, asked.sprint.day) : null;
+  const nearLine = !SPECTATE && mode === "hands_on" && st0 && !st0.over && !mission() && !st0.sailboat && !st0.no_link && st0.power_w > 0 ? sprintRunCap(st0.boat.km_to_finish, asked.sprint.day, st0.boat.soc) : null;
   const hours = Math.min(nightEase ? NIGHT_RUN_H : Infinity, nearLine ?? Infinity, runHours(rate, !SPECTATE));
   try {
     const stopped = await game.run({ ...(armed ?? untilOptions()), hours });
@@ -2099,7 +2099,7 @@ const sailedAs = (): string => keptBoat || sailedName;
  * card's "ease off"): what to go back to, for the save, so a reload doesn't forget it (#657). */
 function slowedFor(): SavedBack | null {
   const storm = spell ? afterBlow(spell.back ?? null, orderSeq) : null;
-  if (spell && storm) return { why: "storm", heading: storm.order, power: storm.power, h: spell.h, kind: spell.kind === "gale" ? "gale" : "waves", chose: spell.chose === "hold" ? "hold" : "slow", km: spell.km };
+  if (spell && storm) return { why: "storm", heading: storm.order, power: storm.power, h: spell.h, kind: spell.kind === "gale" ? "gale" : "waves", chose: spell.chose === "hold" ? "hold" : spell.turned ? "dodge" : "slow", km: spell.km };
   if (nightEase && order === nightEase.order && Math.abs(power - EASE_POWER) < 1e-6) return { why: "night", heading: nightEase.order, power: nightEase.power, h: nightEase.dark, kind: null, chose: null, km: null };
   return null;
 }
@@ -2107,7 +2107,7 @@ function slowedFor(): SavedBack | null {
 function takeUpSlowdown(b: SavedBack, kmToFinish: number): void {
   // The night's heading is the one on the helm now (the save's, to a tenth of a degree): morning compares it exactly.
   if (b.why === "night") nightEase = { order, power: b.power, dark: b.h };
-  else spell = { kind: b.kind ?? "waves", h: b.h, chose: b.chose ?? "slow", km: b.km ?? kmToFinish, back: { order: b.heading, power: b.power, seq: orderSeq } };
+  else spell = { kind: b.kind ?? "waves", h: b.h, chose: b.chose ?? "slow", km: b.km ?? kmToFinish, back: { order: b.heading, power: b.power, seq: orderSeq }, turned: b.chose === "dodge" };
 }
 /** The day that was on the screen when a voyage that came back was left (null if its save doesn't say). */
 let keptLeft: number | null = null;
@@ -2956,9 +2956,13 @@ function inWords(hours: number): string {
 }
 /** The storm being sailed through after a "Your call", to say how it went once it's past (Leo). */
 /** back: the order and power from before "slow down and ride it out", to go back to once it has passed (#654). */
-let spell: { kind: string; h: number; chose: string; km: number; back?: Slowed } | null = null;
+/** arrives: the voyage hour the forecast first had it rough, so "it has passed" is not said before it has come.
+ *  turned: what she goes back to is a course (a dodge), not only a power. */
+let spell: { kind: string; h: number; chose: string; km: number; back?: Slowed; arrives?: number; turned?: boolean } | null = null;
 /** The last blow you answered, so a second like it isn't asked again (Leo). */
 let lastStorm: { kind: string; peakH: number; chose: string } | null = null;
+/** Whether a spell's "go back to" still stands (no order given since). */
+const slowedNowFor = (sp: { back?: Slowed } | null) => afterBlow(sp?.back ?? null, orderSeq);
 /** At most one "Your call" per 2 voyage days (Leo's cadence guard), bar a clearly worse threat. */
 const MIN_CALL_GAP_H = 48;
 
@@ -3000,7 +3004,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
   const rough = (r: ForecastRow) => Math.hypot(r.wind_u, r.wind_v) >= GALE_MS || r.hs >= BIG_WAVES_M;
   // After a storm call: once it has blown over, say how the choice went.
   // With no link she can't hear an order: a "ride it out" waits for the link before it is told and undone.
-  if (spell && !(linkCut && afterBlow(spell.back ?? null, orderSeq)) && h - spell.h >= 18 && nowWind < GALE_MS - 4 && (w?.hs ?? 0) < BIG_WAVES_M - 1 && !ahead.some((r) => r.ah > 0 && r.ah <= 12 && rough(r))) {
+  if (spell && !(linkCut && afterBlow(spell.back ?? null, orderSeq)) && h - spell.h >= 18 && h >= (spell.arrives ?? 0) && nowWind < GALE_MS - 4 && (w?.hs ?? 0) < BIG_WAVES_M - 1 && !ahead.some((r) => r.ah > 0 && r.ah <= 12 && rough(r))) {
     const flat = (game.boat?.events ?? []).filter((e) => e.kind === "capsize" && e.h >= spell!.h).length;
     const verb: Record<string, string> = { hold: "held your course", dodge: "turned away from the worst of it", slow: "slowed down to ride it out" };
     const gone = spell.kind === "gale" ? "The gale has passed" : "The big waves have passed";
@@ -3009,7 +3013,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
     const progress = made > 0 ? `made ${made.toLocaleString()} km towards the finish since` : `the weather pushed you back ${(-made).toLocaleString()} km`;
     // "Ride it out" ends when it has passed (#654): back to the order from before, unless you changed it since.
     const back = afterBlow(spell.back ?? null, orderSeq);
-    const restored = back ? ` ${backWords(back, spell.chose === "dodge")}` : "";
+    const restored = back ? ` ${backWords(back, !!spell.turned)}` : "";
     const text = `${gone}. You ${verb[spell.chose] ?? "carried on"}: ${how}, and ${progress}.${spell.chose === "dodge" && !back ? " Aim at the finish again when you're ready." : ""}${restored}`;
     whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, flat ? TONE_COLOUR.warn : TONE_COLOUR.good));
     spell = null;
@@ -3033,7 +3037,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       const worse = !lastStorm || (kind === "gale" && lastStorm.kind === "waves") || peakH >= lastStorm.peakH + 1;
       if (!worse) {
         if (lastStorm) {
-          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && typeof order === "number" ? "still dodging, as you chose" : "your order stands";
+          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && spell?.chose === "dodge" && !!slowedNowFor(spell) ? "still dodging, as you chose" : "your order stands";
           const text = `More ${kind === "gale" ? "gale" : "big waves"} ahead ${inWords(bad.ah)} (waves up to ${peakH.toFixed(1)} m): ${still}. Change it in Orders.`;
           whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.warn));
         }
@@ -3052,8 +3056,13 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         // Still slowed from an earlier blow and holding course through this one: what to go back to carries over.
         const was = slowedNow();
         const carried = chose === "hold" && was ? spell!.back : undefined;
-        const before = { order, power };
-        spell = { kind, h, chose, km: st.boat.km_to_finish, back: carried };
+        // Eased off for the night when the card came: what she goes back to is the power from before the night.
+        const eased = nightEase && order === nightEase.order && Math.abs(power - EASE_POWER) < 1e-6 ? nightEase.power : power;
+        const before = was ?? { order, power: eased };
+        const turnedBefore = !!spell?.turned;
+        // The blow is forecast, not here yet: the spell is not over before it has come (review of #687:
+        // "it has passed" 18 hours after a card asked 42 hours ahead turned her back into the blow).
+        spell = { kind, h, chose, km: st.boat.km_to_finish, back: carried, arrives: h + bad.ah, turned: chose === "dodge" || (!!carried && turnedBefore) };
         lastStorm = { kind, peakH, chose };
         alsoCalled(did[chose]);
         const done = act(was);
@@ -3065,7 +3074,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         // A dodge ends when the blow has passed too (playtest, 18 Dec 2026): left on "Turn north (020°)",
         // a cautious player sailed it for a week and ran aground on Nova Scotia on day 13.1.
         if (chose === "dodge") {
-          spell.back = { ...(was ?? before), seq: orderSeq };
+          spell.back = { ...before, seq: orderSeq };
           nightEase = null;
         }
         return done;
@@ -3181,7 +3190,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
     const levels = sprintLevels(stage, order === "auto" ? 0 : power);
     if (levels.length) {
       const to = pushHeading(order);
-      const words = sprintCard(stage, st.boat.km_to_finish, st.lead_km, st.ghost.outcome !== "at_sea", levels, keepLabel(order));
+      const words = sprintCard(stage, st.boat.km_to_finish, st.lead_km, st.ghost.outcome === "at_sea" ? "at_sea" : st.ghost.outcome === "arrived" ? "finished" : "out", levels, order === "auto" ? keepLabel(order) : `Keep ${Math.round(power * 100)}% power`, typeof order === "number");
       return {
         kind: "sprint",
         look: bearing([st.boat.lat, st.boat.lon], (game.boat?.course.target ?? [39.5, -13.5]) as [number, number]),
