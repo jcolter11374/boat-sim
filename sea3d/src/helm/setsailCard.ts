@@ -19,7 +19,7 @@ import { roughStartLine } from "./roughStart";
 /** Leo's words for the card (one-game-words.md §3); SET_SAIL's keys are Rosa's contract. */
 export const CARD_WORDS = {
   where: { ocean: ["Across the Atlantic to Portugal", "5,256 km"], annapolis: ["Annapolis practice course", ""] },
-  when: { calm: ["Calm", "23 Apr 2020"], rough: ["Rough", "1 Apr 2020"] },
+  when: { calm: ["Calm start", "23 Apr 2020"], rough: ["Rough start", "1 Apr 2020"] },
   /** Annapolis (M1 piece 3, Leo): one plain line for the picked course, and the wind as the strip says it. */
   course: {
     triangle: "Three marks 800 m apart: into the wind, across, and back (about 15 min).",

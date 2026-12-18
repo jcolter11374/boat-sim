@@ -264,7 +264,9 @@ export function describeEvent(e: ReplayEvent, boat = ""): string {
     case "start_line":
       return "Crossed the race's starting line";
     case "finish_line":
-      return "Crossed the race's finish line" + d;
+      // The line is about 4,000 km long and only the 25 km round the target is a finish (runner/arrival.py).
+      // The bare words read as "she has finished" 1,500 km from the target (new-player playtest, Dec 2026).
+      return "Crossed the race's long finish line. Only the part within 25 km of the target, west of Lisbon, counts as a finish" + d;
     case "arrived":
       return "Reached the finish target";
     case "part_failed":

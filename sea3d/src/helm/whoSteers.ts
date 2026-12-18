@@ -110,7 +110,7 @@ export const RIVAL_WORDS = {
  *  has always opened on (unchanged; its seas reach 3.1 m, so not "calm"); Calm is her gentlest start,
  *  15 May (seas under 2 m her first three days); Rough is the same 1 April as yours. */
 export const AUTO_DAYS = { usual: WATCH_DEFAULT_DAY, calm: "2020-05-15", rough: "2020-04-01" } as const;
-export const AUTO_DAY_WORDS = { usual: "Usual", calm: "Calm", rough: "Rough" } as const;
+export const AUTO_DAY_WORDS = { usual: "Usual", calm: "Calm start", rough: "Rough start" } as const;
 
 /** The boats a race can run (the race link's own ids, raceSource's RACE_BOATS). */
 export const RACE_IDS = ["kayak", "reve1", "revc", "revb", "mine"] as const;

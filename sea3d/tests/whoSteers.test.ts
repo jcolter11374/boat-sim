@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AUTO_DAYS, RACE_DAYS, RACE_IDS, RIVAL_WORDS, SCENERY, WHO_WORDS, dayLabel, defaultRival, raceId, raceLink, rivalName, sailLink, watchDay, watchDays, watchLink, whoFromUrl } from "../src/helm/whoSteers.ts";
+import { AUTO_DAYS, AUTO_DAY_WORDS, RACE_DAYS, RACE_IDS, RIVAL_WORDS, SCENERY, WHO_WORDS, dayLabel, defaultRival, raceId, raceLink, rivalName, sailLink, watchDay, watchDays, watchLink, whoFromUrl } from "../src/helm/whoSteers.ts";
 import { RACE_BOATS, racePick } from "../src/helm/raceSource.ts";
 import { WATCH_DEFAULT_DAY, pickVoyage } from "../src/helm/watchSource.ts";
 import type { IndexEntry } from "../src/replay/data.ts";
@@ -98,4 +98,10 @@ test("Watch from a real coast: the link carries ?place= for the coasts only, and
   assert.equal(watchLink("", "voyage_2020-05-15.json", "annapolis"), "helm.html?watch=voyage_2020-05-15.json", "Annapolis harbour is practice's, not a watch spot");
   assert.equal(watchLink("", "voyage_2020-05-15.json", "atlantis"), "helm.html?watch=voyage_2020-05-15.json");
   assert.deepEqual(SCENERY.map((s) => s.key), ["", "pico", "horta", "lisbon", "baymouth"]);
+});
+
+test("the named launch days say they describe the start, not the whole crossing (playtest, Dec 2026)", () => {
+  // "Calm" (23 Apr 2020) has waves to 5.9 m later in the crossing: the word is about the first days.
+  assert.equal(AUTO_DAY_WORDS.calm, "Calm start");
+  assert.equal(AUTO_DAY_WORDS.rough, "Rough start");
 });
