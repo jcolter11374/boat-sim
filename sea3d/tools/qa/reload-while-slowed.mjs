@@ -11,6 +11,10 @@
 //
 // Exits 1 if she is still at 10% power and off the autopilot 6 voyage days after the reload
 // (or, with --own, if she is not still at the player's 30%).
+//
+// NOTE (18 Dec 2026): the storm card offers "Slow down" only when it saves a knockdown or the battery
+// (helm/stormCall.ts), so on the default launch day this script may find no such card and exit 2.
+// It needs a launch day where slowing is kept; see docs/qa/choices-worth-making-2026-12.md.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";

@@ -63,3 +63,18 @@ export function lookPace(rate: number, ahead: number, leftS: number, floor = 0.0
 export function lookExpect(prevS: number | null, tookS: number): number {
   return prevS === null ? tookS : 0.5 * prevS + 0.5 * tookS;
 }
+
+// A quiet stretch runs faster by itself (new-player playtest, 17 Dec 2026): a cautious crossing had
+// twenty voyage days with no card, no stop and no note, which at the usual six hours a second is
+// 80 seconds of watching a number. After QUIET_AFTER_H with nothing to do, the clock steps up to a
+// day a second until the next card, stop or note of her own; then it is the usual speed again.
+// Only from the usual speed: a speed the player picked is theirs, and is never changed.
+export const QUIET_AFTER_H = 72;
+export const QUIET_RATE = 24;
+/** Whether to step the clock up now. rate: the clock's speed; usual: the speed a voyage starts at;
+ * picked: the player has chosen a speed themselves this voyage; quietH: voyage hours since anything happened. */
+export function quietStepUp(rate: number, usual: number, picked: boolean, quietH: number): boolean {
+  return !picked && rate === usual && quietH >= QUIET_AFTER_H;
+}
+/** Said the first time, on the notes strip. */
+export const QUIET_NOTE = "A quiet stretch: time now runs at a day a second until something comes up. Any speed button sets it back.";

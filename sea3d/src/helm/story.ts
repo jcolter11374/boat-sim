@@ -145,6 +145,9 @@ export interface Call {
   ghost?: boolean;
 }
 
+/** The two boats were this far apart (km) at a call: from then on they sail in different weather. */
+const apart = (lead: number): boolean => Math.abs(lead) >= 20;
+
 /** "Day 2 · Rode the Gulf Stream · gained 120 km on the ghost": what each call was worth, until the next one or the end. */
 export function callLines(calls: Call[], endLead: number, asked = true): string[] {
   // No card ever came (the voyage ended first, or nothing was worth asking): no telling-off (Rosa's feel write-up, 14 Nov).
@@ -153,6 +156,9 @@ export function callLines(calls: Call[], endLead: number, asked = true): string[
     const gain = Math.round((i + 1 < calls.length ? calls[i + 1].lead : endLead) - k.lead);
     // The ghost's own choice and no gap opened: say so, not "level with the ghost", which read as "your call did nothing".
     if (k.ghost && Math.abs(gain) < 1) return `Day ${d1(k.day)} · ${k.chose} (same as the ghost)`; // Elena, 14 Nov
+    // The ghost's own choice with the two boats already apart: the gap moves with their different weather, not
+    // with the call (playtest, 17 Dec: "Stayed on the autopilot · lost 193 km to the ghost" blamed the safe choice).
+    if (k.ghost && apart(k.lead)) return `Day ${d1(k.day)} · ${k.chose} (same as the ghost) · ${gain > 0 ? "gained" : "lost"} ${Math.abs(gain).toLocaleString("en-US")} km anyway, on the weather where she was`;
     // The change since the call, said as a change (#654): "122 km ahead of the ghost" was printed for a boat
     // that was 122 km BEHIND at the call and caught up by the finish.
     const worth = Math.abs(gain) < 1 ? "no gain or loss on the ghost" : gain > 0 ? `gained ${gain.toLocaleString("en-US")} km on the ghost` : `lost ${(-gain).toLocaleString("en-US")} km to the ghost`; // no signs (Elena)
@@ -183,6 +189,7 @@ export function callName(label: string): string {
     [/^Stay on (.*)/i, "Stayed on $1"],
     [/^Hand her back (.*)/i, "Handed her back $1"],
     [/^Keep (\d+% power)/i, "Kept $1"],
+    [/^Take the gamble/i, "Took the gamble"],
     [/^Keep (your \d+°|the planned route|straight at the finish)/i, "Kept $1"],
     [/^Let the autopilot decide/i, "Let the autopilot decide"],
   ];

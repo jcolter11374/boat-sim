@@ -11,13 +11,64 @@ import type { Heading } from "./game";
 /** Turning away is a choice only if its worst waves over the look are this much lower. */
 export const DODGE_CALMER_M = 0.75;
 
-/** Which of the storm card's options to keep, given each one's worst waves over the 4-day look
- * (null: no forecast for it). The options are, in order: hold course, turn away, and (with
- * motors) slow down. Holding course is always kept; slowing down is a trade of time for battery
- * and stays; turning away stays only when it is calmer. No forecast at all: keep them all. */
-export function stormKeep(hsMax: (number | null | undefined)[]): boolean[] {
-  const hold = hsMax[0];
-  return hsMax.map((hs, i) => i !== 1 || hold == null || hs == null || hold - hs >= DODGE_CALMER_M);
+/** One option of the storm card, with what the 4-day look says of it (null or missing: not known). */
+export interface StormOpt {
+  kind: "hold" | "dodge" | "slow";
+  /** Worst waves on its line, m. */
+  hs?: number | null;
+  /** Knockdowns the forecast's seas would be expected to bring (the simulator's own rate, summed). */
+  knock?: number | null;
+  /** Lowest battery on its line, 0-1. */
+  soc?: number | null;
+}
+
+/** An option is safer only if it is expected to save a whole knockdown, and three in ten of them. */
+export const FEWER_KNOCKS = 1;
+export const FEWER_KNOCKS_SHARE = 0.3;
+/** "Slow down" is a battery choice only when holding course takes her this low and slowing keeps this much more. */
+export const SLOW_SAVES_BELOW = 0.2;
+export const SLOW_SAVES_SOC = 0.1;
+
+const fewer = (hold: StormOpt, o: StormOpt): boolean =>
+  hold.knock != null && o.knock != null && hold.knock - o.knock >= Math.max(FEWER_KNOCKS, FEWER_KNOCKS_SHARE * hold.knock);
+
+/** Which of the storm card's options to keep (new-player playtest, 17 Dec 2026: "Slow down and ride
+ * it out" showed the same worst waves as holding course and only a loss, because in the simulator a
+ * knockdown comes from the sea she is in, not from her speed: a choice with nothing to choose).
+ * - Holding course is always kept.
+ * - Turning away is kept when its line is calmer (DODGE_CALMER_M) or is expected to save knockdowns;
+ *   of several ways round, only the safest.
+ * - Slowing down is kept when it is expected to save knockdowns (she stays out of the worst of it), or
+ *   when holding course would take the battery under SLOW_SAVES_BELOW and slowing keeps SLOW_SAVES_SOC more.
+ *   With no knockdown figure (an older simulator) it stays, as it always did.
+ * No forecast at all: keep them all. */
+export function stormKeep(opts: StormOpt[]): boolean[] {
+  const hold = opts.find((o) => o.kind === "hold");
+  if (!hold || opts.every((o) => o.hs == null)) return opts.map(() => true);
+  const keep = opts.map((o) => {
+    if (o.kind === "hold") return true;
+    // Calmer water with more knockdowns expected in it is no way round.
+    const worse = hold.knock != null && o.knock != null && o.knock > hold.knock;
+    if (o.kind === "dodge") return o.hs == null || hold.hs == null || (hold.hs - o.hs >= DODGE_CALMER_M && !worse) || fewer(hold, o);
+    if (hold.knock == null || o.knock == null) return true;
+    const saves = hold.soc != null && o.soc != null && hold.soc < SLOW_SAVES_BELOW && o.soc - hold.soc >= SLOW_SAVES_SOC;
+    return fewer(hold, o) || saves;
+  });
+  // Two ways round: the one with fewer knockdowns expected (failing that, the calmer one).
+  const dodges = opts.map((o, i) => ({ o, i })).filter(({ o, i }) => o.kind === "dodge" && keep[i]);
+  if (dodges.length > 1) {
+    const cost = (o: StormOpt) => (o.knock ?? Infinity) * 10 + (o.hs ?? 0);
+    const best = dodges.reduce((a, b) => (cost(b.o) < cost(a.o) ? b : a));
+    for (const d of dodges) keep[d.i] = d.i === best.i;
+  }
+  return keep;
+}
+
+/** The risk beside a storm option, as a count the player can compare: "about 4 knockdowns expected". */
+export function knockWords(k: number): string {
+  if (k < 0.3) return "a knockdown is unlikely";
+  if (k < 1.5) return "about 1 knockdown expected";
+  return `about ${Math.round(k)} knockdowns expected`;
 }
 
 /** When only "hold course" is left there is nothing to ask: a note, and she holds course. */

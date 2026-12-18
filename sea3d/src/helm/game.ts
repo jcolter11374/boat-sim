@@ -106,6 +106,8 @@ export interface Preview {
   hs_max?: number;
   wind_max?: number;
   soc_min?: number;
+  /** How many knockdowns the forecast's seas along the line would be expected to bring (newer simulators; 0 with breakdowns off). */
+  knockdowns?: number;
 }
 /** Each order's stake against the ghost, from the forecast as issued (sandbox/helm.py Game.outlook). */
 import type { CurrentGrid } from "./callmap";
