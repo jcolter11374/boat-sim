@@ -304,7 +304,8 @@ export function isNotable(e: ReplayEvent): boolean {
 
 export type Tone = "good" | "bad" | "warn" | "info";
 export function toneOf(e: ReplayEvent): Tone {
-  if (["arrived", "start_line", "finish_line"].includes(e.kind)) return "good";
+  if (["arrived", "start_line"].includes(e.kind)) return "good";
+  if (e.kind === "finish_line") return "info"; // crossing the long line is not a finish (see describeEvent)
   if (["lost", "aground", "disqualified", "ship_strike", "battery_empty"].includes(e.kind)) return "bad";
   if (["part_failed", "capsize", "safe_mode", "timeout", "reports_stopped", "beacon_quiet", "one_motor", "motors_off", "safe_box_down", "lost_comms"].includes(e.kind)) return "warn";
   if (/silent|iridium|comms/i.test(e.detail)) return "warn";

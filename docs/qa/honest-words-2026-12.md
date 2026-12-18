@@ -15,6 +15,9 @@ From finding 5 of the new-player playtest (docs/qa/new-player-playtest-2026-12.m
    Lisbon, counts as a finish" (`replay/data.ts`). The note has not been seen in a replay since the
    change. The finish rule itself is untouched.
 
+After the independent review (nothing broken): crossing the long line no longer sounds the arrival
+horn in the helm or shows in the good-news colour; only reaching the target does.
+
 Not done: the finish at night (a black screen with a few lights). That is a picture, and cloud
 browsers have no graphics card, so it needs looking at on John's PC before anything is changed.
 

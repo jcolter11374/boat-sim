@@ -1572,7 +1572,8 @@ function moment(e: ReplayEvent, side?: number): void {
     flash("alarm");
     slowUntil = now + 3;
     if (e.kind !== "ship_strike" && (e.kind !== "part_failed" || /^thruster_/.test(failedPart(e).part))) cutToMotor();
-  } else if (e.kind === "arrived" || e.kind === "finish_line") {
+  } else if (e.kind === "arrived") {
+    // Not on "finish_line": the race's long line can be crossed 1,500 km from the target, and a horn says "finished".
     sound.horn();
     slowUntil = now + 4;
   }
