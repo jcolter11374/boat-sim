@@ -44,9 +44,9 @@ and a crossing had long stretches with nothing to do. John, 18 Dec: "why is ever
 | Cautious (last option every time, never steers) | Before | After |
 |---|---|---|
 | Result | finished 5.1 days behind the ghost | finished level, 54.4 days |
-| Cards | 6, of which 1 with nothing to gain and 4 "stay" blamed for 48 to 330 km | 3, each with a stated gain and price |
-| Quiet stretch of 20 days | 80 s at six hours a second | about 30 s: a day a second from the third quiet day |
-| Real time for the crossing at the game's own speed | not measured (played at four days a second) | 5 min 16 s in a cloud browser |
+| Cards | 6: one with nothing to gain, and four "stay on the autopilot" listed in the results as losing 48 to 193 km | 3, each with a stated gain and price; the results list all three as "same as the ghost" |
+| A quiet stretch of 20 days, by the rule | 80 s at six hours a second | 29 s: 12 s, then a day a second |
+| Seen in the replay | | stepped up at days 8.2, 13.1, 24.9, 35.0 and 43.4; back to six hours a second at each knockdown, stop and card |
 
 | Bold (first option every time) | After |
 |---|---|
@@ -54,6 +54,8 @@ and a crossing had long stretches with nothing to do. John, 18 Dec: "why is ever
 | Day 6.1 | storm card: hold course (about 6 knockdowns expected, 500 km) or turn north 020° (about 4, 365 km less far) |
 | Day 11.1 | hand-back card (PR 680) |
 | End | lost on day 41.8: see "Still wrong" |
+
+The whole crossing's real time at the game's own speed was not measured (the replay script stalled once on a stop).
 
 Unit tests: 709 pass (`stormCall`, `stakes`, `routeCall`, `timebar`, `story`). Python: `tests/test_sandbox_outlook.py`
 (4 pass, one new). Pictures: `docs/qa/screens/new-player-playtest-2026-12/storm-card-with-knockdowns.png`, `gamble-card.png`.
