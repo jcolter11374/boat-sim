@@ -1,17 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { EASE_POWER, PUSH_LEVELS, SUNRISE_GHI, morningPower, HAND_BACK_NOTE_GAP_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, powerAfter, pushCard, pushHeading, pushOrders, worthAskingAgain } from "../src/helm/powerCall.ts";
+import { EASE_POWER, NIGHT_OVER_H, PUSH_LEVELS, SUNRISE_GHI, morningPower, HAND_BACK_NOTE_GAP_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, powerAfter, pushCard, pushHeading, pushOrders, worthAskingAgain } from "../src/helm/powerCall.ts";
 
 const sail = (lead_km: number, soc_min: number, power?: number) => ({ hours: 96, stw: 1, soc: 0, km: 400, outcome: "at_sea", lead_km, soc_min, power });
 
-test("a push points straight at the finish from the autopilot, and keeps a heading of yours", () => {
-  assert.equal(pushHeading("auto"), "finish");
+test("a push keeps the autopilot's planned route, and keeps a heading of yours", () => {
+  assert.equal(pushHeading("auto"), "route");
   assert.equal(pushHeading(95), 95);
   assert.equal(pushHeading("route"), "route");
 });
 
 test("the look tries more power only when there is battery to spend and motors to spend it", () => {
-  assert.deepEqual(pushOrders("auto", 0.25, 0.8, true), PUSH_LEVELS.map((power) => ({ heading: "finish", power })));
+  assert.deepEqual(pushOrders("auto", 0.25, 0.8, true), PUSH_LEVELS.map((power) => ({ heading: "route", power })));
   assert.deepEqual(pushOrders("auto", 0.25, 0.49, true), [], "under half a battery: nothing to spend");
   assert.deepEqual(pushOrders("auto", 0.25, 0.9, false), [], "a boat under sail alone");
   assert.deepEqual(pushOrders(100, 0.5, 0.9, true), [{ heading: 100, power: 0.8 }], "only levels above the power in force");
@@ -34,7 +34,7 @@ test("the card says what the forecast says and what it costs, in plain words (El
   const c = pushCard("auto", 0.25, 0.97, sail(40, 0.42, 0.5));
   assert.equal(c.text, "Navigator's check: the battery is at 97%. At 50% power she'd pull ahead of the autopilot over the next 4 days, but the battery would drop to 42%.");
   assert.equal(c.push, "Push: 50% power");
-  assert.equal(c.pushTitle, "Faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.");
+  assert.equal(c.pushTitle, "The autopilot's route as planned now, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.");
   assert.equal(c.stay, "Stay on the autopilot (same as the ghost)");
   assert.equal(c.ago, "You pushed to 50% power 4 days ago");
   const mine = pushCard(95, 0.3, 0.7, sail(40, 0.2, 0.8));
@@ -97,4 +97,11 @@ test("steering yourself with the autopilot forecast ahead: asked once, then a no
   assert.match(c.text, /about 115 km better against the ghost\)\. Hand her back\?$/);
   assert.equal(c.back, "Hand her back to the autopilot (same as the ghost)");
   assert.equal(c.keep, "Keep your 100°");
+});
+
+test("a night that is read only at dusk still ends: 18 hours after dark the power comes back", () => {
+  const eased = { order: "route" as const, power: 0.5, dark: 100 };
+  assert.equal(morningPower(eased, "route", EASE_POWER, 0, 100 + NIGHT_OVER_H - 1), null, "still night, no sun read");
+  assert.equal(morningPower(eased, "route", EASE_POWER, 0, 100 + NIGHT_OVER_H), 0.5, "a whole night has passed");
+  assert.equal(morningPower(eased, "route", 0.3, 0, 100 + NIGHT_OVER_H), null, "a power of your own stands");
 });

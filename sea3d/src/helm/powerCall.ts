@@ -25,10 +25,13 @@ export const PUSH_MIN_SOC = 0.5;
 /** A level is "more power" only if it is this much above the order in force. */
 const PUSH_STEP = 0.05;
 
-/** Where a push points her. On the autopilot there is no heading of yours to keep, so a push is
- * the plainest order there is: straight at the finish. Steering yourself, your heading stays. */
+/** Where a push points her. On the autopilot a push keeps the autopilot's own planned route and
+ * only adds power, as "Slow down" and a sail order do. It used to point straight at the finish, a
+ * line that passes the Azores: in the December 2026 playtest she was caught in fishing gear there on
+ * day 41.8 with no warning (docs/qa/push-keeps-the-route-2026-12.md). Steering yourself, your
+ * heading stays. */
 export function pushHeading(order: Heading): Heading {
-  return order === "auto" ? "finish" : order;
+  return order === "auto" ? "route" : order;
 }
 
 /** The orders to add to the route check's forecast look: empty when there is nothing to ask
@@ -76,7 +79,7 @@ export function pushCard(order: Heading, power: number, soc: number, push: Stake
   return {
     text: `Navigator's check: the battery is at ${pct(soc)}. At ${to} power she'd ${faster} over the next 4 days, but the battery would drop to ${low}.`,
     push: `Push: ${to} power`,
-    pushTitle: "Faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.",
+    pushTitle: order === "auto" ? "The autopilot's route as planned now, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low." : "Faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.",
     stay: order === "auto" ? "Stay on the autopilot (same as the ghost)" : `Keep ${pct(power)} power`,
     did: `pushed to ${to} power`,
     ago: `You pushed to ${to} power 4 days ago`,
@@ -141,9 +144,19 @@ export const SUNRISE_GHI = 50;
  * power to go back to, or null to leave things as they are (not morning yet, or you have changed
  * the order or the power since). */
 export function morningPower(eased: { order: Heading; power: number; dark: number } | null, order: Heading, power: number, ghi: number, hour: number): number | null {
-  if (!eased || hour <= eased.dark || ghi < SUNRISE_GHI) return null; // the sun of the evening before is not morning
+  if (!eased || hour <= eased.dark) return null; // the sun of the evening before is not morning
+  // The sun is only read where a run of the simulator ends. At a day a second or faster the runs are
+  // 24 hours long, so every reading is at the same time of day, and when that was dusk she never saw
+  // a morning: 5 days at 10% and 263 km lost in the December 2026 playtest. A night is never this long.
+  if (ghi < SUNRISE_GHI && hour < eased.dark + NIGHT_OVER_H) return null;
   return order === eased.order && Math.abs(power - EASE_POWER) < 1e-6 ? eased.power : null;
 }
+/** Hours after dark by which the night is over whatever the sun reading says (the longest night on
+ * the route, midwinter at 40 N, is about 15 hours). */
+export const NIGHT_OVER_H = 18;
+/** While eased off for a night, a run of the simulator is no longer than this, so the morning is
+ * seen within a few hours of sunrise at any speed. */
+export const NIGHT_RUN_H = 6;
 /** The night call's "ease off" power. */
 export const EASE_POWER = 0.1;
 
