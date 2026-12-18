@@ -92,7 +92,7 @@ import { bundleUrl, loadChallenges, startLabel, type Challenge } from "./helm/ch
 import { CALLS, HONEST, briefing, callAllowed, callToast, goalChip, missionHead, starsText, type Stars } from "./helm/mission";
 import { START_H, knockdownNote } from "./helm/roughStart";
 import { countedList, repeatGapH } from "./helm/story";
-import { EASE_POWER, MOTORS_STOP_SOC, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
+import { EASE_POWER, MOTORS_STOP_SOC, NIGHT_OVER_H, NIGHT_RUN_H, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
 import { afterBlow, backWords, knockWords, SLOW_POWER, stormKeep, stormNote, type Slowed } from "./helm/stormCall";
 import { escFoot, escPick, type EscWhy } from "./helm/escChoice";
 import { loadPorts, portHint, portName } from "./helm/ports";
@@ -1755,7 +1755,7 @@ function morning(): void {
   if (!nightEase || !st || st.over || mode !== "hands_on") return;
   const h = st.day * 24;
   const back = morningPower(nightEase, order, power, st.weather?.ghi ?? 0, h);
-  if (back === null && h > nightEase.dark && (st.weather?.ghi ?? 0) >= SUNRISE_GHI) nightEase = null; // you changed it: yours stands
+  if (back === null && h > nightEase.dark && ((st.weather?.ghi ?? 0) >= SUNRISE_GHI || h >= nightEase.dark + NIGHT_OVER_H)) nightEase = null; // you changed it: yours stands
   if (back === null) return;
   nightEase = null;
   $<HTMLInputElement>("power").value = String(Math.round(back * 100));
@@ -1852,7 +1852,8 @@ function showClock(): void {
 
 /** One short run of the simulator, ahead of the picture. */
 async function clockRun(): Promise<void> {
-  const hours = runHours(rate, !SPECTATE);
+  // Eased off for a night: short runs, so the morning is not stepped over (helm/powerCall.ts).
+  const hours = nightEase ? Math.min(NIGHT_RUN_H, runHours(rate, !SPECTATE)) : runHours(rate, !SPECTATE);
   try {
     const stopped = await game.run({ ...(armed ?? untilOptions()), hours });
     page.stops.push(stopped);
