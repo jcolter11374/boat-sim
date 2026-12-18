@@ -217,7 +217,7 @@ export function partText(e: ReplayEvent, boat = ""): string {
         ? "The boat's only computer box failed. It can't steer or call home any more."
         : "The main computer box failed. The backup box takes over.";
     case "electronics_safe":
-      return "The backup computer box failed.";
+      return sailboat ? "The backup computer box failed." : "The backup computer box failed. The main box carries on alone: if that fails too, she can't steer or call home.";
     case "comms_silent":
       return sailboat
         ? "The satellite radio stopped working. Only the small backup tracker can say where the boat is now."
@@ -226,7 +226,7 @@ export function partText(e: ReplayEvent, boat = ""): string {
       return sailboat ? "The small backup tracker stopped working." : "The small backup beacon stopped working.";
     case "leak_main_tub":
     case "leak_safe_tub":
-      return "Water is getting into the hull.";
+      return "Water is getting into the hull. It makes a computer box likelier to fail; nothing on board can pump it out.";
     case "entangled":
       return "Fishing line or seaweed got caught on the boat and slows it down.";
     default:

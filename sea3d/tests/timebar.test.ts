@@ -80,3 +80,14 @@ test("during a look the picture slows to make what it has last, instead of stopp
   assert.equal(lookExpect(null, 3), 3);
   assert.equal(lookExpect(3, 5), 4);
 });
+
+test("a quiet stretch runs faster by itself, but never over a speed the player picked (playtest, 17 Dec)", async () => {
+  const { QUIET_AFTER_H, QUIET_RATE, quietStepUp } = await import("../src/helm/timebar.ts");
+  assert.equal(QUIET_AFTER_H, 72);
+  assert.equal(QUIET_RATE, 24);
+  assert.equal(quietStepUp(6, 6, false, 71), false, "not yet");
+  assert.equal(quietStepUp(6, 6, false, 72), true, "three days with nothing to do");
+  assert.equal(quietStepUp(6, 6, true, 200), false, "the player's own speed stands");
+  assert.equal(quietStepUp(1, 6, false, 200), false, "only from the usual speed");
+  assert.equal(quietStepUp(24, 6, false, 200), false, "already there");
+});

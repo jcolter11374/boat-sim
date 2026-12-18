@@ -84,6 +84,7 @@ from boatsim.sandbox import catalog
 from boatsim.sandbox.endings import ending
 from boatsim.sandbox.run import MAX_DAYS, launches
 from boatsim.types import EventKind, Message, Mission, Outcome, Waypoint
+from boatsim.vessel.hazards import knockdown_rate_per_hour
 
 BREAKDOWNS = {EventKind.PART_FAILED, EventKind.CAPSIZE, EventKind.SHIP_STRIKE}
 DRAW_DAYS = 1.0  # a margin under this is "a draw, within the weather's luck" (docs/sandbox.md)
@@ -574,6 +575,9 @@ class Game:
         memo = {**memo, **{id(x): x for x in (c.env, c.forecast, c.land) if x is not None}}
         w = copy.deepcopy(v, memo)
         w.c.env = c.forecast.issue(v.state.t)  # the copy sails in the forecast, not the truth
+        # The real boat's hazard numbers, read before the copy's are switched off: the copy
+        # rolls no dice, but the card can still say how many knockdowns the line's seas mean.
+        haz = c.vessel.hazards
         _no_breakdowns(w.c)
         # A wrapper round the steerer (a running trim, #350) stays, with the new steerer inside it.
         if hasattr(w.c.autopilot, "inner"):
@@ -589,12 +593,23 @@ class Game:
         next_pt = t0 + timedelta(hours=TRACK_EVERY_H)
         # What the line costs, at the same points in the same forecast: the roughest sea
         # and strongest wind on it, and the lowest battery (Elena: a call needs a trade-off).
-        sea = {"hs_max": 0.0, "wind_max": 0.0, "soc_min": float(w.state.soc)}
+        # "knockdowns": how many times the forecast's seas along the line would be expected to
+        # knock her flat (the hazard model's own rate, vessel/hazards.py, summed at the same
+        # points; 0 with breakdowns off). An expectation for the card, not a roll: a choice
+        # between two lines needs the risk as a number, and "worst waves" alone gave two
+        # options the same figure (new-player playtest, 17 Dec 2026).
+        sea = {"hs_max": 0.0, "wind_max": 0.0, "soc_min": float(w.state.soc), "knockdowns": 0.0}
 
         def cost() -> None:
             e = w.c.env.sample(w.state.t, w.state.lat, w.state.lon)
+            wind = float(math.hypot(e.wind_u, e.wind_v))
             sea["hs_max"] = max(sea["hs_max"], float(e.hs))
-            sea["wind_max"] = max(sea["wind_max"], float(math.hypot(e.wind_u, e.wind_v)))
+            sea["wind_max"] = max(sea["wind_max"], wind)
+            if w.state.t < end:  # each point stands for the TRACK_EVERY_H after it
+                left = min(TRACK_EVERY_H, (end - w.state.t).total_seconds() / 3600)
+                rate = knockdown_rate_per_hour(haz, float(e.hs), float(e.tp), wind)
+                if math.isfinite(rate):
+                    sea["knockdowns"] += rate * left
 
         try:
             cost()

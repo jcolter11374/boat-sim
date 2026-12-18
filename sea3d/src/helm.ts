@@ -54,7 +54,7 @@ import { Chart, TONE_COLOUR, TRACK, type LandBounds } from "./replay/chart";
 import { angleAt, commsAt, describeEvent, failedPart, failuresAt, isNotable, lastHour, loadIndex, loadReplay, planAt, positionAt, stayedOver, toneOf, valueAt, type Replay, type ReplayEvent } from "./replay/data";
 import { pickVoyage, watchWorker, type WatchInfo } from "./helm/watchSource";
 import { RACE_DAYS, raceLink, sailLink, watchLink, whoFromUrl, type RaceId } from "./helm/whoSteers";
-import { drainStep, inStretch, lookExpect, lookPace, runHours, runOutStep, stopStretch, voyageDone } from "./helm/timebar";
+import { QUIET_NOTE, QUIET_RATE, drainStep, inStretch, lookExpect, lookPace, quietStepUp, runHours, runOutStep, stopStretch, voyageDone } from "./helm/timebar";
 import { statusAtPicture } from "./helm/readings";
 import { waysOn, type EndMode, type WayCtx, type WayId } from "./helm/ending";
 import { LANDMARKS, offsetOf as landmarkOffset } from "./land/landmarks";
@@ -75,7 +75,8 @@ import { HEADING, HeldAxis, POWER, keyAxis, latestOnly } from "./helm/keys";
 import { rollFromWheel } from "./helm/wheel";
 import { VoyageKeeper } from "./helm/voyageKeeper";
 import { REAL_TIME as SAVED_REAL_TIME, backOnResume, clearVoyage, loadVoyage, sameOrder, welcomeBack, type SavedBack } from "./helm/voyageSave";
-import { ROUTE_BIG_KM, routeBigText } from "./helm/routeCall";
+import { ROUTE_BIG_KM, routeBigCard } from "./helm/routeCall";
+import { baseOption, stakeWords } from "./helm/stakes";
 import { FrameJudge, PREF_KEY, SlowWatch, isLevel, levelSettings, startLevel, type Level } from "./helm/autoQuality";
 import { Ghost } from "./helm/ghost";
 import { Rival, rivalOffset } from "./helm/rival";
@@ -92,7 +93,7 @@ import { CALLS, HONEST, briefing, callAllowed, callToast, goalChip, missionHead,
 import { START_H, knockdownNote } from "./helm/roughStart";
 import { countedList, repeatGapH } from "./helm/story";
 import { EASE_POWER, MOTORS_STOP_SOC, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
-import { afterBlow, backWords, SLOW_POWER, stormKeep, stormNote, type Slowed } from "./helm/stormCall";
+import { afterBlow, backWords, knockWords, SLOW_POWER, stormKeep, stormNote, type Slowed } from "./helm/stormCall";
 import { escFoot, escPick, type EscWhy } from "./helm/escChoice";
 import { loadPorts, portHint, portName } from "./helm/ports";
 import { localTime, shortLocal, zoneLabel } from "./replay/localtime";
@@ -1497,6 +1498,7 @@ function newEvents(): void {
       lastNote[key] = e.h;
       noteCount[key] = (noteCount[key] ?? 0) + 1;
       (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
+      if (who === "boat") somethingHappened();
       if (who === "boat" && hour - e.h < 3) moment(e);
     }
   }
@@ -1776,14 +1778,39 @@ function setCallComing(on: boolean): void {
 /** A speed the player pressed (▶, a speed button, Space or 1 to 5). With a "Your call" card up it
  * cannot carry on past the card ("Time is paused until you choose"): a quick second press as the
  * card appeared used to hide it with no choice made. The speed is kept for after the call. */
-function playerRate(r: number): void {
+function playerRate(r: number, picked = true): void {
+  // A speed of the player's own is never changed for them again this voyage (helm/timebar.ts, quiet stretches).
+  if (r > 0 && picked) {
+    ratePicked = true;
+    quietFast = false;
+  }
   if (r > 0 && !$("decide").hidden) {
     lastRate = r;
     return;
   }
   setRate(r);
 }
+/** Something of hers to read: a quiet stretch's faster time ends, and the quiet is counted afresh. */
+function somethingHappened(): void {
+  quietFromH = hour;
+  if (quietFast && rate === QUIET_RATE) {
+    quietFast = false;
+    setRate(DEFAULT_RATE);
+  }
+}
+/** A quiet stretch runs at a day a second (helm/timebar.ts): on now; the player has picked a speed;
+ * the voyage hour the quiet is counted from; the note has been shown. */
+let quietFast = false;
+let ratePicked = false;
+let quietFromH = 0;
+let quietTold = false;
 function setRate(r: number, drain = false): void {
+  // Anything that stops the clock ends a quiet stretch's faster time: it carries on at the usual speed.
+  if (quietFast && r === 0) {
+    quietFast = false;
+    lastRate = DEFAULT_RATE;
+  }
+  if (r > 0 && rate === 0) quietFromH = hour; // the quiet is counted from when the clock last started
   if (r > 0 && callComing) {
     lastRate = r;
     if (!drainRate) drainRate = r; // paused by hand before the card: the picture plays on to it
@@ -1903,6 +1930,15 @@ function tickClock(dt: number): boolean {
   }
   // Ease off as the simulator's lead runs down, so a slow computer sees slower, smooth time rather than stop-start.
   if (easeUpAt !== null && hour >= easeUpAt) setRate(DEFAULT_RATE);
+  // Days with nothing to do go by at a day a second, until something comes up (helm/timebar.ts).
+  if (!SPECTATE && !THEIRS && mode === "hands_on" && !looking && !callComing && quietStepUp(rate, DEFAULT_RATE, ratePicked, hour - quietFromH)) {
+    quietFast = true;
+    setRate(QUIET_RATE);
+    if (!quietTold) {
+      quietTold = true;
+      note(QUIET_NOTE, `Day ${(hour / 24).toFixed(1)}`, TONE_COLOUR.info);
+    }
+  }
   const ahead = shownTo - hour;
   const r = clock.getElapsedTime() < slowUntil ? Math.min(rate, 1) : rate; // a moment (#329) plays at an hour a second
   // While a look holds the simulator, make what is in hand last the look (helm/timebar.ts lookPace).
@@ -1916,7 +1952,7 @@ function tickClock(dt: number): boolean {
 }
 
 for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>("#timebar .rate"))) b.addEventListener("click", () => playerRate(rateOf(b)));
-$("t-pause").addEventListener("click", () => playerRate(rate ? 0 : lastRate));
+$("t-pause").addEventListener("click", () => playerRate(rate ? 0 : lastRate, false));
 // Keys, so it feels like steering rather than filling in a form (Leo's review): Space
 // pauses or carries on, 1-3 pick a speed, Left/Right turn 5 degrees, Up/Down change power.
 const SPEED_KEYS: Record<string, number> = { Digit1: REAL_TIME, Digit2: 1, Digit3: 6, Digit4: 24, Digit5: 96, Numpad1: REAL_TIME, Numpad2: 1, Numpad3: 6, Numpad4: 24, Numpad5: 96 };
@@ -2785,7 +2821,7 @@ addEventListener("keydown", (e) => {
   const ax = keyAxis(e.code);
   if (e.code === "Space") {
     if (t?.closest?.("button")) return; // Space presses the focused button instead
-    playerRate(rate ? 0 : lastRate);
+    playerRate(rate ? 0 : lastRate, false);
   } else if (SPEED_KEYS[e.code]) playerRate(SPEED_KEYS[e.code]);
   else if (e.key === "?" || e.code === "KeyK") {
     hideKeyHint();
@@ -2864,6 +2900,8 @@ type Choice = {
   /** What it does, for Esc (helm/escChoice.ts): hands her to the autopilot, or changes nothing.
    * An option whose order is the autopilot's needs no mark. */
   esc?: "auto" | "keep";
+  /** On a storm card: which of its options this is (helm/stormCall.ts). */
+  storm?: "hold" | "dodge" | "slow";
 };
 /** look: the compass bearing of the problem (the gale, the Stream), for the camera to turn to as the call nears. */
 type Decision = { kind: string; text: string; choices: Choice[]; look?: number; intro?: string };
@@ -2943,7 +2981,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
   // With no link she can't hear an order: a "ride it out" waits for the link before it is told and undone.
   if (spell && !(linkCut && afterBlow(spell.back ?? null, orderSeq)) && h - spell.h >= 18 && nowWind < GALE_MS - 4 && (w?.hs ?? 0) < BIG_WAVES_M - 1 && !ahead.some((r) => r.ah > 0 && r.ah <= 12 && rough(r))) {
     const flat = (game.boat?.events ?? []).filter((e) => e.kind === "capsize" && e.h >= spell!.h).length;
-    const verb: Record<string, string> = { hold: "held your course", dodge: "dodged south-east", slow: "slowed down to ride it out" };
+    const verb: Record<string, string> = { hold: "held your course", dodge: "turned away from the worst of it", slow: "slowed down to ride it out" };
     const gone = spell.kind === "gale" ? "The gale has passed" : "The big waves have passed";
     const how = flat ? `you were knocked flat ${flat === 1 ? "once" : `${flat} times`}` : "you stayed upright";
     const made = Math.round(spell.km - st.boat.km_to_finish);
@@ -2982,6 +3020,8 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       }
       const toFinish = bearing([st.boat.lat, st.boat.lon], (game.boat?.course.target ?? [39.5, -13.5]) as [number, number]);
       const south = Math.round(((toFinish + 50) % 360) / 5) * 5;
+      // The other way round (playtest, 17 Dec): the calmer water is not always to the south-east.
+      const north = Math.round(((toFinish - 50 + 360) % 360) / 5) * 5;
       const what = kind === "gale" ? "the gale" : "the waves";
       const did: Record<string, string> = { hold: `held course through ${what}`, dodge: `dodged ${what}`, slow: `slowed for ${what}` };
       const slowTo: Heading = order === "auto" ? "route" : order;
@@ -3008,12 +3048,13 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         // With the forecast beside them the labels carry no claims: on 23 Apr the 120° "dodge"
         // forecast 214 km gained AND 0.6 m bigger waves, so "safer, a longer way round" was
         // wrong on both counts (Sam, 12 Nov). The tag says which is faster and which rougher.
-        { label: "Hold course: fastest, but a knockdown is likelier", plain: order === "auto" ? "Hold course (same as the ghost)" : "Hold course", title: "Sail on through it", act: call("hold", () => undefined), order: { heading: order, power }, esc: "keep" },
-        { label: `Dodge south-east (${south}°): safer, but a longer way round`, plain: `Turn south-east (${south}°)`, title: "Steer away from the worst of it; aim at the finish again once it has passed", act: call("dodge", (was) => setOrder(south, was?.power ?? power)), order: { heading: south, power: slowedNow()?.power ?? power } },
+        { label: "Hold course: fastest, but a knockdown is likelier", plain: order === "auto" ? "Hold course (same as the ghost)" : "Hold course", title: "Sail on through it", act: call("hold", () => undefined), order: { heading: order, power }, esc: "keep", storm: "hold" },
+        { label: `Dodge south-east (${south}°): safer, but a longer way round`, plain: `Turn south-east (${south}°)`, title: "Steer away from the worst of it; aim at the finish again once it has passed", act: call("dodge", (was) => setOrder(south, was?.power ?? power)), order: { heading: south, power: slowedNow()?.power ?? power }, storm: "dodge" },
+        { label: `Dodge ${compassWord(north)} (${String(north).padStart(3, "0")}°): safer, but a longer way round`, plain: `Turn ${compassWord(north)} (${String(north).padStart(3, "0")}°)`, title: "Steer away from the worst of it; aim at the finish again once it has passed", act: call("dodge", (was) => setOrder(north, was?.power ?? power)), order: { heading: north, power: slowedNow()?.power ?? power }, storm: "dodge" },
       ];
       if (motors && power > SLOW_POWER)
-        choices.push({ label: "Slow down and ride it out (10% power): less pounding, saves battery, loses time", plain: "Slow down to 10% power and ride it out", title: "The motors ease off, and go back to what they were once it has passed", act: call("slow", () => setOrder(order === "auto" ? "route" : order, SLOW_POWER)), order: { heading: slowTo, power: SLOW_POWER } });
-      const intro = `${kind === "gale" ? "A gale is" : "Big waves are"} forecast here ${inWords(bad.ah)}: at the peak here, wind up to ${kmh(peakW)} and waves up to ${peakH.toFixed(1)} m. A small boat can be knocked flat in that.`;
+        choices.push({ label: "Slow down and ride it out (10% power): less pounding, saves battery, loses time", plain: "Slow down to 10% power and ride it out", title: "The motors ease off, and go back to what they were once it has passed", act: call("slow", () => setOrder(order === "auto" ? "route" : order, SLOW_POWER)), order: { heading: slowTo, power: SLOW_POWER }, storm: "slow" });
+      const intro = `${kind === "gale" ? "A gale is" : "Big waves are"} forecast here ${inWords(bad.ah)}: at the peak here, wind up to ${kmh(peakW)} and waves up to ${peakH.toFixed(1)} m. A small boat can be knocked flat in that, and each knockdown can break a part or lose her.`;
       return {
         kind,
         look: compassOf(-bad.wind_u, -bad.wind_v), // where it blows from
@@ -3183,6 +3224,9 @@ function orderWords(o: Heading): string {
   return typeof o === "number" ? `your ${fmtDeg(o)}` : o === "auto" ? "the autopilot's line" : o === "route" ? "the planned route" : "straight at the finish";
 }
 
+/** The option that changes nothing, on a navigator's card. */
+const keepLabel = (o: Heading): string => (o === "auto" ? "Stay on the autopilot (same as the ghost)" : `Keep ${orderWords(o)}`);
+
 /** The first chase (Rosa, Elena, 12 Nov): in a crossing's first days, the first time the forecast's
  * best line beats the autopilot's by over half a day AND costs something, the route check asks
  * then and there instead of waiting out its quiet days. Once a voyage. */
@@ -3315,8 +3359,28 @@ function maybeRouteCheck(st: Status): boolean {
     if (better && !ask && gainKm >= ROUTE_BIG_KM) {
       // A line the forecast puts far ahead, in no worse seas: the note says it is a gamble, with the
       // odds measured (routing-findings.md: forecast gains of 90 km or more paid 7 times in 8).
-      const text = routeBigText(fmtDeg(b.best), gainKm);
-      whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.info));
+      // Asked as a card (helm/routeCall.ts): a note left the decision in the margin.
+      lastCallH = h;
+      lastCallKind = "gamble";
+      callCount++;
+      page.decisions.push({ kind: "gamble", day: st.day });
+      const words = routeBigCard(fmtDeg(b.best), gainKm, keepLabel(order));
+      const d: Decision = {
+        kind: "gamble",
+        text: words.text,
+        choices: [
+          { label: words.take, title: `Steer ${fmtDeg(b.best)}; the navigator looks again in a few days`, act: () => {
+            // What it bought, told when the forecast's 4 days are up, as the chase does.
+            if (streamCall) alsoCalled(`steered ${fmtDeg(b.best)}`);
+            else streamCall = { h, chose: `Since you steered ${fmtDeg(b.best)}`, since: `Since you steered ${fmtDeg(b.best)}`, lead: st.lead_km, later: [], after: LOOK_H };
+            return setOrder(b.best);
+          }, order: { heading: b.best, power } },
+          { label: words.keep, title: "Carry on as you are", act: () => undefined, order: mine, esc: "keep" },
+        ],
+      };
+      const view: Outlook = { ...o, orders: [best, now] };
+      askAt(() => showDecision(d, view, [true, true]));
+      return;
     }
     // A smaller free line is no longer told (routing-findings.md): steered for days, lines the forecast
     // put under 90 km ahead lost on the median (34 km from day 15 on), as the autopilot re-routes all the time.
@@ -3478,7 +3542,7 @@ function maybeDecide(force = false): boolean {
     if (rate !== 0 || game.status?.over) return;
     if (o && (d.kind === "gale" || d.kind === "waves")) {
       // Turning away only when it is calmer (helm/stormCall.ts); with nothing left to weigh, a note.
-      const keep = stormKeep(d.choices.map((_, i) => (has[i] ? (o.orders[i]?.hs_max ?? null) : null)));
+      const keep = stormKeep(d.choices.map((c, i) => ({ kind: c.storm ?? (i === 0 ? "hold" : "dodge"), hs: has[i] ? (o.orders[i]?.hs_max ?? null) : null, knock: has[i] ? (o.orders[i]?.knockdowns ?? null) : null, soc: has[i] ? (o.orders[i]?.soc_min ?? null) : null })));
       if (keep.filter(Boolean).length < 2) {
         lastCallH = callBefore; // no card: the cadence guard doesn't count it
         lastCallKind = kindBefore;
@@ -3520,7 +3584,8 @@ function costWords(p: Preview, all: Preview[], waves = false, meaning = false): 
   if (p.hs_max != null && (waves || Math.max(...hs) - Math.min(...hs) >= 0.5))
     // The worst along this option's own way over the next 4 days, not the peak at her spot that the card's
     // text gives (side by side, "up to 5.3 m" over "to 6.1 m" read as a contradiction: Elena).
-    out.push(`worst waves ${p.hs_max.toFixed(1)} m${meaning && p.hs_max >= CHASE_SEAS_M ? ": a knockdown is likelier" : ""}`);
+    // On a storm card the count comes first where the simulator gives one: it is what the options differ by.
+    out.push(waves && p.knockdowns != null ? `${knockWords(p.knockdowns)} · worst waves ${p.hs_max.toFixed(1)} m` : `worst waves ${p.hs_max.toFixed(1)} m${meaning && p.hs_max >= CHASE_SEAS_M ? ": a knockdown is likelier" : ""}`);
   const soc = all.map((x) => x.soc_min ?? 1);
   if (p.soc_min != null && Math.max(...soc) - Math.min(...soc) >= 0.08)
     // Under 15% the motors stop, so "down to 0%" read as a bug (Rosa's feel write-up; Elena's words, 14 Nov).
@@ -3579,9 +3644,11 @@ function showDecision(d: Decision, o: Outlook | null = null, has: boolean[] = []
       k.className = "stake";
       const days = Math.round(o!.hours / 24);
       const shown = o!.orders.filter((_, j) => has[j]);
-      // One tag in race terms, worded as a forecast so it can honestly be wrong (Maya, Leo).
+      // The options against each other, worded as a forecast so it can honestly be wrong (helm/stakes.ts).
       const pace = o!.hours > 0 ? (o!.ghost.km / o!.hours) * 24 : 0;
-      k.textContent = `Forecast, next ${days} days: ${timeChange(p.lead_km - o!.lead_now_km, pace)}${costWords(p, shown, d.kind === "gale" || d.kind === "waves", (d.kind === "chase" || d.kind === "push") && i === 0)}${p.outcome !== "at_sea" ? ` (${p.outcome.replace(/_/g, " ")})` : ""}`;
+      const live = d.choices.map((x, j) => ({ x, j })).filter(({ j }) => o && has[j] && o.orders[j]);
+      const base = live[baseOption(live.map(({ x }) => ({ keep: x.esc === "keep", auto: x.esc === "auto" || x.order?.heading === "auto" })))].j;
+      k.textContent = `Forecast, next ${days} days: ${live.length > 1 ? stakeWords(o!.orders.map((x) => x?.km ?? 0), base, i, pace) : timeChange(p.lead_km - o!.lead_now_km, pace)}${costWords(p, shown, d.kind === "gale" || d.kind === "waves", (d.kind === "chase" || d.kind === "push") && i === 0)}${p.outcome !== "at_sea" ? ` (${p.outcome.replace(/_/g, " ")})` : ""}`;
       b.append(k);
     }
     const lightUp = (on: boolean) => drawDecisionMap?.(on ? i : -1);
