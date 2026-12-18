@@ -102,6 +102,20 @@
   #title .myboat button:hover { color: var(--gold); }
   #title .myboat button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
   #title .fine { color: rgba(242,232,213,.62); font: 400 13.5px/1.4 "Fraunces", Georgia, serif; margin: 6px 0 0; }
+  /* No graphics card (noCardNote.ts): takes the place of the line above it (an added line where that one is hidden). */
+  #title .fine:has(+ #t-nocard:not([hidden])) { display: none; }
+  #title #t-nocard { color: rgba(242,232,213,.85); display: block; }
+  #title #t-nocard[hidden] { display: none; }
+  #title #t-nocard button { all: unset; cursor: pointer; color: var(--cream); text-decoration: underline; text-decoration-color: rgba(216,182,121,.6); text-underline-offset: 4px; }
+  #title #t-nocard button:hover { color: var(--gold); }
+  #title #t-nocard button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+  #title #t-nocard .help[hidden] { display: none; }
+  /* The help opens as a small panel floating just above the line, over the menu's last lines, so the menu never
+     grows: a phone's card can't grow upwards without cutting the wordmark, and a laptop's has no room under it.
+     (Not position: fixed: the card's own fade-in animation makes the card what "fixed" is measured from.) */
+  #title #t-nocard { position: relative; }
+  #title #t-nocard .help { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; box-sizing: border-box;
+    margin: 0; padding: 10px 14px; text-align: left; background: rgb(11,19,36); border: 1px solid rgba(216,182,121,.55); border-radius: 6px; color: var(--cream); z-index: 5; }
   /* The sound switch (titleSound.ts): a small speaker in the corner, no pill; the waves show when it's on. */
   #t-sound { position: absolute; top: 18px; left: 20px; width: 36px; height: 36px; padding: 6px; box-sizing: border-box; cursor: pointer;
     background: none; border: 0; color: rgba(242,232,213,.55); transition: color .2s ease; }
@@ -224,6 +238,7 @@
     <p class="myboat">My boat: <b id="t-boatname">Our kayak</b> &middot; <button type="button" id="t-change">Change</button><span id="t-boatnote" hidden></span></p>
   </nav>
   <p class="fine">Free and open source. Real weather from past years.</p>
+  <p class="fine" id="t-nocard" hidden></p>
   <button type="button" id="t-sound" aria-pressed="false" aria-label="Sound" title="Sound: the sea, a far bell buoy and the title music. Starts at your first click; N turns it off and on."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" fill-opacity=".18"/><g class="waves"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></g><g class="off"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg></button>
 </section>
 <!-- "Just watch the sea" (John, 14 Nov 2026): the title's own shot with the menu away; Menu (or Esc) brings it back. -->
