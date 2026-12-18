@@ -49,6 +49,8 @@ export interface Status {
   no_link?: string | null;
   /** The autopilot's route goes by the Azores (the "azores" order was given). */
   via_azores?: boolean;
+  /** The autopilot's route goes round the Azores, clear of the fishing waters (the "clear" order). */
+  round_azores?: boolean;
   boat: BoatNow;
   ghost: BoatNow;
   lead_km: number;
@@ -338,7 +340,7 @@ export class HelmGame {
   /** sails and engine: sailboats only; null or left out lets the boat decide.
    * trim: a "Take the wheel" spell's share of the best speed (sailboats only): the
    * simulator sails at it for the next watch instead of the autopilot's own trim. */
-  async order(heading: Heading | "azores", power: number, sails?: string | null, engine?: boolean | null, trim?: number | null): Promise<OrderResult> {
+  async order(heading: Heading | "azores" | "clear", power: number, sails?: string | null, engine?: boolean | null, trim?: number | null): Promise<OrderResult> {
     const extra: Record<string, unknown> = sails != null || engine != null ? { sails: sails ?? null, engine: engine ?? null } : {};
     if (trim != null) extra.trim = trim;
     const v = await this.ask<{ order: OrderResult; status: Status; code?: string }>({ type: "order", heading, power, ...extra });
@@ -360,7 +362,7 @@ export class HelmGame {
   }
 
   /** What each order would do against the ghost over the next `hours`, or null where the simulator can't say. */
-  outlook(orders: { heading: Heading; power?: number }[], hours = 48): Promise<Outlook | null> {
+  outlook(orders: { heading: Heading | "clear"; power?: number }[], hours = 48): Promise<Outlook | null> {
     return this.ask<Outlook | null>({ type: "outlook", orders, hours });
   }
 

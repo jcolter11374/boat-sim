@@ -881,3 +881,60 @@ def test_the_azores_order_replaces_routes_still_in_the_mailbox_and_checks_the_wa
     g.order("auto", 0.0)
     assert v.mission.version == version
     v.state.lat, v.state.lon = here
+
+
+def test_the_marks_round_the_azores_keep_her_out_of_the_fishing_waters():
+    """From south-west of the islands the straight line to the finish runs through
+    them; the marks take the shorter way round the box, whose edges are more than
+    150 km (the hazard model's fishing distance) from any land."""
+    from boatsim.autonomy.helm import AZORES_CLEAR_BOX, azores_clear_marks
+    from boatsim.vessel.coast import distance_to_land_km
+
+    s, n, w, e = AZORES_CLEAR_BOX
+    assert azores_clear_marks(36.0, -40.0, FINISH) == [(s, w), (s, e)]  # round to the south
+    assert azores_clear_marks(40.5, -40.0, FINISH) == [(n, w), (n, e)]  # round to the north
+    assert azores_clear_marks(35.0, -30.0, FINISH) == [(s, e)]  # the west corner is behind her
+    assert azores_clear_marks(46.0, -40.0, FINISH) == []  # well north: already clear
+    assert azores_clear_marks(38.0, -28.0, FINISH) == []  # inside: too late to go round
+    assert azores_clear_marks(38.0, -20.0, FINISH) == []  # past them
+    for lat, lon in [(s, w), (s, e), (n, w), (n, e), (s, -28.0), (n, -28.0), (38.0, w), (38.0, e)]:
+        assert distance_to_land_km(lat, lon) > 150.0
+
+
+def test_going_round_the_azores_is_the_autopilot_on_a_route_round_them(env):
+    """Hands on, "clear" hands her to the autopilot; with the islands not in her way
+    (the start of a crossing, north of them) the route is left alone, and a share
+    link sails the same voyage again."""
+    g = Game(env, launch_index=MAY1, max_days=2.0)
+    before = [(w.lat, w.lon) for w in g.mine.mission.waypoints]
+    g.order("finish", 0.5)
+    o = g.order("clear", 0.5)
+    assert o["accepted"] and o["heading"] == "clear"
+    assert g.on_auto and g.status()["order"]["heading"] == "auto" and g.status()["round_azores"]
+    assert not g.status()["via_azores"]
+    p = g.preview("clear", 0.5, hours=24)
+    assert p["km"] > 0 and p["outcome"] == "at_sea"
+    g.run(hours=30, ghost_passes=False, land_within_km=None, breakdown=False)
+    h = Game.load(env, g.save())
+    assert h.round_azores and h.orders == g.orders
+    assert (h.mine.state.lat, h.mine.state.lon) == (g.mine.state.lat, g.mine.state.lon)
+    assert before  # the planned route existed to be left alone
+    with pytest.raises(ValueError):
+        g.order("clear", 0.5, sails="down")
+
+
+def test_going_round_after_going_by_the_azores_takes_the_islands_off_the_route(env):
+    """ "clear" given where her way to the finish is already open must not leave an
+    earlier route by the islands in place (review of the "clear" order, 18 Dec 2026)."""
+    g = Game(env, launch_index=MAY1, max_days=2.0)
+    g.order("azores", 0.5)
+    assert len(g.mine.mission.waypoints) == 3
+    g.order(90.0, 0.5)
+    g.mine.state.lat, g.mine.state.lon = 46.0, -40.0  # well north: nothing in her way
+    g.order("clear", 0.5)
+    assert [(w.lat, w.lon) for w in g.mine.mission.waypoints] == [FINISH]
+    assert [(w.lat, w.lon) for w in g.mine.c.base.route] == [FINISH]
+    assert g.status()["round_azores"] and not g.status()["via_azores"]
+    # A push keeps the route ("route"): the status still says she is going round.
+    g.order("route", 0.5)
+    assert g.status()["round_azores"]

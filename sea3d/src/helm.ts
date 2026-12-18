@@ -92,6 +92,7 @@ import { bundleUrl, loadChallenges, startLabel, type Challenge } from "./helm/ch
 import { CALLS, HONEST, briefing, callAllowed, callToast, goalChip, missionHead, starsText, type Stars } from "./helm/mission";
 import { START_H, knockdownNote } from "./helm/roughStart";
 import { countedList, repeatGapH } from "./helm/story";
+import { ISLANDS_AGAIN_H, ISLANDS_KEEP_TITLE, ISLANDS_NOTE, ISLANDS_ROUND, ISLANDS_ROUND_TITLE, fishingAhead, intoFishing, islandsText } from "./helm/islands";
 import { EASE_POWER, MOTORS_STOP_SOC, NIGHT_OVER_H, NIGHT_RUN_H, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
 import { afterBlow, backWords, knockWords, SLOW_POWER, stormKeep, stormNote, type Slowed } from "./helm/stormCall";
 import { escFoot, escPick, type EscWhy } from "./helm/escChoice";
@@ -2907,7 +2908,7 @@ type Choice = {
   label: string;
   title: string;
   act: () => Promise<void> | void;
-  order?: { heading: Heading; power?: number };
+  order?: { heading: Heading | "clear"; power?: number };
   /** The label once the forecast tag is beside it: no claims ("safer", "fastest") the forecast may contradict. */
   plain?: string;
   /** The option in running text, for a note ("Riding it"). */
@@ -2924,7 +2925,7 @@ type Decision = { kind: string; text: string; choices: Choice[]; look?: number; 
 const compassOf = (east: number, north: number): number => ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
 /** Hours after a storm call with no "wind is getting up" stop. */
 const STORM_QUIET_H = 36;
-const asked = { gale: -Infinity, night: -Infinity, stream: false, mission: false, azores: false };
+const asked = { gale: -Infinity, night: -Infinity, stream: false, mission: false, azores: false, islands: -Infinity };
 /** The Stream call, to say what it bought three days later (Leo): when, what, and the lead then. */
 /** since: how the payoff opens when later calls are folded in; after: hours until it is told. */
 /** now: the whole opening when told alone, before "she's now ... the ghost" (the push's words, Elena). */
@@ -3159,6 +3160,24 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       ],
     };
   }
+  // Fishing waters round the Azores ahead (helm/islands.ts): asked before she is in them, with a way
+  // round. Not when she is going by the islands on purpose, or already going round.
+  if (!m && finishesOffLisbon() && mode === "hands_on" && !st.via_azores && !st.round_azores && h - asked.islands >= ISLANDS_AGAIN_H && h - lastCallH >= MIN_CALL_GAP_H) {
+    const here: [number, number] = [st.boat.lat, st.boat.lon];
+    const near = fishingAhead(here, typeof order === "number" ? order : ((game.boat?.course.target ?? [39.5, -13.5]) as [number, number]));
+    if (near) {
+      asked.islands = h;
+      return {
+        kind: "islands",
+        look: bearing(here, near.at),
+        text: islandsText(near, order === "auto"),
+        choices: [
+          { label: ISLANDS_ROUND, plain: "Go round the islands", gist: "Going round the islands", title: ISLANDS_ROUND_TITLE, act: () => goRoundIslands(st), order: { heading: "clear", power } },
+          { label: keepLabel(order), title: ISLANDS_KEEP_TITLE, act: () => undefined, order: { heading: order, power }, esc: "keep" },
+        ],
+      };
+    }
+  }
   // Going by the Azores (helm/azores.ts): once a crossing, in mid-ocean, on the usual finish only. A real
   // order with a measured price; the finish itself is untouched. Not in a challenge (its start, goal and
   // stars are its own). And not on a first crossing (John, 24 Nov 2026: "Offer it, not on the first crossing"):
@@ -3177,6 +3196,31 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
     };
   }
   return null;
+}
+
+/** "Go round the islands": the autopilot takes her, on a route clear of the fishing waters (helm/islands.ts). */
+async function goRoundIslands(st: Status): Promise<void> {
+  try {
+    const r = await game.order("clear", power);
+    page.status = game.status;
+    if (!r.accepted) {
+      note("No link: she can't hear you.", `Day ${st.day.toFixed(1)}`, TONE_COLOUR.warn);
+      return;
+    }
+    order = "auto"; // the simulator has her on the autopilot, its route now round the islands
+    orderSeq++;
+    handBackAsked = false; // as setOrder does
+    if (powerBeforePush !== null) {
+      power = powerAfter("auto", power, powerBeforePush);
+      powerBeforePush = null;
+      $<HTMLInputElement>("power").value = String(Math.round(power * 100));
+    }
+    showOrder();
+    present();
+    note(ISLANDS_NOTE, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.info);
+  } catch (e) {
+    fail(e);
+  }
 }
 
 /** "Go by the Azores": the autopilot takes her, with the islands on its route (helm/azores.ts). */
@@ -3305,14 +3349,17 @@ function maybeRouteCheck(st: Status): boolean {
     // A real decision needs a price on the better line (Elena): rougher seas, or a lower battery.
     const rougher = (best.hs_max ?? 0) - (now.hs_max ?? 0) >= 0.75;
     const drains = (now.soc_min ?? 1) - (best.soc_min ?? 1) >= 0.08;
-    const better = gainDays >= ROUTE_GAIN_DAYS && turn >= ROUTE_MIN_TURN;
+    // A heading that runs into the fishing waters round the Azores is never offered (helm/islands.ts):
+    // the playtest's "take the gamble: steer 118°" from north of the islands lost her three days later.
+    const fishing = intoFishing([st.boat.lat, st.boat.lon], b.best);
+    const better = !fishing && gainDays >= ROUTE_GAIN_DAYS && turn >= ROUTE_MIN_TURN;
     // The chase is weighed against the autopilot (what the ghost does), not your order.
     const autoDays = pace > 1 ? (best.lead_km - auto.lead_km) / pace : 0;
     // A price the player feels (Ines, Rosa): seas of 4 m or more and 0.75 m above the autopilot's,
     // or a battery low point under the night-call line (25%) and 8 points below the autopilot's.
     const chaseRougher = (best.hs_max ?? 0) >= CHASE_SEAS_M && (best.hs_max ?? 0) - (auto.hs_max ?? 0) >= 0.75;
     const chaseDrains = (best.soc_min ?? 1) < CHASE_SOC && (auto.soc_min ?? 1) - (best.soc_min ?? 1) >= 0.08;
-    const chase = early && autoDays > CHASE_GAIN_DAYS && turn >= ROUTE_MIN_TURN && (chaseRougher || chaseDrains);
+    const chase = !fishing && early && autoDays > CHASE_GAIN_DAYS && turn >= ROUTE_MIN_TURN && (chaseRougher || chaseDrains);
     const ask = chase || (quiet && better && (rougher || drains));
     page.routeChecks.push({ day: st.day, best: b.best, gain: gainKm, turn, asked: ask });
     if (chase) {
@@ -4590,7 +4637,7 @@ async function begin(): Promise<void> {
       mode = v.status.mode ?? "hands_on";
       const o = v.orders.at(-1);
       // "azores" is an order to the autopilot (its route by the islands), not a heading to show.
-      if (o) [order, power] = [(o.heading as string) === "azores" ? "auto" : o.heading, o.power];
+      if (o) [order, power] = [(o.heading as string) === "azores" || (o.heading as string) === "clear" ? "auto" : o.heading, o.power];
       else order = mode === "base" ? "finish" : "auto";
       // Once taken, the Azores call is not made again, even if she has steered herself since.
       if (v.orders.some((x) => (x.heading as string) === "azores")) asked.azores = true;

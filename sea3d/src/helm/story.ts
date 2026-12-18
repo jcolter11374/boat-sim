@@ -190,6 +190,7 @@ export function callName(label: string): string {
     [/^Hand her back (.*)/i, "Handed her back $1"],
     [/^Keep (\d+% power)/i, "Kept $1"],
     [/^Take the gamble/i, "Took the gamble"],
+    [/^Go round the islands/i, "Went round the islands"],
     [/^Keep (your \d+°|the planned route|straight at the finish)/i, "Kept $1"],
     [/^Let the autopilot decide/i, "Let the autopilot decide"],
   ];
