@@ -20,6 +20,7 @@ import { Wake } from "./wake";
 import { Contact } from "./contact";
 import { FpsGuard, geometryOf, shadowsOn, startLook, type Look } from "./ultra";
 import { JUDGE, SlowWatch } from "./helm/autoQuality";
+import { mountNoCardNote } from "./noCardNote";
 import { Atmosphere, softwareGraphics } from "./atmosphere";
 import { Sea } from "./water";
 import { SEA_STATES, components, heightAt, hsOf, type SeaState, type WaveComponent } from "./waves";
@@ -124,6 +125,8 @@ const clock = {
 // the helm and the Boatyard do: at High, software graphics queued so many frames that leaving
 // the title for the helm took 40-50 s after a few seconds on it (M1 start-up profile).
 let look: Look = startLook(qualitySelect, atmos.software);
+// And the title says so, with what to do about it (noCardNote.ts); not for ?gl=full's screenshots.
+if (atmos.software) mountNoCardNote(atmos.gpu);
 // High on a graphics card steps down to Low by itself, once, if this computer draws it too slowly
 // (two 3 s windows of frames slower than about 36 ms, as the helm judges: helm/autoQuality.ts),
 // unless ?quality= or the visitor's own pick set it. Its first 5 s aren't timed: the title's boats,
