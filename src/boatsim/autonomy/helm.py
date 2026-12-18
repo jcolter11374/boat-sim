@@ -37,9 +37,9 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from itertools import pairwise
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import pairwise
 
 from boatsim.autonomy.guidance import WaypointAutopilot
 from boatsim.autonomy.safemode import SafeModeAutopilot
