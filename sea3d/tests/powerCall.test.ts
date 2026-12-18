@@ -34,7 +34,7 @@ test("the card says what the forecast says and what it costs, in plain words (El
   const c = pushCard("auto", 0.25, 0.97, sail(40, 0.42, 0.5));
   assert.equal(c.text, "Navigator's check: the battery is at 97%. At 50% power she'd pull ahead of the autopilot over the next 4 days, but the battery would drop to 42%.");
   assert.equal(c.push, "Push: 50% power");
-  assert.equal(c.pushTitle, "Same route as the autopilot, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.");
+  assert.equal(c.pushTitle, "The autopilot's route as planned now, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.");
   assert.equal(c.stay, "Stay on the autopilot (same as the ghost)");
   assert.equal(c.ago, "You pushed to 50% power 4 days ago");
   const mine = pushCard(95, 0.3, 0.7, sail(40, 0.2, 0.8));

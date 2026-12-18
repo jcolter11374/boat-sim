@@ -1657,7 +1657,20 @@ async function sail(kind: "6h" | "day" | "event" | "end"): Promise<void> {
           : kind === "end"
             ? { hours: 24 * 200, breakdown: false } // the game ends by itself (finish, landfall or max days)
             : { ...untilOptions(), hours: Math.max(1, UNTIL_H - ahead) };
-    const stopped = await game.run(opts);
+    // Eased off for a night (helm/powerCall.ts): a skip that runs past the night sails to the
+    // night's end first and puts the power back, so "Sail to the end" is not sailed at 10%.
+    let stopped: Stop | null = null;
+    let left = opts.hours;
+    const nightLeft = nightEase && game.status ? Math.ceil(nightEase.dark + NIGHT_OVER_H - game.status.day * 24) : 0;
+    if (nightLeft > 0 && nightLeft < left) {
+      stopped = await game.run({ ...opts, hours: nightLeft });
+      left -= nightLeft;
+      await morning();
+      if (stopped !== "time" || game.status?.over) left = 0;
+    }
+    if (left > 0) stopped = await game.run({ ...opts, hours: left });
+    if (stopped === null) return setBusy(false);
+    await morning();
     page.status = game.status;
     page.stops.push(stopped);
     shownTo = Math.max(lastHour(game.boat!), from);
@@ -1750,7 +1763,7 @@ function applyPending(all = false): void {
 /** Eased off for the night (the night call): the order and power to go back to in the morning. */
 let nightEase: { order: Heading; power: number; dark: number } | null = null;
 /** Morning after "ease off till sunrise": the power goes back to what it was, with a note (helm/powerCall.ts). */
-function morning(): void {
+async function morning(): Promise<void> {
   const st = game.status;
   if (!nightEase || !st || st.over || mode !== "hands_on") return;
   const h = st.day * 24;
@@ -1759,9 +1772,10 @@ function morning(): void {
   if (back === null) return;
   nightEase = null;
   $<HTMLInputElement>("power").value = String(Math.round(back * 100));
-  void setOrder(order, back);
+  const sent = setOrder(order, back);
   const text = `Morning: back to ${Math.round(back * 100)}% power, as before the night.`;
   whenAt(st.day * 24, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.info));
+  await sent;
 }
 
 /** The speed the clock last ran at (a race's "Follow her to the end" carries on at it). */
@@ -1861,7 +1875,7 @@ async function clockRun(): Promise<void> {
     shownTo = Math.max(lastHour(game.boat!), shownTo);
     present();
     chartDirty = true;
-    morning();
+    void morning();
     if (stopped === "battery") {
       // Reaching the reserve is news, not a choice: a note, and the clock runs on.
       // The night call ("ease off before dark?") is the battery stop with a choice in it (Leo, F5).

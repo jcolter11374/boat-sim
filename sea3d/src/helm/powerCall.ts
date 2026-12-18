@@ -79,7 +79,7 @@ export function pushCard(order: Heading, power: number, soc: number, push: Stake
   return {
     text: `Navigator's check: the battery is at ${pct(soc)}. At ${to} power she'd ${faster} over the next 4 days, but the battery would drop to ${low}.`,
     push: `Push: ${to} power`,
-    pushTitle: order === "auto" ? "Same route as the autopilot, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low." : "Faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.",
+    pushTitle: order === "auto" ? "The autopilot's route as planned now, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low." : "Faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.",
     stay: order === "auto" ? "Stay on the autopilot (same as the ghost)" : `Keep ${pct(power)} power`,
     did: `pushed to ${to} power`,
     ago: `You pushed to ${to} power 4 days ago`,

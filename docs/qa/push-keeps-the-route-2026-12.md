@@ -14,7 +14,7 @@ in fishing gear near the coast" on day 41.8.
 **Now.** A push from the autopilot is the order "The route" with more power: the same planned route
 the autopilot (and the ghost) sails, which passes far north of the islands. It is the order "Slow
 down" and a sail order already used. The button's hover text says "Same route as the autopilot,
-faster". A push while steering a heading of your own still keeps that heading.
+faster" (changed after review to "The autopilot's route as planned now, faster"). A push while steering a heading of your own still keeps that heading.
 
 **Measured** (one replay, pushes taken on days 27.6, 38.7, 44.5 and 52.4, before fix 2): the note on
 day 38.4 read "Passing the Azores. The island of Faial is about 310 km to the south", and she
@@ -37,6 +37,23 @@ route is about 15 hours).
 **Measured** (a second replay, same player, with both fixes): "Morning: back to 50% power, as before
 the night." on days 14.1, 33.9 and 35.9, each about a day after the ease-off; the results list now
 says "Eased off to 10% · lost 12 km", "lost 50 km", "lost 71 km".
+
+## Independent review (18 Dec 2026)
+
+Nothing serious. Changed after it:
+
+- The skip buttons (6 hours, a day, "until something happens", "to the end") run the simulator in one
+  go and did not look for the morning, so "Sail to the end" while eased off sailed the rest at 10%.
+  A skip that runs past the night now sails to the night's end, puts the power back, and sails on.
+  In a browser replay the "a day" skip was pressed three times with no error, but the morning had
+  already come by then (card on day 39.5, "Morning: back to 80% power" on day 40.0 at 4 days a
+  second), so the skip-while-eased path itself has not been seen running.
+- "Same route as the autopilot" is true when she pushes, but on any order of her own the base
+  station stops sending route corrections (as with "Slow down"), so over weeks her route and the
+  ghost's can part. The hover text now says "as planned now". Keeping the corrections running while
+  pushed is not done.
+- While eased off at 4 days a second the runs are 6 hours, so the picture may slow for that one
+  night (at most about 30 voyage hours). Not measured.
 
 Unit tests: 710 pass, 0 fail (`powerCall.test.ts`: the push keeps the route; a night read only at
 dusk still ends). `tsc --noEmit` clean.
