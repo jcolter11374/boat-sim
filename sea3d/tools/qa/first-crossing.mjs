@@ -6,7 +6,7 @@
 //  4. the first decision card says what a decision is; choosing brings the steering tip, and steering ends it;
 //  5. back on the title she is no longer new: Continue is offered and Set sail opens the card; a reload at sea
 //     does not start a new crossing over the one at sea;
-//  6. someone who has played before gets none of it: the drawer opens with its coach line, as before.
+//  6. someone who has played before gets none of it, and since Dec 2026 their drawer stays shut too.
 //
 //   tools/build_site.sh   (from the repo root: the page and the simulator)
 //   node tools/qa/first-crossing.mjs [picture folder]
@@ -147,8 +147,8 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 720 }], ["pho
   await page.waitForTimeout(1000);
   check(/^Beat the autopilot to Portugal\./.test(await text(page, "goalcard")), "a returning player's goal card is the short one");
   await page.keyboard.press("End");
-  await page.waitForFunction(() => document.getElementById("orders").classList.contains("open"), null, { timeout: 15000 }).catch(() => {});
-  check(await page.evaluate(() => document.getElementById("orders").classList.contains("open")), "and the orders drawer opens with its coach line");
+  await page.waitForTimeout(4000);
+  check(!(await page.evaluate(() => document.getElementById("orders").classList.contains("open"))), "and the orders drawer stays shut for them too (Dec 2026: it no longer opens by itself)");
   check(!(await shown(page, "tip")), "with no tip");
   await context.close();
 }

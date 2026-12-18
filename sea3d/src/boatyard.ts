@@ -957,6 +957,15 @@ function sailItYourself(tested: string): void {
   if (!here || (typed && typed !== mine.name)) saveMine();
   location.href = askedQuality && askedQuality !== "high" ? `./helm.html?quality=${encodeURIComponent(askedQuality)}` : "./helm.html";
 }
+// "Take her to sea", always on the panel (new-player playtest, Dec 2026): the Boatyard's only way out
+// used to be "Watch a voyage" until a six-launch test had been run. The design on the stand becomes the
+// player's boat, as with "Sail it yourself", tested or not.
+$("sail-now").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (!cat) return void (location.href = "./helm.html"); // the parts list has not loaded: her saved boat, as the link says
+  sailItYourself(status.share);
+});
+
 function sailButton(): HTMLElement {
   const wrap = document.createElement("div");
   wrap.className = "sail-it";
