@@ -4756,7 +4756,8 @@ async function begin(): Promise<void> {
       guided = NEWCOMER || LEARNING;
       page.guided = guided;
       if (guided) markSeen("goal");
-      // Someone who has crossed before: the goal card and the key hint, and the drawer stays shut for
+      // Someone who has finished a crossing before (not merely saved a boat or opened another page: they
+      // still get the drawer and its coach line): the goal card and the key hint, and the drawer stays shut for
       // them too. It used to slide open by itself with its coach line and about 20 other pieces of text,
       // on every "Play again" (new-player playtest, Dec 2026). The Orders tab is on the left edge.
       const quiet = () => {
@@ -4764,7 +4765,7 @@ async function begin(): Promise<void> {
         $("keyhint").hidden = false;
         setTimeout(hideKeyHint, 60_000);
       };
-      void goalCard(page.status!.boat.km_to_finish, guided).then(guided ? () => showTip(wasSeen("call") ? "steer" : "time") : quiet);
+      void goalCard(page.status!.boat.km_to_finish, guided).then(guided ? () => showTip(wasSeen("call") ? "steer" : "time") : finishedACrossing() ? quiet : opening);
     } else {
       opening();
       // A first crossing picked up again (Continue your voyage): the tips not yet shown still come.

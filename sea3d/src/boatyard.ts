@@ -710,6 +710,10 @@ function drawMine(): void {
     const a = Object.assign(document.createElement("a"), { href: myBoatYardLink(mine), textContent: mine.name });
     line.append("Your boat now: ", a, ". Saving this design replaces it.");
   } else line.append(`Your boat now: ${mine.name} (a stock boat). Saving this design replaces it.`);
+  // "Take her to sea" saves this design as the player's boat: say so where another one is saved now.
+  const swap = $("sail-now-line");
+  swap.hidden = !mine || here;
+  swap.textContent = mine && !here ? `She becomes your boat, in place of ${mine.name}.` : "";
 }
 function saveMine(): void {
   if (!cat) return;

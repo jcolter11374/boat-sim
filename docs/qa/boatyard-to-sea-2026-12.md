@@ -10,7 +10,7 @@ From finding 6 of the new-player playtest (docs/qa/new-player-playtest-2026-12.m
    link is there, a click lands on the Set sail card with "My boat: Our kayak"
    (`screens/new-player-playtest-2026-12/boatyard-take-her-to-sea.png`). Not tried with a changed
    design or with another boat already saved.
-2. **The Orders panel no longer opens by itself for a returning player.** On a first crossing it has
+2. **The Orders panel no longer opens by itself for a player who has finished a crossing.** On a first crossing it has
    stayed shut since PR 672. For anyone who had played before it still slid open a few seconds into
    every crossing, "Play again" included, with its coach line, dial, buttons, slider and forecast.
    Now a returning player gets the goal card and the key hint, and opens Orders from its tab
@@ -18,6 +18,17 @@ From finding 6 of the new-player playtest (docs/qa/new-player-playtest-2026-12.m
    sail the panel was shut and the key hint was showing. Other ways of sailing (base station,
    challenges, shared games, watching) are unchanged. `tools/qa/first-crossing.mjs` check 6 now
    expects the panel shut; that script was not run here.
+
+After the independent review:
+
+- Saving a boat marks a browser as having played, so a brand-new player who came by "Take her to
+  sea" would have got neither the first-crossing tips nor the panel. The panel now stays shut only
+  for someone who has finished a crossing (`finishedACrossing()`); anyone else gets what they got
+  before.
+- "Take her to sea" replaces a boat already saved. Where another boat is saved, a line under the
+  link now says "She becomes your boat, in place of (its name)", as "Sail it yourself" does.
+- The check above used a browser that already had this boat saved, so the brand-new path and the
+  new line have not been seen on a page.
 
 Not done from finding 6: the Boatyard's trade names for parts, Practice teaching a different boat,
 and the Leaderboard having no place for a finished crossing. Those are bigger pieces.
