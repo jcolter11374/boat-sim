@@ -76,6 +76,7 @@ import { rollFromWheel } from "./helm/wheel";
 import { VoyageKeeper } from "./helm/voyageKeeper";
 import { REAL_TIME as SAVED_REAL_TIME, backOnResume, clearVoyage, loadVoyage, sameOrder, welcomeBack, type SavedBack } from "./helm/voyageSave";
 import { GAMBLE_AGAIN_H, ROUTE_BIG_KM, routeBigCard } from "./helm/routeCall";
+import { SPRINT_GAP_H, sprintCard, sprintDue, sprintLevels, sprintRunCap, sprintStake } from "./helm/sprint";
 import { baseOption, stakeWords } from "./helm/stakes";
 import { FrameJudge, PREF_KEY, SlowWatch, isLevel, levelSettings, startLevel, type Level } from "./helm/autoQuality";
 import { Ghost } from "./helm/ghost";
@@ -1869,7 +1870,10 @@ function showClock(): void {
 /** One short run of the simulator, ahead of the picture. */
 async function clockRun(): Promise<void> {
   // Eased off for a night: short runs, so the morning is not stepped over (helm/powerCall.ts).
-  const hours = nightEase ? Math.min(NIGHT_RUN_H, runHours(rate, !SPECTATE)) : runHours(rate, !SPECTATE);
+  // Near the line too, so the last day's sprint card is not stepped over (helm/sprint.ts).
+  const st0 = game.status;
+  const nearLine = !SPECTATE && mode === "hands_on" && st0 && !st0.over && !mission() && !st0.sailboat && !st0.no_link && st0.power_w > 0 ? sprintRunCap(st0.boat.km_to_finish, asked.sprint.day, st0.boat.soc) : null;
+  const hours = Math.min(nightEase ? NIGHT_RUN_H : Infinity, nearLine ?? Infinity, runHours(rate, !SPECTATE));
   try {
     const stopped = await game.run({ ...(armed ?? untilOptions()), hours });
     page.stops.push(stopped);
@@ -2095,7 +2099,7 @@ const sailedAs = (): string => keptBoat || sailedName;
  * card's "ease off"): what to go back to, for the save, so a reload doesn't forget it (#657). */
 function slowedFor(): SavedBack | null {
   const storm = spell ? afterBlow(spell.back ?? null, orderSeq) : null;
-  if (spell && storm) return { why: "storm", heading: storm.order, power: storm.power, h: spell.h, kind: spell.kind === "gale" ? "gale" : "waves", chose: spell.chose === "hold" ? "hold" : "slow", km: spell.km };
+  if (spell && storm) return { why: "storm", heading: storm.order, power: storm.power, h: spell.h, kind: spell.kind === "gale" ? "gale" : "waves", chose: spell.chose === "hold" ? "hold" : spell.turned ? "dodge" : "slow", km: spell.km };
   if (nightEase && order === nightEase.order && Math.abs(power - EASE_POWER) < 1e-6) return { why: "night", heading: nightEase.order, power: nightEase.power, h: nightEase.dark, kind: null, chose: null, km: null };
   return null;
 }
@@ -2103,7 +2107,7 @@ function slowedFor(): SavedBack | null {
 function takeUpSlowdown(b: SavedBack, kmToFinish: number): void {
   // The night's heading is the one on the helm now (the save's, to a tenth of a degree): morning compares it exactly.
   if (b.why === "night") nightEase = { order, power: b.power, dark: b.h };
-  else spell = { kind: b.kind ?? "waves", h: b.h, chose: b.chose ?? "slow", km: b.km ?? kmToFinish, back: { order: b.heading, power: b.power, seq: orderSeq } };
+  else spell = { kind: b.kind ?? "waves", h: b.h, chose: b.chose ?? "slow", km: b.km ?? kmToFinish, back: { order: b.heading, power: b.power, seq: orderSeq }, turned: b.chose === "dodge" };
 }
 /** The day that was on the screen when a voyage that came back was left (null if its save doesn't say). */
 let keptLeft: number | null = null;
@@ -2926,7 +2930,7 @@ type Decision = { kind: string; text: string; choices: Choice[]; look?: number; 
 const compassOf = (east: number, north: number): number => ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
 /** Hours after a storm call with no "wind is getting up" stop. */
 const STORM_QUIET_H = 36;
-const asked = { gale: -Infinity, night: -Infinity, stream: false, mission: false, azores: false, islands: -Infinity };
+const asked = { gale: -Infinity, night: -Infinity, stream: false, mission: false, azores: false, islands: -Infinity, sprint: { stretch: false, day: false } };
 /** The Stream call, to say what it bought three days later (Leo): when, what, and the lead then. */
 /** since: how the payoff opens when later calls are folded in; after: hours until it is told. */
 /** now: the whole opening when told alone, before "she's now ... the ghost" (the push's words, Elena). */
@@ -2952,9 +2956,13 @@ function inWords(hours: number): string {
 }
 /** The storm being sailed through after a "Your call", to say how it went once it's past (Leo). */
 /** back: the order and power from before "slow down and ride it out", to go back to once it has passed (#654). */
-let spell: { kind: string; h: number; chose: string; km: number; back?: Slowed } | null = null;
+/** arrives: the voyage hour the forecast first had it rough, so "it has passed" is not said before it has come.
+ *  turned: what she goes back to is a course (a dodge), not only a power. */
+let spell: { kind: string; h: number; chose: string; km: number; back?: Slowed; arrives?: number; turned?: boolean } | null = null;
 /** The last blow you answered, so a second like it isn't asked again (Leo). */
 let lastStorm: { kind: string; peakH: number; chose: string } | null = null;
+/** Whether a spell's "go back to" still stands (no order given since). */
+const slowedNowFor = (sp: { back?: Slowed } | null) => afterBlow(sp?.back ?? null, orderSeq);
 /** At most one "Your call" per 2 voyage days (Leo's cadence guard), bar a clearly worse threat. */
 const MIN_CALL_GAP_H = 48;
 
@@ -2996,7 +3004,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
   const rough = (r: ForecastRow) => Math.hypot(r.wind_u, r.wind_v) >= GALE_MS || r.hs >= BIG_WAVES_M;
   // After a storm call: once it has blown over, say how the choice went.
   // With no link she can't hear an order: a "ride it out" waits for the link before it is told and undone.
-  if (spell && !(linkCut && afterBlow(spell.back ?? null, orderSeq)) && h - spell.h >= 18 && nowWind < GALE_MS - 4 && (w?.hs ?? 0) < BIG_WAVES_M - 1 && !ahead.some((r) => r.ah > 0 && r.ah <= 12 && rough(r))) {
+  if (spell && !(linkCut && afterBlow(spell.back ?? null, orderSeq)) && h - spell.h >= 18 && h >= (spell.arrives ?? 0) && nowWind < GALE_MS - 4 && (w?.hs ?? 0) < BIG_WAVES_M - 1 && !ahead.some((r) => r.ah > 0 && r.ah <= 12 && rough(r))) {
     const flat = (game.boat?.events ?? []).filter((e) => e.kind === "capsize" && e.h >= spell!.h).length;
     const verb: Record<string, string> = { hold: "held your course", dodge: "turned away from the worst of it", slow: "slowed down to ride it out" };
     const gone = spell.kind === "gale" ? "The gale has passed" : "The big waves have passed";
@@ -3005,8 +3013,8 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
     const progress = made > 0 ? `made ${made.toLocaleString()} km towards the finish since` : `the weather pushed you back ${(-made).toLocaleString()} km`;
     // "Ride it out" ends when it has passed (#654): back to the order from before, unless you changed it since.
     const back = afterBlow(spell.back ?? null, orderSeq);
-    const restored = back ? ` ${backWords(back)}` : "";
-    const text = `${gone}. You ${verb[spell.chose] ?? "carried on"}: ${how}, and ${progress}.${spell.chose === "dodge" ? " Aim at the finish again when you're ready." : ""}${restored}`;
+    const restored = back ? ` ${backWords(back, !!spell.turned)}` : "";
+    const text = `${gone}. You ${verb[spell.chose] ?? "carried on"}: ${how}, and ${progress}.${spell.chose === "dodge" && !back ? " Aim at the finish again when you're ready." : ""}${restored}`;
     whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, flat ? TONE_COLOUR.warn : TONE_COLOUR.good));
     spell = null;
     if (back) {
@@ -3029,7 +3037,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       const worse = !lastStorm || (kind === "gale" && lastStorm.kind === "waves") || peakH >= lastStorm.peakH + 1;
       if (!worse) {
         if (lastStorm) {
-          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && typeof order === "number" ? "still dodging, as you chose" : "your order stands";
+          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && spell?.chose === "dodge" && !!slowedNowFor(spell) ? "still dodging, as you chose" : "your order stands";
           const text = `More ${kind === "gale" ? "gale" : "big waves"} ahead ${inWords(bad.ah)} (waves up to ${peakH.toFixed(1)} m): ${still}. Change it in Orders.`;
           whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.warn));
         }
@@ -3048,8 +3056,13 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         // Still slowed from an earlier blow and holding course through this one: what to go back to carries over.
         const was = slowedNow();
         const carried = chose === "hold" && was ? spell!.back : undefined;
-        const before = { order, power };
-        spell = { kind, h, chose, km: st.boat.km_to_finish, back: carried };
+        // Eased off for the night when the card came: what she goes back to is the power from before the night.
+        const eased = nightEase && order === nightEase.order && Math.abs(power - EASE_POWER) < 1e-6 ? nightEase.power : power;
+        const before = was ?? { order, power: eased };
+        const turnedBefore = !!spell?.turned;
+        // The blow is forecast, not here yet: the spell is not over before it has come (review of #687:
+        // "it has passed" 18 hours after a card asked 42 hours ahead turned her back into the blow).
+        spell = { kind, h, chose, km: st.boat.km_to_finish, back: carried, arrives: h + bad.ah, turned: chose === "dodge" || (!!carried && turnedBefore) };
         lastStorm = { kind, peakH, chose };
         alsoCalled(did[chose]);
         const done = act(was);
@@ -3057,6 +3070,12 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         if (chose === "slow") {
           spell.back = { ...before, seq: orderSeq };
           nightEase = null; // a night's "ease off" before it: the storm's order has taken its place
+        }
+        // A dodge ends when the blow has passed too (playtest, 18 Dec 2026): left on "Turn north (020°)",
+        // a cautious player sailed it for a week and ran aground on Nova Scotia on day 13.1.
+        if (chose === "dodge") {
+          spell.back = { ...before, seq: orderSeq };
+          nightEase = null;
         }
         return done;
       };
@@ -3066,8 +3085,8 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         // forecast 214 km gained AND 0.6 m bigger waves, so "safer, a longer way round" was
         // wrong on both counts (Sam, 12 Nov). The tag says which is faster and which rougher.
         { label: "Hold course: fastest, but a knockdown is likelier", plain: order === "auto" ? "Hold course (same as the ghost)" : "Hold course", title: "Sail on through it", act: call("hold", () => undefined), order: { heading: order, power }, esc: "keep", storm: "hold" },
-        { label: `Dodge south-east (${south}°): safer, but a longer way round`, plain: `Turn south-east (${south}°)`, title: "Steer away from the worst of it; aim at the finish again once it has passed", act: call("dodge", (was) => setOrder(south, was?.power ?? power)), order: { heading: south, power: slowedNow()?.power ?? power }, storm: "dodge" },
-        { label: `Dodge ${compassWord(north)} (${String(north).padStart(3, "0")}°): safer, but a longer way round`, plain: `Turn ${compassWord(north)} (${String(north).padStart(3, "0")}°)`, title: "Steer away from the worst of it; aim at the finish again once it has passed", act: call("dodge", (was) => setOrder(north, was?.power ?? power)), order: { heading: north, power: slowedNow()?.power ?? power }, storm: "dodge" },
+        { label: `Dodge south-east (${south}°): safer, but a longer way round`, plain: `Turn south-east (${south}°)`, title: "Steer away from the worst of it; she goes back to her course once it has passed", act: call("dodge", (was) => setOrder(south, was?.power ?? power)), order: { heading: south, power: slowedNow()?.power ?? power }, storm: "dodge" },
+        { label: `Dodge ${compassWord(north)} (${String(north).padStart(3, "0")}°): safer, but a longer way round`, plain: `Turn ${compassWord(north)} (${String(north).padStart(3, "0")}°)`, title: "Steer away from the worst of it; she goes back to her course once it has passed", act: call("dodge", (was) => setOrder(north, was?.power ?? power)), order: { heading: north, power: slowedNow()?.power ?? power }, storm: "dodge" },
       ];
       if (motors && power > SLOW_POWER)
         choices.push({ label: "Slow down and ride it out (10% power): less pounding, saves battery, loses time", plain: "Slow down to 10% power and ride it out", title: "The motors ease off, and go back to what they were once it has passed", act: call("slow", () => setOrder(order === "auto" ? "route" : order, SLOW_POWER)), order: { heading: slowTo, power: SLOW_POWER }, storm: "slow" });
@@ -3082,7 +3101,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
     }
   }
   // A night that could run the battery flat.
-  if (fc && motors && st.boat.soc < nightLine(power) && power > 0.15 && order !== "auto" && h - asked.night >= 24 && h - lastCallH >= (lastCallKind === "push" ? NIGHT_AFTER_PUSH_H : MIN_CALL_GAP_H)) {
+  if (fc && motors && st.boat.soc < nightLine(power) && power > 0.15 && order !== "auto" && h - asked.night >= 24 && h - lastCallH >= (lastCallKind === "push" || lastCallKind === "sprint" ? NIGHT_AFTER_PUSH_H : MIN_CALL_GAP_H)) {
     const dark = ahead.find((r) => r.ah > 0 && r.ah <= 12 && r.ghi < 5);
     if (dark) {
       asked.night = h;
@@ -3160,6 +3179,37 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         { label: "Let the autopilot decide (same as the ghost)", title: "The autopilot's route allows for the current", act: () => setOrder("auto"), order: { heading: "auto" } },
       ],
     };
+  }
+  // The sprint for the line (helm/sprint.ts): from here the battery only has to last to the finish, so
+  // how hard to push is a real call, asked for the last stretch and again for the last day. Not in a
+  // challenge (its goal is its own), and not in the middle of a blow she is riding out.
+  const stage = !m && !spell ? sprintDue(st.boat.km_to_finish, asked.sprint, st.boat.soc, motors) : null;
+  if (stage && h - lastCallH >= SPRINT_GAP_H[stage]) {
+    asked.sprint[stage] = true;
+    if (stage === "day") asked.sprint.stretch = true; // the last day's card stands in for a stretch card never put
+    const levels = sprintLevels(stage, order === "auto" ? 0 : power);
+    if (levels.length) {
+      const to = pushHeading(order);
+      const words = sprintCard(stage, st.boat.km_to_finish, st.lead_km, st.ghost.outcome === "at_sea" ? "at_sea" : st.ghost.outcome === "arrived" ? "finished" : "out", levels, order === "auto" ? keepLabel(order) : `Keep ${Math.round(power * 100)}% power`, typeof order === "number");
+      return {
+        kind: "sprint",
+        look: bearing([st.boat.lat, st.boat.lon], (game.boat?.course.target ?? [39.5, -13.5]) as [number, number]),
+        text: words.text,
+        choices: [
+          ...levels.map((p, i): Choice => ({
+            label: words.labels[i],
+            title: words.title,
+            order: { heading: to, power: p },
+            act: () => {
+              powerBeforePush ??= power;
+              alsoCalled(`sprinted at ${Math.round(p * 100)}% power`);
+              return setOrder(to, p);
+            },
+          })),
+          { label: words.keep, title: "Carry on as you are", act: () => undefined, order: { heading: order, power }, esc: "keep" },
+        ],
+      };
+    }
   }
   // Fishing waters round the Azores ahead (helm/islands.ts): asked before she is in them, with a way
   // round. Not when she is going by the islands on purpose, or already going round.
@@ -3689,15 +3739,18 @@ function showDecision(d: Decision, o: Outlook | null = null, has: boolean[] = []
   const st = game.status;
   const map = $<HTMLCanvasElement>("decidemap");
   const withMap = !!st && lines.some((l) => l && l.length > 1);
-  map.hidden = !withMap;
+  // The sprint's options all sail the same route, so its map would be one line three times: the card
+  // keeps its place on the right but shows no map, which also lets three options fit a short window.
+  const mapless = d.kind === "sprint";
+  map.hidden = !withMap || mapless;
   $("decide").classList.toggle("withmap", withMap);
   // The map's key, in the card's own words (Ines): the band is named only when there is one.
   const fast = !!o?.current?.u.some((u, k) => Math.hypot(u, o.current!.v[k]) >= 1);
   const band = fast ? ` Grey band: ${d.kind === "stream" ? "the Stream" : "a strong current"} (forecast).` : "";
   // Esc's option is worked out from what the options do, and the foot names it by number (#654).
   escOption = escPick(d.choices.map((c) => ({ auto: c.esc === "auto" || c.order?.heading === "auto", keep: c.esc === "keep" })));
-  $("decidefoot").textContent = `Time is paused until you choose.${withMap ? ` Dashed: the ghost.${band}` : ""} ${escFoot(d.choices.length, escOption)}`;
-  drawDecisionMap = withMap
+  $("decidefoot").textContent = `Time is paused until you choose.${withMap && !mapless ? ` Dashed: the ghost.${band}` : ""} ${escFoot(d.choices.length, escOption)}`;
+  drawDecisionMap = withMap && !mapless
     ? (lit) => drawCallMap(map, chartLand, [st!.boat.lat, st!.boat.lon], lines, o?.ghost.track ?? null, lit, o?.current ?? null)
     : null;
   for (const [i, c] of d.choices.entries()) {
@@ -3707,7 +3760,7 @@ function showDecision(d: Decision, o: Outlook | null = null, has: boolean[] = []
     key.textContent = String(i + 1);
     // Beside its forecast tag a label carries no claims (c.plain); without one, the full label.
     b.append(key, o && has[i] && c.plain ? c.plain : c.label);
-    if (withMap && lines[i]) b.style.setProperty("--opt", OPTION_COLOURS[i % OPTION_COLOURS.length]);
+    if (withMap && !mapless && lines[i]) b.style.setProperty("--opt", OPTION_COLOURS[i % OPTION_COLOURS.length]);
     const p = o && has[i] ? o.orders[i] : null;
     if (p) {
       const k = document.createElement("span");
@@ -3718,7 +3771,10 @@ function showDecision(d: Decision, o: Outlook | null = null, has: boolean[] = []
       const pace = o!.hours > 0 ? (o!.ghost.km / o!.hours) * 24 : 0;
       const live = d.choices.map((x, j) => ({ x, j })).filter(({ j }) => o && has[j] && o.orders[j]);
       const base = live[baseOption(live.map(({ x }) => ({ keep: x.esc === "keep", auto: x.esc === "auto" || x.order?.heading === "auto" })))].j;
-      k.textContent = `Forecast, next ${days} days: ${live.length > 1 ? stakeWords(o!.orders.map((x) => x?.km ?? 0), base, i, pace) : timeChange(p.lead_km - o!.lead_now_km, pace)}${costWords(p, shown, d.kind === "gale" || d.kind === "waves", (d.kind === "chase" || d.kind === "push") && i === 0)}${p.outcome !== "at_sea" ? ` (${p.outcome.replace(/_/g, " ")})` : ""}`;
+      // The sprint's options differ by when she crosses the line, not by km made (helm/sprint.ts).
+      // Its own look's length: the ghost's ends when the ghost finishes.
+      if (d.kind === "sprint" && st) k.textContent = sprintStake(p, st.boat.km_to_finish, Math.max(1, Math.round(p.hours / 24)));
+      else k.textContent = `Forecast, next ${days} days: ${live.length > 1 ? stakeWords(o!.orders.map((x) => x?.km ?? 0), base, i, pace) : timeChange(p.lead_km - o!.lead_now_km, pace)}${costWords(p, shown, d.kind === "gale" || d.kind === "waves", (d.kind === "chase" || d.kind === "push") && i === 0)}${p.outcome !== "at_sea" ? ` (${p.outcome.replace(/_/g, " ")})` : ""}`;
       b.append(k);
     }
     const lightUp = (on: boolean) => drawDecisionMap?.(on ? i : -1);

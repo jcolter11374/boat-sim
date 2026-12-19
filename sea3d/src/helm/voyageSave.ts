@@ -55,7 +55,7 @@ export interface SavedBack {
   /** Storm only, for the "it has passed" note: gale or big waves, what was chosen on the last
    *  storm card, and the km to the finish at the call. */
   kind: "gale" | "waves" | null;
-  chose: "slow" | "hold" | null;
+  chose: "slow" | "hold" | "dodge" | null;
   km: number | null;
 }
 
@@ -139,7 +139,7 @@ function okBack(x: unknown): SavedBack | null {
     power: to.power,
     h: b.h,
     kind: b.kind === "gale" || b.kind === "waves" ? b.kind : null,
-    chose: b.chose === "slow" || b.chose === "hold" ? b.chose : null,
+    chose: b.chose === "slow" || b.chose === "hold" || b.chose === "dodge" ? b.chose : null,
     km: finite(b.km) && b.km >= 0 ? b.km : null,
   };
 }

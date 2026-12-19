@@ -57,6 +57,9 @@ test("#654: 'ride it out' gives the power back once the blow has passed", () => 
   assert.equal(afterBlow(null, 7), null);
   assert.equal(backWords({ order: "auto", power: 0.25 }), "She's back on the autopilot, as before.");
   assert.equal(backWords({ order: 95, power: 0.4 }), "Back to 40% power, as before.");
+  // After a dodge it is the course that comes back, not the power (playtest, 18 Dec 2026).
+  assert.equal(backWords({ order: "auto", power: 0.25 }, true), "She's back on the autopilot, as before.");
+  assert.equal(backWords({ order: 95, power: 0.4 }, true), "She's back on her course from before.");
 });
 
 // The rules above are pure; these pin how the page uses them, so a change in helm.ts that brings

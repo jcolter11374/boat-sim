@@ -281,8 +281,11 @@ test("#657: a save without one, or with a broken one, has none; an older save st
   assert.equal(loaded.back, null);
   assert.deepEqual(loaded.order, slow);
   // Odd extras are dropped, not carried.
-  const messy = parseVoyage(JSON.stringify({ ...packVoyage({ ...now, order: slow }, WHEN)!, back: { why: "storm", heading: "auto", power: 0.25, h: 100, kind: "tsunami", chose: "dodge", km: -1, extra: "x" } }))!;
+  const messy = parseVoyage(JSON.stringify({ ...packVoyage({ ...now, order: slow }, WHEN)!, back: { why: "storm", heading: "auto", power: 0.25, h: 100, kind: "tsunami", chose: "hide", km: -1, extra: "x" } }))!;
   assert.deepEqual(messy.back, { why: "storm", heading: "auto", power: 0.25, h: 100, kind: null, chose: null, km: null });
+  // A dodge is saved as a dodge (it ends when the storm has passed too, PR 687), so its note is right after a reload.
+  const dodged = parseVoyage(JSON.stringify({ ...packVoyage({ ...now, order: slow }, WHEN)!, back: { why: "storm", heading: "auto", power: 0.25, h: 100, kind: "gale", chose: "dodge", km: 900 } }))!;
+  assert.equal(dodged.back?.chose, "dodge");
 });
 
 // How the page uses it (#657), pinned so the wiring can't quietly go: the keeper is told of a

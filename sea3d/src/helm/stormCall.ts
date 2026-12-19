@@ -102,7 +102,8 @@ export function afterBlow(slowed: Slowed | null, seq: number): { order: Heading;
   return slowed && slowed.seq === seq ? { order: slowed.order, power: slowed.power } : null;
 }
 
-/** The "it has passed" note's last sentence when the power comes back. */
-export function backWords(back: { order: Heading; power: number }): string {
-  return back.order === "auto" ? "She's back on the autopilot, as before." : `Back to ${Math.round(back.power * 100)}% power, as before.`;
+/** The "it has passed" note's last sentence when the power comes back, or (turned: after a dodge) the course. */
+export function backWords(back: { order: Heading; power: number }, turned = false): string {
+  if (back.order === "auto") return "She's back on the autopilot, as before.";
+  return turned ? "She's back on her course from before." : `Back to ${Math.round(back.power * 100)}% power, as before.`;
 }
