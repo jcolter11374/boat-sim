@@ -47,6 +47,8 @@ export interface Status {
   over: boolean;
   /** Why orders can no longer reach the boat ("main_box", "comms_silent"), or null/absent while they can. */
   no_link?: string | null;
+  /** Fishing line or weed is caught on your boat now (newer simulators; absent on older ones). */
+  snagged?: boolean;
   /** The autopilot's route goes by the Azores (the "azores" order was given). */
   via_azores?: boolean;
   /** The autopilot's route goes round the Azores, clear of the fishing waters (the "clear" order). */

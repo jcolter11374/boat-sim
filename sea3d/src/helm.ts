@@ -51,7 +51,7 @@ import { heightAt, MixedSea as LiveSea, type WaveComponent } from "./waves";
 import { SeaStateFeed, type Systems } from "./seastate";
 import type { Placement } from "./standin";
 import { Chart, TONE_COLOUR, TRACK, type LandBounds } from "./replay/chart";
-import { angleAt, commsAt, describeEvent, failedPart, failuresAt, isNotable, lastHour, loadIndex, loadReplay, planAt, positionAt, stayedOver, toneOf, valueAt, type Replay, type ReplayEvent } from "./replay/data";
+import { SNAG_GONE, angleAt, commsAt, describeEvent, failedPart, failuresAt, isNotable, snagGone, lastHour, loadIndex, loadReplay, planAt, positionAt, stayedOver, toneOf, valueAt, type Replay, type ReplayEvent } from "./replay/data";
 import { pickVoyage, watchWorker, type WatchInfo } from "./helm/watchSource";
 import { RACE_DAYS, raceLink, sailLink, watchLink, whoFromUrl, type RaceId } from "./helm/whoSteers";
 import { QUIET_NOTE, QUIET_RATE, drainStep, inStretch, lookExpect, lookPace, quietStepUp, runHours, runOutStep, stopStretch, voyageDone } from "./helm/timebar";
@@ -1868,6 +1868,8 @@ function showClock(): void {
 }
 
 /** One short run of the simulator, ahead of the picture. */
+/** Whether she was snagged at the last look (undefined: not looked yet, or an older simulator). */
+let wasSnagged: boolean | undefined;
 async function clockRun(): Promise<void> {
   // Eased off for a night: short runs, so the morning is not stepped over (helm/powerCall.ts).
   // Near the line too, so the last day's sprint card is not stepped over (helm/sprint.ts).
@@ -1882,6 +1884,13 @@ async function clockRun(): Promise<void> {
     present();
     chartDirty = true;
     void morning();
+    // A snag that has worked loose is told (it has no event of its own), and its light goes out.
+    const snagNow = game.status?.snagged;
+    if (!SPECTATE && snagGone(wasSnagged, snagNow)) {
+      const d = `Day ${game.status!.day.toFixed(1)}`;
+      whenAt(game.status!.day * 24, () => note(SNAG_GONE, d, TONE_COLOUR.good));
+    }
+    wasSnagged = snagNow;
     if (stopped === "battery") {
       // Reaching the reserve is news, not a choice: a note, and the clock runs on.
       // The night call ("ease off before dark?") is the battery stop with a choice in it (Leo, F5).
@@ -5951,6 +5960,8 @@ startWhenBuilt(renderer, scene, camera, () => renderer.setAnimationLoop(() => {
       page.drains = drain.count;
     }
     const failedNow = r ? failuresAt(r, h) : new Map<string, string>();
+    // Your own boat's snag light follows the simulator's word, so it goes out when the snag has gone.
+    if (!SPECTATE && watch === "boat" && page.status?.snagged === false) failedNow.delete("entangled");
     for (const part of page.force.failed) if (!failedNow.has(part)) failedNow.set(part, "forced for a picture");
     model.gear.update(
       {
