@@ -148,12 +148,32 @@ export interface Call {
 /** The two boats were this far apart (km) at a call: from then on they sail in different weather. */
 const apart = (lead: number): boolean => Math.abs(lead) >= 20;
 
+/** The ghost's finish, for a fair gap after it: the day she crossed the line (null: she didn't), the day
+ * this voyage ended, and her pace over the crossing (km a day). */
+export interface GhostFinish {
+  ghostDay: number | null;
+  endDay: number;
+  paceKmPerDay: number;
+}
+
+/** The gap to the ghost as the results list counts it. Once the ghost has crossed the line she stands
+ * still at 0 km to go, so the plain gap shrinks with every km you sail and reaches 0 when you finish
+ * too: a call made 45 km behind, minutes before the ghost finished, read "gained 45 km on the ghost"
+ * for a boat that came in 0.4 days after her (playtest, 18 Dec 2026). From her finish on, the ghost is
+ * counted as sailing on at her own pace, so the gap stays what it was unless you really go faster or
+ * slower than she did. */
+export function fairLead(lead: number, day: number, g?: GhostFinish | null): number {
+  if (!g || g.ghostDay == null || !(g.paceKmPerDay > 0) || day <= g.ghostDay) return lead;
+  return lead - (day - g.ghostDay) * g.paceKmPerDay;
+}
+
 /** "Day 2 · Rode the Gulf Stream · gained 120 km on the ghost": what each call was worth, until the next one or the end. */
-export function callLines(calls: Call[], endLead: number, asked = true): string[] {
+export function callLines(calls: Call[], endLead: number, asked = true, ghost: GhostFinish | null = null): string[] {
   // No card ever came (the voyage ended first, or nothing was worth asking): no telling-off (Rosa's feel write-up, 14 Nov).
   if (!calls.length) return [asked ? "You let the autopilot sail. Next time, make a call when the clock stops." : "No call came up before the voyage ended."];
   const lines = calls.map((k, i) => {
-    const gain = Math.round((i + 1 < calls.length ? calls[i + 1].lead : endLead) - k.lead);
+    const next = i + 1 < calls.length ? fairLead(calls[i + 1].lead, calls[i + 1].day, ghost) : fairLead(endLead, ghost?.endDay ?? k.day, ghost);
+    const gain = Math.round(next - fairLead(k.lead, k.day, ghost));
     // The ghost's own choice and no gap opened: say so, not "level with the ghost", which read as "your call did nothing".
     if (k.ghost && Math.abs(gain) < 1) return `Day ${d1(k.day)} · ${k.chose} (same as the ghost)`; // Elena, 14 Nov
     // The ghost's own choice with the two boats already apart: the gap moves with their different weather, not
