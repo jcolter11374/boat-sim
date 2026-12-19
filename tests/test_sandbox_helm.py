@@ -938,3 +938,13 @@ def test_going_round_after_going_by_the_azores_takes_the_islands_off_the_route(e
     # A push keeps the route ("route"): the status still says she is going round.
     g.order("route", 0.5)
     assert g.status()["round_azores"]
+
+
+def test_status_says_when_she_is_snagged(env):
+    """The page reads the snag from the status, because its going has no event."""
+    g = Game(env, launch_index=MAY1, breakdowns=False)
+    assert g.status()["snagged"] is False
+    g.mine.state.damage["entangled"] = True
+    assert g.status()["snagged"] is True
+    g.mine.state.damage["entangled"] = False
+    assert g.status()["snagged"] is False

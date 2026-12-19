@@ -1220,6 +1220,9 @@ class Game:
             "goal": self.goal_status(),
             # None while orders can reach the boat; else why not ("main_box", "comms_silent").
             "no_link": self.link_lost(),
+            # Fishing line or weed is caught on the player's boat now (vessel/hazards.py: it comes and
+            # goes, and its going has no event, so the page reads it here to say "it has worked loose").
+            "snagged": bool((getattr(v.state, "damage", None) or {}).get("entangled")),
             "mode": self.mode,
             # the autopilot is sailing its route by the Azores (order "azores")
             # ... also while she follows that route on an order of her own ("route": a push,
