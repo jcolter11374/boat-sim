@@ -4152,9 +4152,11 @@ async function finish(): Promise<void> {
   const nums = numbers(c, me.outcome === "arrived" ? way : way - left, way, lead)
     .filter((n, k) => !mi || k < 2)
     .map((n) => (mi && n.unit === "km" ? { value: n.value, unit: "", label: "km sailed" } : n));
+  const ghostFinish = { ghostDay: c.ghost.outcome === "arrived" ? c.ghost.days : null, endDay: st?.day ?? me.days, paceKmPerDay: c.ghost.days > 0 ? way / c.ghost.days : 0, courseKm: way };
   // Your calls (hands on only: from base, orders go by satellite and aren't calls).
   $("r-calllist").replaceChildren(
-    ...callLines(calls, lead, cardsShown > 0).map((t) => {
+    // After the ghost has finished the gap is counted against her pace, not against a boat standing at the line (helm/story.ts).
+    ...callLines(calls, lead, cardsShown > 0, ghostFinish).map((t) => {
       const li = document.createElement("li");
       li.textContent = t;
       return li;

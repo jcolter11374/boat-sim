@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Card } from "../src/helm/game";
-import { PUSH_ODDS, callLines, callName, countedList, headline, leaves, numbers, plainEnding, repeatGapH, story } from "../src/helm/story";
+import { PUSH_ODDS, callLines, callName, fairLead, countedList, headline, leaves, numbers, plainEnding, repeatGapH, story } from "../src/helm/story";
 
 const side = (outcome: string, days: number, ending?: Card["boat"]["ending"]): Card["boat"] => ({ outcome, days, battery_low: 0.4, breakdowns: [], ending });
 const card = (over: Partial<Card>): Card => ({
@@ -119,4 +119,23 @@ test("a voyage that ends before the start line never started (Microtransat rules
 
 test("going round the islands is named in the past on the results", () => {
   assert.equal(callName("Go round the islands: longer, but clear of the fishing boats"), "Went round the islands");
+});
+
+test("a call made as the ghost finishes is not credited with the gap closing at the line (playtest, 18 Dec 2026)", () => {
+  // She was 45 km behind on day 54.3; the ghost finished on day 54.4, she on day 54.8, both at 0 km to go.
+  const g = { ghostDay: 54.4, endDay: 54.8, paceKmPerDay: 92 };
+  assert.deepEqual(callLines([{ day: 54.3, chose: "Sprinted for the line", lead: -45 }], 0), ["Day 54.3 · Sprinted for the line · gained 45 km on the ghost"], "the old count");
+  assert.deepEqual(callLines([{ day: 54.3, chose: "Sprinted for the line", lead: -45 }], 0, true, g), ["Day 54.3 · Sprinted for the line · gained 8 km on the ghost"]);
+  // Before the ghost's finish nothing changes; after it she is counted as sailing on at her pace.
+  assert.equal(fairLead(-45, 54.3, g), -45);
+  assert.ok(Math.abs(fairLead(0, 54.8, g) + 36.8) < 1e-9);
+  assert.equal(fairLead(-45, 60, { ghostDay: null, endDay: 61, paceKmPerDay: 92 }), -45, "a ghost that never finished");
+  assert.equal(fairLead(-45, 60, null), -45);
+  // Weeks adrift after her finish: never counted as more than the course's length behind.
+  assert.equal(fairLead(-300, 120, { ghostDay: 55, endDay: 120, paceKmPerDay: 92, courseKm: 5200 }), -5200);
+  // The ghost finishes after the voyage ended (the player finished or was lost first): nothing changes.
+  assert.deepEqual(callLines([{ day: 50, chose: "Held course", lead: 30 }], 80, true, { ghostDay: 54.4, endDay: 53.9, paceKmPerDay: 92 }), ["Day 50.0 · Held course · gained 50 km on the ghost"]);
+  // Two calls after her finish, sailing at her pace: neither gains nor loses.
+  const late = callLines([{ day: 55, chose: "Held course", lead: -184 }, { day: 56, chose: "Held course", lead: -92 }], 0, true, { ghostDay: 54, endDay: 57, paceKmPerDay: 92 });
+  assert.deepEqual(late, ["Day 55.0 · Held course · no gain or loss on the ghost", "Day 56.0 · Held course · no gain or loss on the ghost"]);
 });
