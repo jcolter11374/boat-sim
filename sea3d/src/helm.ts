@@ -1675,6 +1675,7 @@ async function sail(kind: "6h" | "day" | "event" | "end"): Promise<void> {
     if (stopped === null) return setBusy(false);
     await morning();
     page.status = game.status;
+    snagLook();
     page.stops.push(stopped);
     shownTo = Math.max(lastHour(game.boat!), from);
     hour = from; // animate from where we were
@@ -1867,9 +1868,21 @@ function showClock(): void {
   $("timestate").textContent = rate === 0 && callComing ? "Paused: your call is coming up" : rate === 0 && !$("decide").hidden ? "Paused: make your call" : rate === 0 ? "Paused: press ▶ or a speed to carry on" : rate === REAL_TIME ? "▶ Real time" : rate === 1 ? "▶ 1 hour a second" : rate < 24 ? `▶▶ ${rate} hours a second` : rate === 24 ? "▶▶▶ 1 day a second" : `▶▶▶ ${rate / 24} days a second`;
 }
 
-/** One short run of the simulator, ahead of the picture. */
 /** Whether she was snagged at the last look (undefined: not looked yet, or an older simulator). */
 let wasSnagged: boolean | undefined;
+/** After every run of the simulator (the clock's and the skip buttons'): a snag that has worked loose
+ *  is told, once the picture gets there. It has no event of its own. A snag that both came and went
+ *  inside one skip is not told. */
+function snagLook(): void {
+  const st = game.status;
+  if (!st) return;
+  if (!SPECTATE && snagGone(wasSnagged, st.snagged)) {
+    const d = `Day ${st.day.toFixed(1)}`;
+    whenAt(st.day * 24, () => note(SNAG_GONE, d, TONE_COLOUR.good));
+  }
+  wasSnagged = st.snagged;
+}
+/** One short run of the simulator, ahead of the picture. */
 async function clockRun(): Promise<void> {
   // Eased off for a night: short runs, so the morning is not stepped over (helm/powerCall.ts).
   // Near the line too, so the last day's sprint card is not stepped over (helm/sprint.ts).
@@ -1884,13 +1897,7 @@ async function clockRun(): Promise<void> {
     present();
     chartDirty = true;
     void morning();
-    // A snag that has worked loose is told (it has no event of its own), and its light goes out.
-    const snagNow = game.status?.snagged;
-    if (!SPECTATE && snagGone(wasSnagged, snagNow)) {
-      const d = `Day ${game.status!.day.toFixed(1)}`;
-      whenAt(game.status!.day * 24, () => note(SNAG_GONE, d, TONE_COLOUR.good));
-    }
-    wasSnagged = snagNow;
+    snagLook();
     if (stopped === "battery") {
       // Reaching the reserve is news, not a choice: a note, and the clock runs on.
       // The night call ("ease off before dark?") is the battery stop with a choice in it (Leo, F5).
@@ -4702,6 +4709,7 @@ async function begin(): Promise<void> {
       const v = await game.load(shared, ch && bundleUrl(ch, challengesBase), RESUMED);
       useBoat(game.boatBase);
       page.status = v.status;
+      wasSnagged = v.status.snagged; // a voyage left while snagged: its working loose is still told
       mode = v.status.mode ?? "hands_on";
       const o = v.orders.at(-1);
       // "azores" is an order to the autopilot (its route by the islands), not a heading to show.
@@ -5960,8 +5968,9 @@ startWhenBuilt(renderer, scene, camera, () => renderer.setAnimationLoop(() => {
       page.drains = drain.count;
     }
     const failedNow = r ? failuresAt(r, h) : new Map<string, string>();
-    // Your own boat's snag light follows the simulator's word, so it goes out when the snag has gone.
-    if (!SPECTATE && watch === "boat" && page.status?.snagged === false) failedNow.delete("entangled");
+    // Your own boat's snag light follows the simulator's word, so it goes out when the snag has gone:
+    // the status the picture has reached (`shown`), not the simulator's latest, which runs ahead of it.
+    if (!SPECTATE && watch === "boat" && shown?.snagged === false) failedNow.delete("entangled");
     for (const part of page.force.failed) if (!failedNow.has(part)) failedNow.set(part, "forced for a picture");
     model.gear.update(
       {

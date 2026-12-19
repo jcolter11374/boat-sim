@@ -13,5 +13,5 @@ test("a snag that has worked loose is told once, when the simulator's word chang
 
 test("the snag's own note says it usually goes by itself", () => {
   const text = describeEvent({ h: 10, kind: "part_failed", detail: "entangled: fishing line or weed" } as never);
-  assert.match(text, /slows it down\. It usually works loose within a few days\.$/);
+  assert.match(text, /slows it down\. It often works loose by itself within a few days\.$/);
 });

@@ -1,4 +1,4 @@
-"""How often is our kayak snagged (fishing line or weed) in a crossing, for how long, and what does it cost?
+"""How often is our kayak snagged (fishing line or weed) in a crossing, for how long, and for how long?
 
 Sails the game's own boat on the autopilot, breakdowns on, from every launch day the game offers, and
 reads the simulator's own "entangled" damage flag every 6 hours.
@@ -54,8 +54,10 @@ def main():
         f"\n{crossings} crossings in {time.time() - t0:.0f} s: {snagged_crossings} snagged at least once, {spells} snags in all"
     )
     if lengths:
+        mid = len(lengths) // 2
+        median = lengths[mid] if len(lengths) % 2 else (lengths[mid - 1] + lengths[mid]) / 2
         print(
-            f"snag length, days: median {lengths[len(lengths) // 2]:.1f}, longest {lengths[-1]:.1f}, mean {sum(lengths) / len(lengths):.1f}"
+            f"snag length, days: median {median:.1f}, longest {lengths[-1]:.1f}, mean {sum(lengths) / len(lengths):.1f}"
         )
 
 

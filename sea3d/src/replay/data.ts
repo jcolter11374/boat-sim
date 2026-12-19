@@ -228,23 +228,24 @@ export function partText(e: ReplayEvent, boat = ""): string {
     case "leak_safe_tub":
       return "Water is getting into the hull. It makes a computer box likelier to fail.";
     case "entangled":
-      // "within a few days": 12 snags in 80 crossings lasted 1.8 days at the median, 9.2 at the longest
-      // (scripts/qa/snags_per_crossing.py, docs/qa/something-caught-on-her-2026-12.md).
-      return "Fishing line or seaweed got caught on the boat and slows it down. It usually works loose within a few days.";
+      // "within a few days": on our kayak 12 snags in 80 crossings lasted 1.5 days at the median, 9.2 at
+      // the longest (scripts/qa/snags_per_crossing.py, docs/qa/something-caught-on-her-2026-12.md). Other
+      // boats clear more slowly (the Randolph configs: 0.15 to 0.3 a day), hence "often", not "usually".
+      return "Fishing line or seaweed got caught on the boat and slows it down. It often works loose by itself within a few days.";
     default:
       return "Something broke" + (e.detail ? `: ${e.detail}` : "");
   }
 }
 
-/** Parts broken by this hour, with the log's reason. */
 /** The words when a snag has gone (the simulator logs no event for it: the page sees it in the status). */
-export const SNAG_GONE = "The line or seaweed that was caught on her has worked loose. She is back to her normal speed.";
+export const SNAG_GONE = "The line or seaweed that was caught on her has worked loose. It no longer slows her down.";
 
 /** Whether to say so: she was snagged at the last look and is not now. `was` undefined: the first look, or an older simulator. */
 export function snagGone(was: boolean | undefined, now: boolean | undefined): boolean {
   return was === true && now === false;
 }
 
+/** Parts broken by this hour, with the log's reason. */
 export function failuresAt(rep: Replay, hour: number): Map<string, string> {
   const out = new Map<string, string>();
   for (const e of rep.events) {
