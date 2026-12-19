@@ -154,17 +154,22 @@ export interface GhostFinish {
   ghostDay: number | null;
   endDay: number;
   paceKmPerDay: number;
+  /** The course's length (km): the gap is never counted as more than this behind. */
+  courseKm?: number;
 }
 
 /** The gap to the ghost as the results list counts it. Once the ghost has crossed the line she stands
  * still at 0 km to go, so the plain gap shrinks with every km you sail and reaches 0 when you finish
- * too: a call made 45 km behind, minutes before the ghost finished, read "gained 45 km on the ghost"
+ * too: a call made 45 km behind, a few hours before the ghost finished, read "gained 45 km on the ghost"
  * for a boat that came in 0.4 days after her (playtest, 18 Dec 2026). From her finish on, the ghost is
  * counted as sailing on at her own pace, so the gap stays what it was unless you really go faster or
  * slower than she did. */
 export function fairLead(lead: number, day: number, g?: GhostFinish | null): number {
   if (!g || g.ghostDay == null || !(g.paceKmPerDay > 0) || day <= g.ghostDay) return lead;
-  return lead - (day - g.ghostDay) * g.paceKmPerDay;
+  // Her average pace over the whole crossing: near the line she may be slower or faster than that, so
+  // late lines can be some tens of km out. A player who drifts for weeks is not put a whole ocean behind.
+  const fair = lead - (day - g.ghostDay) * g.paceKmPerDay;
+  return g.courseKm != null && g.courseKm > 0 ? Math.max(fair, Math.min(lead, -g.courseKm)) : fair;
 }
 
 /** "Day 2 · Rode the Gulf Stream · gained 120 km on the ghost": what each call was worth, until the next one or the end. */

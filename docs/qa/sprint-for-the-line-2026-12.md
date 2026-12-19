@@ -130,4 +130,4 @@ than the last one answered gets a note, not a card (so since #654).
 
 The results list said "Sprinted for the line · gained 45 km on the ghost" for a call made 45 km
 behind a ghost that finished minutes later: the list counts the gap closing after the ghost has
-stopped at the line as a gain.
+stopped at the line as a gain. (Fixed afterwards: `docs/qa/calls-after-the-ghost-finished-2026-12.md`.)

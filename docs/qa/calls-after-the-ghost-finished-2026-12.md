@@ -17,15 +17,24 @@ way.
 
 `sea3d/src/helm/story.ts`, `fairLead`: from the ghost's finish on, the list counts the ghost as
 sailing on at her own pace over the crossing (the course's length divided by her days). The gap then
-stays what it was unless the player really goes faster or slower than she did. Calls made before
-the ghost finished, and voyages where the ghost did not finish or the player finished first, are
-counted as before. Only the results list changes; the "vs the ghost" number at sea, the headline
+stays what it was unless the player really goes faster or slower than she did. Stretches that
+end before the ghost finished, and voyages where the ghost did not finish or the player finished
+first, are counted as before. The gap is never counted as more than the course's length behind. Only the results list changes; the "vs the ghost" number at sea, the headline
 and the three big numbers are untouched.
 
 ## Before and after
 
-The 18 Dec case, with the ghost's pace at 92 km a day: before "gained 45 km on the ghost"; after
-"gained 8 km on the ghost" (45 km behind at the call; 0.4 days, about 37 km, behind at the end).
+Worked by hand, not replayed: the 18 Dec case with the ghost's pace taken as 92 km a day reads
+"gained 8 km on the ghost" where it read "gained 45 km" (45 km behind at the call; 0.4 days, about
+37 km, behind at the end). The page's own pace for that crossing is nearer 97 km a day and its days
+are not rounded, so the real line will be within about 10 km of that either way.
+
+## Limits (from the independent review)
+
+The ghost's pace is her average over the whole crossing. Over the last 300 km the autopilot made
+anything from about 45 to 112 km a day on the six measured launch days
+(`docs/qa/sprint-for-the-line-2026-12.md`), so a line for a call made after her finish can be some
+tens of km out. A fairer pace would come from the ghost's last days of track; not done here.
 
 ## Checks
 
