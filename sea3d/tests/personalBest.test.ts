@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PERSONAL_BEST_KEY, bestId, finishedACrossing, bestWords, loadPersonalBest, savePersonalBest, tidyBests, toBeatWords } from "../src/helm/personalBest.ts";
+import { PERSONAL_BEST_KEY, bestId, finishedACrossing, fastestCrossing, bestWords, loadPersonalBest, savePersonalBest, tidyBests, toBeatWords } from "../src/helm/personalBest.ts";
 
 const box = () => {
   const m = new Map<string, string>();
@@ -100,4 +100,8 @@ test("a finished crossing is remembered whatever its launch day, and a lost one 
   assert.equal(finishedACrossing(s), false, "lost at sea is not a finish");
   savePersonalBest({ ...DAY, launch: "2020-06-01" }, { finished: true, days: 54.4 }, {}, s);
   assert.equal(finishedACrossing(s), true);
+  assert.equal(fastestCrossing(s)?.days, 54.4);
+  savePersonalBest(DAY, { finished: true, days: 52.9 }, {}, s);
+  assert.equal(fastestCrossing(s)?.days, 52.9, "the fastest of any launch day");
+  assert.equal(fastestCrossing(box()), null);
 });

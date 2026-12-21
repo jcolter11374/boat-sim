@@ -5,6 +5,7 @@ import { CHALLENGE_BOARD_WORDS, boardTab, challengeRows, type BoardTab } from ".
 import { loadChallengeBests } from "./helm/challengeBest";
 import { loadChallenges } from "./helm/challenges";
 import { loadMyCrossing, yourRow, type YourRow } from "./myCrossing";
+import { fastestCrossing } from "./helm/personalBest";
 // Design leaderboard page: draws the board JSON the "Design leaderboard"
 // workflow publishes (boatsim.mc.leaderboard). All statistics are worked out in
 // Python (summary()); this page only lays them out. Every piece of data goes in
@@ -172,7 +173,7 @@ function yourBoatRow(y: YourRow, gridLoaded: boolean): HTMLElement {
   const fin = el("td");
   if (y.odds) fin.append(el("span", "rate", pct(y.odds.rate)), el("div", "muted", y.odds.words));
   else if (gridLoaded) fin.append(el("span", "muted", "Not tested on our computers yet")); // without the Boatyard's file we can't say either way
-  const run = el("td", "verdict", y.crossing);
+  const run = el("td", "verdict", [y.crossing, y.fastest].filter(Boolean).join(" "));
   tr.append(name, fin, run, el("td", "stat"));
   return tr;
 }
@@ -241,7 +242,7 @@ function draw(b: Board, names: Map<string, BuildName> = new Map(), grid: GridOdd
   // group with a marked build, start open. Groups are named, not numbered (M7).
   // The boat the player last took across, in this browser (#653). If the board already ranks that
   // build, its row is marked and carries her name; otherwise she gets a row of her own on top.
-  const you = yourRow(loadMyCrossing(), s.rows.map((r) => r.design), grid);
+  const you = yourRow(loadMyCrossing(), s.rows.map((r) => r.design), grid, fastestCrossing());
   if (you?.onBoard && !mine) mine = loadMyCrossing()!.build;
   if (you && !you.onBoard) tbody.append(yourBoatRow(you, grid !== null));
   yoursShown = you ? { name: you.name, onBoard: you.onBoard } : null;
@@ -279,7 +280,12 @@ function draw(b: Board, names: Map<string, BuildName> = new Map(), grid: GridOdd
     fin.append(el("span", "rate", pct(r.finish_rate)), el("span", "muted", ` ${r.finished} of ${r.launches}`), bar(r.finish_rate, r.ci95));
     tr.append(fin, verdictCell(r, s), holdoutCell(r));
     if (mine && r.design === mine) tr.classList.add("mine");
-    if (you?.onBoard && r.design === loadMyCrossing()?.build && you.name !== r.label) nm.append(" ", el("span", "chip", `your boat: ${you.name}`), el("div", "muted", you.crossing));
+    // The player's own crossing sits on her build's row, whatever she is called (playtest, 17 Dec 2026:
+    // a newcomer in the plain kayak finished and found nothing of it here). The name chip only when it differs.
+    if (you?.onBoard && r.design === loadMyCrossing()?.build) {
+      if (you.name !== r.label) nm.append(" ", el("span", "chip", `your boat: ${you.name}`));
+      name.append(el("div", "muted yourcrossing", [you.crossing, you.fastest].filter(Boolean).join(" ")));
+    }
     tbody.append(tr);
   }
   tbody.querySelector("tr.mine:not(.yours)")?.scrollIntoView({ block: "center" }); // the player's own row is already at the top
@@ -299,6 +305,14 @@ function drawYou(b: Board, s: Summary, mine: string, you: YourRow | null = null)
     const t = standingText(st);
     head.textContent = `Your build: ${t.head.slice(t.head.indexOf(": ") + 2)}`; // drop "On the board of ...: "
     sub.textContent = t.detail;
+    // What the player did with her, said first: the board's odds are the autopilot's, the crossing is theirs.
+    if (you?.onBoard) {
+      const run = el("div", "yourrun", [you.crossing, you.fastest].filter(Boolean).join(" "));
+      run.append(" ", el("span", "muted", "The places below are for boats sailed by the autopilot, so your own crossing has no place among them."));
+      box.replaceChildren(head, sub, run);
+      box.hidden = false;
+      return;
+    }
   } else {
     // Our kayak leads the sentence when it's in the top group ("Best: Our kayak and 4 others").
     const top = s.rows.filter((r) => r.tier === 1).sort((x, y) => Number(y.design === s.reference) - Number(x.design === s.reference));

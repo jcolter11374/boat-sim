@@ -102,6 +102,11 @@ export function loadPersonalBest(c: CrossingId, s: StorageLike | null = store())
   return id ? loadAll(s)[id] ?? null : null;
 }
 
+/** The fastest finish this browser has kept, from any launch day, or null. For the leaderboard's "Your crossing" line. Never throws. */
+export function fastestCrossing(s: StorageLike | null = store()): PersonalBest | null {
+  return Object.values(loadAll(s)).reduce<PersonalBest | null>((best, b) => (!best || b.days < best.days ? b : best), null);
+}
+
 /**
  * Whether this browser has a finished crossing of the ocean to its name, from any launch day. The
  * riskier offers wait for it (the Azores call, helm/azores.ts). Never throws.

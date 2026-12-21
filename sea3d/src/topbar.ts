@@ -41,7 +41,7 @@ export const LINKS: (BarLink & { more?: boolean; search?: string })[] = [
   { page: "index", href: "./", label: "Home", short: "Home", title: "The title screen, with the live sea behind it" },
   { page: "helm", href: "./helm.html", label: "Set sail", short: "Sail", title: "Cross the Atlantic in your boat, on real weather" },
   { page: "boatyard", href: "./boatyard.html", label: "Boatyard", short: "Build", title: "Build your own boat, part by part, and see if she'd make it" },
-  { page: "helm", search: "practice", href: "./helm.html?practice", label: "Practice", short: "Practice", title: "Learn to steer on the Annapolis course" },
+  { page: "helm", search: "practice", href: "./helm.html?practice", label: "Practice", short: "Practice", title: "Sail a yacht round a short course off Annapolis. A side game: the crossing doesn't need it" },
   // Watch and Race are the Set sail card with the autopilot steering (M3): one sailing screen, not the old
   // voyage.html and race.html, which stay on the site but are no longer in any menu.
   { page: "helm", search: "watch", more: true, href: WATCH_HREF, label: "Watch a voyage", short: "Watch", title: "Let the autopilot sail, and watch her go." },
