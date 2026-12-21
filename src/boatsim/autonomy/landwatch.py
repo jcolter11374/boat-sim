@@ -56,8 +56,8 @@ boat that beats at 0.3 to 0.45 m/s can't claw off against 0.5 m/s of tide.
   Going round and crossing a set each keep the side they picked until the helm
   is handed back, unless that side closes. A heading it has picked is kept
   while it still serves (within `keep_deg` of the one it would pick now). The
-  two rules can want opposite headings, so there are at least `turn_hours`
-  between two big turns while the present heading is clear. That limits the
+  two rules can want opposite headings, so after its first big turn there are
+  at least `turn_hours` before the next while the present heading is clear. That limits the
   swinging back and forth where both rules apply in turn; it does not rule it
   out. It hands the helm back when every line is clear and `hold_hours` have
   passed. While it has the helm it tells the waypoint follower not to learn a
@@ -342,7 +342,7 @@ class LandWatch:
             and not (kind == "track" and abs(wrap180(h - ref)) < 45.0)
         ]
         good = [h for h in either if side is None or wrap180(h - ref) * side >= 0.0]
-        if either and not good:  # the side it picked has closed: change over, once
+        if either and not good:  # the side it picked has closed: change over
             side, good = -side, either
             if kind == "track":
                 self._cross_side = side
