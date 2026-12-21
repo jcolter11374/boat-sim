@@ -264,7 +264,7 @@ test("the Boatyard names parts by what they are, with the make behind the i (pla
   assert.equal(plainPart("brain", "one-box", "One box"), null, "another boat's part under the same id is left alone");
   assert.equal(plainPart("ais", "none", "None")?.make, null, "nothing to buy, nothing behind the i");
   assert.equal(plainPart("sol", "solar-200", "200 W: 2 × 100 W")?.make, null, "a size is not a make");
-  assert.equal(plainSlot("ais", "AIS (shows the boat to ships)"), "Ship transmitter (shows the boat to ships)");
+  assert.equal(plainSlot("ais", "AIS (shows the boat to ships)"), "Ship transmitter");
   assert.equal(plainSlot("ais", "Something else"), "Something else");
   // Every entry renames a name the real catalog still has: an edit to the catalog must not silently bring the make back.
   const slotOf = (id: string) => raw.slots.find((s: { id: string }) => s.id === id);

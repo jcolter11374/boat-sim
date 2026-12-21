@@ -83,8 +83,8 @@ const PLAIN_SLOTS: Record<string, { was: string; n: string }> = {
   brain: { was: "Autopilot", n: "Autopilot computer" },
   sat: { was: "Satellite modem (two-way)", n: "Satellite radio (calls home)" },
   beacon: { was: "Backup beacon", n: "Backup tracker" },
-  ais: { was: "AIS (shows the boat to ships)", n: "Ship transmitter (shows the boat to ships)" },
-  light: { was: "Navigation light", n: "Night light (shows her to ships)" },
+  ais: { was: "AIS (shows the boat to ships)", n: "Ship transmitter" },
+  light: { was: "Navigation light", n: "Light at night" },
   paint: { was: "Antifouling paint", n: "Bottom paint (keeps weed off)" },
 };
 
