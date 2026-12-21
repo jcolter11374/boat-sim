@@ -189,10 +189,10 @@ def test_an_escape_carries_on_through_a_lost_fix_and_can_be_copied():
     assert copy.deepcopy(w).escapes == w.escapes
 
 
-def _sail_round_island(set_north_ms: float, mode: str):
+def _sail_round_island(set_north_ms: float, mode: str, set_east_ms: float = 0.0, **settings):
     """The real waypoint follower inside the check, on a boat making 0.4 m/s through
     the water toward a waypoint with an island 10 km square in the way, in a steady
-    set north. Returns (arrived, headings steered while escaping, the follower's
+    set north (and east). Returns (arrived, headings steered while escaping, the follower's
     crab angle while escaping, the watch)."""
     from boatsim.autonomy.guidance import WaypointAutopilot
     from boatsim.geo import distance_m
@@ -205,7 +205,7 @@ def _sail_round_island(set_north_ms: float, mode: str):
             return self.guidance.update(sensors, mission, t)
 
     island = _Coast(lambda lat, lon: 49.45 <= lat <= 49.55 and -4.86 <= lon <= -4.72)
-    w = LandWatch(_Inner(), island, mode=mode)
+    w = LandWatch(_Inner(), island, mode=mode, **settings)
     wp = (49.5, -4.3)
     mission = Mission(waypoints=[Waypoint(*wp)])
     la, lo, t, bow = 49.50, -5.2, T0, 90.0
@@ -217,7 +217,7 @@ def _sail_round_island(set_north_ms: float, mode: str):
             steered.append(bow)
             crab.append(w.inner.guidance.crab_deg)
         e, n = heading_to_vector(bow, 0.4 * 600.0)
-        la, lo = move(la, lo, e, n + set_north_ms * 600.0)
+        la, lo = move(la, lo, e + set_east_ms * 600.0, n + set_north_ms * 600.0)
         t += timedelta(minutes=10)
         assert not island.on_land(la, lo)
         if distance_m(la, lo, *wp) < 5000.0:
@@ -225,9 +225,8 @@ def _sail_round_island(set_north_ms: float, mode: str):
     return False, steered, crab, w
 
 
-def test_it_goes_round_an_island_on_one_side_and_gets_there():
-    # Before the check kept to one side, the waypoint follower's pull back to its
-    # line flipped it between north about and south about and the boat stopped
+def test_it_goes_round_an_island_and_gets_there():
+    # An early version flipped between north about and south about and stopped
     # 3 km short of the island for good. And when the follower was left to learn
     # a crab angle from the escape, its wanted heading swung by up to 95 degrees.
     for set_north in (0.0, 0.1, 0.2, -0.2):
@@ -239,7 +238,51 @@ def test_it_goes_round_an_island_on_one_side_and_gets_there():
             assert changes <= 20, (set_north, mode)  # was over 100 when it hunted
 
 
-def test_a_track_at_land_is_read_as_a_set_unless_it_is_going_round():
+def test_no_second_big_turn_soon_after_the_last():
+    # In a set to the north-east, going round the island and crossing the set want
+    # opposite headings, and which applies changes from step to step.
+    def big_turns(**settings):
+        arrived, steered, _, _ = _sail_round_island(0.2, "time", 0.2, **settings)
+        assert arrived
+        return sum(1 for a, b in itertools.pairwise(steered) if abs(wrap180(a - b)) > 45.0)
+
+    assert big_turns(turn_hours=0.0) > 40
+    assert big_turns() <= 15
+
+
+def test_a_waypoint_behind_the_boat_does_not_shorten_the_look():
+    # Steering east at a coast 10 km off with the waypoint 6 km to the west, as safe
+    # mode's fallback route can after days of silence.
+    east_shore = _Coast(lambda lat, lon: lon >= -4.86)
+    w = LandWatch(_Steer(90.0), east_shore, mode="distance")
+    _drift(w, 49.5, -5.0, cog=90.0, sog_ms=0.01, hours=0.3, wp=(49.5, -5.083))
+    assert w.escapes == 1
+
+
+def test_when_its_side_closes_it_changes_over_and_remembers():
+    # Going round clockwise (south about) toward a waypoint due east, with all the
+    # water from east round by south to west shut.
+    south_shut = _Coast(lambda lat, lon: lat <= 49.48 or lon >= -4.9)
+    w = LandWatch(_Steer(90.0), south_shut, mode="distance")
+    w._round_side = 1.0
+    cmd, _ = _drift(w, 49.5, -5.0, cog=0.0, sog_ms=0.0, hours=0.0, wp=(49.5, -4.0))
+    assert wrap180(cmd.heading - 90.0) < 0.0 and w._round_side == -1.0
+
+
+def test_it_leaves_a_tacticians_flag_alone():
+    # The sailing tactician sets `tacking` itself; the check clears it only if the
+    # check was what set it.
+    class _Guidance:
+        tacking = True
+
+    inner = _Steer(90.0)
+    inner.guidance = _Guidance()
+    w = LandWatch(inner, _Coast(lambda lat, lon: False))
+    _drift(w, 49.5, -5.0, cog=90.0, sog_ms=0.4, hours=1.0)
+    assert inner.guidance.tacking is True
+
+
+def test_a_track_at_land_is_read_as_a_set():
     # Bow east, track north at the coast: carried at it, and it turns away.
     w = LandWatch(_Steer(90.0), NORTH_SHORE, mode="distance")
     cmd, _ = _drift(w, 49.90, -5.0, cog=0.0, sog_ms=0.4, hours=1.0)

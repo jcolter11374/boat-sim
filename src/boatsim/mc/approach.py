@@ -98,12 +98,12 @@ CHECKS: dict[str, tuple[str, dict]] = {
         "24 hour check, its own track never counted as steering",
         {"mode": "time", "own_deg": 0.0},
     ),
-    "time_nofreeze": (
-        "24 hour check, the waypoint follower left to learn a crab angle",
-        {"mode": "time", "freeze_crab": False},
+    "time_turn0": (
+        "24 hour check, no least time between big turns",
+        {"mode": "time", "turn_hours": 0.0},
     ),
     "time_cutalways": (
-        "24 hour check, every track cut at the waypoint",
+        "24 hour check, every line cut at the waypoint",
         {"mode": "time", "on_purpose_deg": 180.0},
     ),
     "time_net2": (
@@ -134,13 +134,13 @@ CASES: dict[str, Case] = {
     "old_time_cross90": Case("old", check="time_cross90", against="old_time"),
     "old_time_hold6": Case("old", check="time_hold6", against="old_time"),
     "old_time_own0": Case("old", check="time_own0", against="old_time"),
-    "old_time_nofreeze": Case("old", check="time_nofreeze", against="old_time"),
+    "old_time_turn0": Case("old", check="time_turn0", against="old_time"),
     "old_time_cutalways": Case("old", check="time_cutalways", against="old_time"),
     "old_time_net2": Case("old", check="time_net2", against="old_time"),
     "b_time_cross90": Case("b", check="time_cross90", against="b_time"),
     "b_time_hold6": Case("b", check="time_hold6", against="b_time"),
     "b_time_own0": Case("b", check="time_own0", against="b_time"),
-    "b_time_nofreeze": Case("b", check="time_nofreeze", against="b_time"),
+    "b_time_turn0": Case("b", check="time_turn0", against="b_time"),
     "b_time_cutalways": Case("b", check="time_cutalways", against="b_time"),
     "b_time_net2": Case("b", check="time_net2", against="b_time"),
 }

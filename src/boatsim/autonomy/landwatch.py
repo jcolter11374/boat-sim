@@ -28,7 +28,8 @@ boat that beats at 0.3 to 0.45 m/s can't claw off against 0.5 m/s of tide.
   tide toward the coast set it off.)
 * **Never past the waypoint.** The boat will not hold the wanted heading for
   longer than it takes to reach the active waypoint, so that line is looked
-  along only as far as the waypoint. A track is cut short the same way when it
+  along only as far as the waypoint, if it leads that way (within
+  `on_purpose_deg` of the waypoint's bearing). A track is cut short the same way when it
   leads to the waypoint (passes within `waypoint_radius_km` of it) and the
   boat is steering along it; a track that is the set's doing is looked along
   in full, because a set does not stop at a waypoint. Without this a hold
@@ -52,12 +53,16 @@ boat that beats at 0.3 to 0.45 m/s can't claw off against 0.5 m/s of tide.
     drift, a little against it. A slow boat cannot stop a fast drift, but its
     own speed across the drift is what moves the place it ends up along the
     coast, and with luck past the end of it.
-  Whichever side it picks, it keeps to that side until it hands the helm back,
-  and it keeps a heading it has picked while that still serves (within
-  `keep_deg` of the one it would pick now), so it doesn't hunt. It hands the
-  helm back when every line is clear and `hold_hours` have passed. While it
-  has the helm it tells the waypoint follower not to learn a crab angle from
-  the course made good.
+  Going round and crossing a set each keep the side they picked until the helm
+  is handed back, unless that side closes. A heading it has picked is kept
+  while it still serves (within `keep_deg` of the one it would pick now). The
+  two rules can want opposite headings, so there are at least `turn_hours`
+  between two big turns while the present heading is clear. That limits the
+  swinging back and forth where both rules apply in turn; it does not rule it
+  out. It hands the helm back when every line is clear and `hold_hours` have
+  passed. While it has the helm it tells the waypoint follower not to learn a
+  crab angle from the course made good. If the GPS fails during an escape it
+  keeps the heading it has until a fix returns, however long that is.
 
 The first version (PR #675) steered "for the clearest water, then straight
 away from the nearest land" and held it six hours. In the Cornwall study that
@@ -68,7 +73,8 @@ several boats were sent north into the Bristol Channel
 (docs/qa/randolph-cornwall-2026-12.md). This version is the fix; its measured
 effect is in docs/qa/landwatch-escape-2026-12.md.
 
-It never asks for more than a heading, so it works for any boat. All numbers are
+It never asks for more than a heading, so it works for any boat. Make a new one
+for each voyage: it has no reset. All numbers are
 GUESSES until tested (mc/approach.py is the test). Owner: the #50 thread.
 """
 
@@ -134,6 +140,7 @@ class LandWatch:
         on_purpose_deg: float = 60.0,  # the autopilot's largest crab angle
         own_deg: float = 45.0,  # GUESS: a track this near the bow's heading is the boat's own
         freeze_crab: bool = True,
+        turn_hours: float = 2.0,  # GUESS: least time between two big turns in an escape
     ):
         if mode not in ("distance", "time"):
             raise ValueError(f"mode must be 'distance' or 'time', not {mode!r}")
@@ -157,12 +164,15 @@ class LandWatch:
         self.on_purpose_deg = on_purpose_deg
         self.own_deg = own_deg
         self.freeze_crab = freeze_crab
+        self.turn_hours = turn_hours
         self._fixes: deque[tuple[datetime, float, float, float]] = deque()  # t, lat, lon, bow
         self.escaping_until: datetime | None = None
         self.escape_heading: float | None = None
         # The side picked for this escape (+1 clockwise, -1), until the helm goes back.
         self._round_side: float | None = None
         self._cross_side: float | None = None
+        self._turned_at: datetime | None = None  # its last big turn in this escape
+        self._froze = False  # it set the waypoint follower's `tacking` flag
         self.escapes = 0  # times it took the helm (for the study's report)
         # Each time it took the helm: (when, "heading" or "track", heading steered).
         self.history: list[tuple[datetime, str, float]] = []
@@ -236,8 +246,12 @@ class LandWatch:
         """The lines to look along, each (kind, bearing, how far in km)."""
         now, net = tracks
         reach = self.lookahead_km
-        if wp is not None:  # the wanted heading is not held past the waypoint
-            reach = min(reach, distance_m(s.lat, s.lon, wp.lat, wp.lon) / 1000.0)
+        if wp is not None:
+            # The wanted heading is not held past the waypoint, if that is where it
+            # leads. (Safe mode's fallback route can head right away from it.)
+            off = wrap180(bearing_deg(s.lat, s.lon, wp.lat, wp.lon) - wanted)
+            if abs(off) <= self.on_purpose_deg:
+                reach = min(reach, distance_m(s.lat, s.lon, wp.lat, wp.lon) / 1000.0)
         lines = [("heading", wanted, reach)]
 
         def kind(cog: float, hours: float) -> str:
@@ -292,8 +306,8 @@ class LandWatch:
     ) -> float:
         """The heading to steer while land threatens on `line` (see the module
         docstring): round it if the boat is steered at it, across the set if it
-        is being carried at it. The side it goes is picked once an escape and
-        kept until the helm is handed back."""
+        is being carried at it. Each keeps the side it picked until the helm is
+        handed back, unless that side closes and the other is open."""
         on_land = self.land.on_land
         if kind == "track":
             if self._cross_side is None:
@@ -302,43 +316,64 @@ class LandWatch:
                 reach = max(reach_km, self.max_reach_km)
                 self._cross_side = self._open_side(s, line, reach, wanted)
             side, ref = self._cross_side, line
-            target = (line + side * self.cross_deg) % 360.0
         else:
             # Round the land toward the waypoint. The wanted heading itself swings
             # as the waypoint follower tries to get back on its line, so it is no
             # steady mark to go round by.
             ref = wanted if wp is None else bearing_deg(s.lat, s.lon, wp.lat, wp.lon)
-            side, target = self._round_side, ref
+            side = self._round_side
         wind = s.wind_from_deg
-        clear: dict[float, float] = {}
-        good = []
-        for k in range(24):
-            h = 15.0 * k
-            clear[h] = open_km(s.lat, s.lon, h, on_land, self.escape_clear_km, 1.0, self.lane_km)
-            off = wrap180(h - ref)
-            if kind == "track" and abs(off) < 45.0:
-                continue  # with the set: that only gets there sooner
-            if side is not None and off * side < 0.0:
-                continue  # the other way round: it has picked its side
-            sailable = wind is None or abs(wrap180(h - wind)) >= self.no_go_deg
-            if math.isinf(clear[h]) and sailable:
-                good.append(h)
+
+        def sailable(h: float) -> bool:
+            return wind is None or abs(wrap180(h - wind)) >= self.no_go_deg
+
+        clear = {
+            15.0 * k: open_km(
+                s.lat, s.lon, 15.0 * k, on_land, self.escape_clear_km, 1.0, self.lane_km
+            )
+            for k in range(24)
+        }
+        # Clear and sailable; and never with the set, which only gets there sooner.
+        either = [
+            h
+            for h, d in clear.items()
+            if math.isinf(d)
+            and sailable(h)
+            and not (kind == "track" and abs(wrap180(h - ref)) < 45.0)
+        ]
+        good = [h for h in either if side is None or wrap180(h - ref) * side >= 0.0]
+        if either and not good:  # the side it picked has closed: change over, once
+            side, good = -side, either
+            if kind == "track":
+                self._cross_side = side
+            else:
+                self._round_side = side
         if good:
+            target = (ref + side * self.cross_deg) % 360.0 if kind == "track" else ref
             best = min(good, key=lambda h: (abs(wrap180(h - target)), h))
             if kind == "heading" and self._round_side is None:
                 self._round_side = 1.0 if wrap180(best - ref) >= 0.0 else -1.0
             now = self.escape_heading
             if now in good and abs(wrap180(now - best)) <= self.keep_deg:
                 return now
+            # Going round and crossing a set can want opposite headings, and which of
+            # the two applies can change from one step to the next. So no second big
+            # turn within `turn_hours` of the last, while the heading it is on is clear.
+            if now is not None and abs(wrap180(now - best)) > self.keep_deg:
+                recent = self._turned_at is not None and (
+                    s.t - self._turned_at < timedelta(hours=self.turn_hours)
+                )
+                if recent and math.isinf(clear.get(now, 0.0)) and sailable(now):
+                    return now
+                self._turned_at = s.t
             return best
         # Hemmed in (no heading is both clear and sailable): the most water ahead
         # on a heading it can sail, then most directly away from the land.
         away = (line + 180.0) % 360.0
 
         def water(h: float):
-            sailable = wind is None or abs(wrap180(h - wind)) >= self.no_go_deg
             return (
-                min(clear[h], self.escape_clear_km) if sailable else -1.0,
+                min(clear[h], self.escape_clear_km) if sailable(h) else -1.0,
                 -abs(wrap180(h - away)),
             )
 
@@ -347,6 +382,7 @@ class LandWatch:
     def _hand_back(self) -> None:
         self.escaping_until = self.escape_heading = None
         self._round_side = self._cross_side = None
+        self._turned_at = None
 
     # --- the autopilot interface ----------------------------------------------
 
@@ -354,11 +390,11 @@ class LandWatch:
         """While the check has the helm the boat is off its course on purpose, so
         the course it makes good says nothing about the current: tell the waypoint
         follower not to learn a crab angle from it (the flag the sailing tactician
-        uses while it tacks). Left to learn, it swung the wanted heading by up to
-        60 degrees during an escape and the escape hunted (review of PR #679)."""
+        uses while it tacks, so it is cleared only if this check set it). A boat
+        whose motor is off, like the Randolph boats, never learns one anyway."""
         guidance = getattr(self.inner, "guidance", None) if self.freeze_crab else None
-        if guidance is not None and hasattr(guidance, "tacking"):
-            guidance.tacking = on
+        if guidance is not None and hasattr(guidance, "tacking") and (on or self._froze):
+            guidance.tacking = self._froze = on
 
     def update(self, sensors: Sensors, mission: Mission, t: datetime) -> Command:
         from dataclasses import replace
