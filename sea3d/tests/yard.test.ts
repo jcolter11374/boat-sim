@@ -251,3 +251,32 @@ test("Randolph designs name their base for the simulator, and only match their o
   assert.equal(gridDistance(b("Randolph Rev B", { wing: "published" }), rc, plan)[0], Infinity);
   assert.equal(gridDistance(b("Randolph Rev C", { base: "revc" }), k, plannedDesign(k))[0], Infinity);
 });
+
+test("the Boatyard names parts by what they are, with the make behind the i (playtest, 17 Dec 2026)", async () => {
+  const { plainPart, plainSlot, tidyCatalog } = await import("../src/yard/words.ts");
+  const { readFileSync } = await import("node:fs");
+  const raw = JSON.parse(readFileSync(new URL("../public/parts-catalog.json", import.meta.url), "utf8"));
+  assert.deepEqual(plainPart("brain", "two-box", "Pixhawk plus a separate safe-mode box"), {
+    n: "Main computer and a backup",
+    d: "Two boxes: if the main computer dies, the backup steers east-north-east, towards Portugal. Worth about 18 points of her odds.",
+    make: "The part: Pixhawk plus a separate safe-mode box.",
+  });
+  assert.equal(plainPart("brain", "one-box", "Pixhawk autopilot and ESP32"), null, "another boat's part under the same id is left alone");
+  assert.equal(plainPart("ais", "none", "None")?.make, null, "nothing to buy, nothing behind the i");
+  assert.equal(plainPart("sol", "solar-200", "200 W: 2 × 100 W")?.make, null, "a size is not a make");
+  assert.equal(plainSlot("ais", "AIS (shows the boat to ships)"), "Ship beacon (shows the boat to ships)");
+  assert.equal(plainSlot("ais", "Something else"), "Something else");
+  // Every option of our kayak's real catalog that carries a make or a trade word is covered.
+  const tidy = tidyCatalog({ ...raw, slots: raw.slots.map((s: { opts: object[] }) => ({ ...s, opts: s.opts.map((o) => ({ ...o })) })) });
+  const jargon = /Pixhawk|T200|T500|em-trak|RockBLOCK|Iridium|Victron|MPPT|LiFePO4|Globalstar|Echomax|Davis|Hella|Interlux|Class B|servo|Thruster|AIS\b/;
+  for (const s of tidy.slots) {
+    assert.doesNotMatch(s.name, jargon, `slot ${s.id}`);
+    for (const o of s.opts) {
+      assert.doesNotMatch(o.n, jargon, `${s.id}/${o.id} name`);
+      assert.doesNotMatch(o.d ?? "", jargon, `${s.id}/${o.id} description`);
+    }
+  }
+  const two = tidy.slots.find((s: { id: string }) => s.id === "thr")!.opts[0];
+  assert.equal(two.n, "Two motors");
+  assert.equal(two.more, "The part: Two Blue Robotics T200.");
+});
