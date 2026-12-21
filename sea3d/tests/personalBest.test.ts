@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PERSONAL_BEST_KEY, bestId, finishedACrossing, bestWords, loadPersonalBest, savePersonalBest, tidyBests, toBeatWords } from "../src/helm/personalBest.ts";
+import { PERSONAL_BEST_KEY, bestId, finishedACrossing, fastestCrossing, bestWords, loadPersonalBest, savePersonalBest, tidyBests, toBeatWords } from "../src/helm/personalBest.ts";
 
 const box = () => {
   const m = new Map<string, string>();
@@ -100,4 +100,12 @@ test("a finished crossing is remembered whatever its launch day, and a lost one 
   assert.equal(finishedACrossing(s), false, "lost at sea is not a finish");
   savePersonalBest({ ...DAY, launch: "2020-06-01" }, { finished: true, days: 54.4 }, {}, s);
   assert.equal(finishedACrossing(s), true);
+  savePersonalBest({ ...DAY, launch: "2020-06-01" }, { finished: true, days: 54.3 }, { boat: "Our kayak" }, s);
+  assert.equal(fastestCrossing("Our kayak", s)?.days, 54.3);
+  savePersonalBest(DAY, { finished: true, days: 52.9 }, { boat: "Our kayak" }, s);
+  assert.equal(fastestCrossing("Our kayak", s)?.days, 52.9, "the fastest of any launch day");
+  savePersonalBest({ ...DAY, launch: "2020-05-01" }, { finished: true, days: 40 }, { boat: "Swift" }, s);
+  savePersonalBest({ ...DAY, breakdowns: false }, { finished: true, days: 45 }, { boat: "Our kayak" }, s);
+  assert.equal(fastestCrossing("Our kayak", s)?.days, 52.9, "not another boat's, and not one with breakdowns off");
+  assert.equal(fastestCrossing("Our kayak", box()), null);
 });
