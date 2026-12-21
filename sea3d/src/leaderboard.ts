@@ -242,12 +242,14 @@ function draw(b: Board, names: Map<string, BuildName> = new Map(), grid: GridOdd
   // group with a marked build, start open. Groups are named, not numbered (M7).
   // The boat the player last took across, in this browser (#653). If the board already ranks that
   // build, its row is marked and carries her name; otherwise she gets a row of her own on top.
-  const you = yourRow(loadMyCrossing(), s.rows.map((r) => r.design), grid, fastestCrossing());
+  const you = yourRow(loadMyCrossing(), s.rows.map((r) => r.design), grid, fastestCrossing(loadMyCrossing()?.boat ?? ""));
   if (you?.onBoard && !mine) mine = loadMyCrossing()!.build;
   if (you && !you.onBoard) tbody.append(yourBoatRow(you, grid !== null));
   yoursShown = you ? { name: you.name, onBoard: you.onBoard } : null;
   const groups = Math.max(0, ...s.rows.map((r) => r.tier));
-  const open = new Set<number>([1, ...s.rows.filter((r) => mine && r.design === mine).map((r) => r.tier)]);
+  // The group of the build she crossed in opens too, so the line about her crossing is never folded away.
+  const crossed = you?.onBoard ? loadMyCrossing()!.build : "";
+  const open = new Set<number>([1, ...s.rows.filter((r) => (mine && r.design === mine) || r.design === crossed).map((r) => r.tier)]);
   let lastTier = 0;
   for (const r of s.rows) {
     if (r.tier !== lastTier) {
@@ -305,10 +307,11 @@ function drawYou(b: Board, s: Summary, mine: string, you: YourRow | null = null)
     const t = standingText(st);
     head.textContent = `Your build: ${t.head.slice(t.head.indexOf(": ") + 2)}`; // drop "On the board of ...: "
     sub.textContent = t.detail;
-    // What the player did with her, said first: the board's odds are the autopilot's, the crossing is theirs.
-    if (you?.onBoard) {
+    // What the player did with her, under the build's odds: those are the autopilot's, the crossing is theirs.
+    // Only when the build named here is the one she crossed in (a #build link can name another).
+    if (you?.onBoard && mine === loadMyCrossing()?.build) {
       const run = el("div", "yourrun", [you.crossing, you.fastest].filter(Boolean).join(" "));
-      run.append(" ", el("span", "muted", "The places below are for boats sailed by the autopilot, so your own crossing has no place among them."));
+      run.append(" ", el("span", "muted", "The places below are for boats sailed by the autopilot, so your own crossing isn't ranked among them."));
       box.replaceChildren(head, sub, run);
       box.hidden = false;
       return;

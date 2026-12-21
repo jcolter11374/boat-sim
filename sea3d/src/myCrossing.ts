@@ -92,7 +92,7 @@ export interface YourRow {
   odds: { rate: number; words: string } | null;
   /** "Your crossing: finished in 55.3 days (launched 23 Apr 2020)." */
   crossing: string;
-  /** "Your fastest: 54.0 days." when an earlier crossing in this browser beat the last one; else "". */
+  /** "Your fastest in her: 54.0 days." when an earlier crossing in a boat of this name beat the last one; else "". */
   fastest: string;
   /** Why it has no place. */
   why: string;
@@ -118,7 +118,7 @@ interface GridBuildOdds {
 export function yourRow(c: MyCrossing | null, boardBuilds: string[], grid: GridBuildOdds[] | null, fastest: { days: number } | null = null): YourRow | null {
   if (!c) return null;
   // Only worth a line when it says something the last crossing doesn't: she didn't finish, or was slower.
-  const beaten = fastest && Number.isFinite(fastest.days) && (!c.finished || fastest.days < c.days - 0.05);
+  const beaten = fastest && Number.isFinite(fastest.days) && (!c.finished || fastest.days.toFixed(1) !== c.days.toFixed(1)) && (!c.finished || fastest.days < c.days);
   const g = grid?.find((b) => b.id === c.build && b.odds);
   const days = `${c.days.toFixed(1)} days`;
   return {
@@ -126,7 +126,7 @@ export function yourRow(c: MyCrossing | null, boardBuilds: string[], grid: GridB
     onBoard: boardBuilds.includes(c.build),
     odds: g?.odds ? { rate: g.odds.odds, words: `Boatyard odds, over ${g.odds.voyages} launch days` } : null,
     crossing: `Your crossing: ${c.finished ? `finished in ${days}` : `didn't finish (${days} at sea)`}${dayWords(c.day)}.`,
-    fastest: beaten ? `Your fastest: ${fastest.days.toFixed(1)} days.` : "",
+    fastest: beaten ? `Your fastest in her: ${fastest.days.toFixed(1)} days.` : "",
     why: "The boat you last sailed across. Not ranked: the board tests a fixed list of boats, each sailed by the autopilot on the same launch days.",
   };
 }

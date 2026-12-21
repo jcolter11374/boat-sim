@@ -102,9 +102,14 @@ export function loadPersonalBest(c: CrossingId, s: StorageLike | null = store())
   return id ? loadAll(s)[id] ?? null : null;
 }
 
-/** The fastest finish this browser has kept, from any launch day, or null. For the leaderboard's "Your crossing" line. Never throws. */
-export function fastestCrossing(s: StorageLike | null = store()): PersonalBest | null {
-  return Object.values(loadAll(s)).reduce<PersonalBest | null>((best, b) => (!best || b.days < best.days ? b : best), null);
+/**
+ * The fastest finish this browser has kept in the boat of this name, from any launch day, with
+ * breakdowns on, or null. For the leaderboard's "Your crossing" line. Never throws.
+ */
+export function fastestCrossing(boat: string, s: StorageLike | null = store()): PersonalBest | null {
+  return Object.entries(loadAll(s))
+    .filter(([id, b]) => !id.endsWith("_easy") && b.boat === boat)
+    .reduce<PersonalBest | null>((best, [, b]) => (!best || b.days < best.days ? b : best), null);
 }
 
 /**

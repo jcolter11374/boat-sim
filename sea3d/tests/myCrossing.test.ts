@@ -56,7 +56,8 @@ test("a build our servers haven't tested gets no odds; one the board ranks marks
   const plain = { boat: "Our kayak", build: "k-p25", finished: true, days: 54.8, day: "2020-04-23", at: "" };
   assert.equal(yourRow(plain, ["k-p25"], [])!.fastest, "", "nothing kept");
   assert.equal(yourRow(plain, ["k-p25"], [], { days: 54.8 })!.fastest, "", "the last crossing is the fastest");
-  assert.equal(yourRow(plain, ["k-p25"], [], { days: 52.31 })!.fastest, "Your fastest: 52.3 days.");
-  assert.equal(yourRow({ ...plain, finished: false, days: 12 }, ["k-p25"], [], { days: 54.8 })!.fastest, "Your fastest: 54.8 days.", "lost this time, finished before");
+  assert.equal(yourRow(plain, ["k-p25"], [], { days: 52.31 })!.fastest, "Your fastest in her: 52.3 days.");
+  assert.equal(yourRow({ ...plain, days: 54.84 }, ["k-p25"], [], { days: 54.76 })!.fastest, "", "the same number is not said twice");
+  assert.equal(yourRow({ ...plain, finished: false, days: 12 }, ["k-p25"], [], { days: 54.8 })!.fastest, "Your fastest in her: 54.8 days.", "lost this time, finished before");
   assert.equal(yourRow(plain, ["k-p25"], [])!.crossing, "Your crossing: finished in 54.8 days (launched 23 Apr 2020).");
 });

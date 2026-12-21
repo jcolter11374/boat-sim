@@ -100,8 +100,12 @@ test("a finished crossing is remembered whatever its launch day, and a lost one 
   assert.equal(finishedACrossing(s), false, "lost at sea is not a finish");
   savePersonalBest({ ...DAY, launch: "2020-06-01" }, { finished: true, days: 54.4 }, {}, s);
   assert.equal(finishedACrossing(s), true);
-  assert.equal(fastestCrossing(s)?.days, 54.4);
-  savePersonalBest(DAY, { finished: true, days: 52.9 }, {}, s);
-  assert.equal(fastestCrossing(s)?.days, 52.9, "the fastest of any launch day");
-  assert.equal(fastestCrossing(box()), null);
+  savePersonalBest({ ...DAY, launch: "2020-06-01" }, { finished: true, days: 54.3 }, { boat: "Our kayak" }, s);
+  assert.equal(fastestCrossing("Our kayak", s)?.days, 54.3);
+  savePersonalBest(DAY, { finished: true, days: 52.9 }, { boat: "Our kayak" }, s);
+  assert.equal(fastestCrossing("Our kayak", s)?.days, 52.9, "the fastest of any launch day");
+  savePersonalBest({ ...DAY, launch: "2020-05-01" }, { finished: true, days: 40 }, { boat: "Swift" }, s);
+  savePersonalBest({ ...DAY, breakdowns: false }, { finished: true, days: 45 }, { boat: "Our kayak" }, s);
+  assert.equal(fastestCrossing("Our kayak", s)?.days, 52.9, "not another boat's, and not one with breakdowns off");
+  assert.equal(fastestCrossing("Our kayak", box()), null);
 });
