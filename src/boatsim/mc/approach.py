@@ -21,8 +21,9 @@ What a case sets:
 * the tide: off (GLORYS daily means, as all our crossings), or the hourly tidal
   stream added (oceandata/smoc.py TideOverlay);
 * the onboard land check (autonomy/landwatch.py): none, "distance" (15 km along
-  heading and track, like their fine and track checks), or "time" (as far as the
-  boat will be carried in 24 hours).
+  heading and track, like their fine and track checks), or "time" (as well, as
+  far as the boat will be carried in 24 hours). CHECKS also has "time" with one
+  setting changed, for the trial cases (TRIAL_CASES, not run unless asked for).
 
 Everything here is our model of their boat, not their simulator.
 
@@ -73,7 +74,7 @@ class Case:
     approach: str = "b"
     coast: str = "fine"  # "coarse" = the 2 km mask alone
     tide: bool = True
-    check: str = "none"  # "none", "distance" or "time"
+    check: str = "none"  # "none", or a name in CHECKS
     against: str | None = None  # the case this one is paired with in the report
 
     @property
@@ -81,8 +82,35 @@ class Case:
         words = APPROACHES[self.approach][0]
         coast = "fine coast" if self.coast == "fine" else "2 km coast"
         tide = "tide" if self.tide else "no tide"
-        check = {"none": "no onboard check", "distance": "15 km check", "time": "24 hour check"}
-        return f"{words}; {coast}, {tide}, {check[self.check]}"
+        check = "no onboard check" if self.check == "none" else CHECKS[self.check][0]
+        return f"{words}; {coast}, {tide}, {check}"
+
+
+# The onboard land checks a case can ask for: name -> (plain words, LandWatch settings).
+# "distance" and "time" are the two kinds; the rest change one setting of "time", to
+# show what each guess is worth (docs/qa/landwatch-escape-2026-12.md).
+CHECKS: dict[str, tuple[str, dict]] = {
+    "distance": ("15 km check", {"mode": "distance"}),
+    "time": ("24 hour check", {"mode": "time"}),
+    "time_cross90": ("24 hour check, square across the set", {"mode": "time", "cross_deg": 90.0}),
+    "time_hold6": ("24 hour check, held 6 hours", {"mode": "time", "hold_hours": 6.0}),
+    "time_own0": (
+        "24 hour check, its own track never counted as steering",
+        {"mode": "time", "own_deg": 0.0},
+    ),
+    "time_turn0": (
+        "24 hour check, no least time between big turns",
+        {"mode": "time", "turn_hours": 0.0},
+    ),
+    "time_cutalways": (
+        "24 hour check, every line cut at the waypoint",
+        {"mode": "time", "on_purpose_deg": 180.0},
+    ),
+    "time_net2": (
+        "24 hour check, long look on the last 2 hours' track",
+        {"mode": "time", "net_hours": 2.0},
+    ),
+}
 
 
 CASES: dict[str, Case] = {
@@ -100,7 +128,27 @@ CASES: dict[str, Case] = {
     "b90_none": Case("b90", against="b_none"),
     "b90_distance": Case("b90", check="distance", against="b90_none"),
     "b90_time": Case("b90", check="time", against="b90_none"),
+    # One setting of the 24 hour check changed at a time, on the plan it is hardest on
+    # (the hold 12 km off the Lizard) and on plan B:
+    "old_distance": Case("old", check="distance", against="old_none"),
+    "old_time_cross90": Case("old", check="time_cross90", against="old_time"),
+    "old_time_hold6": Case("old", check="time_hold6", against="old_time"),
+    "old_time_own0": Case("old", check="time_own0", against="old_time"),
+    "old_time_turn0": Case("old", check="time_turn0", against="old_time"),
+    "old_time_cutalways": Case("old", check="time_cutalways", against="old_time"),
+    "old_time_net2": Case("old", check="time_net2", against="old_time"),
+    "b_time_cross90": Case("b", check="time_cross90", against="b_time"),
+    "b_time_hold6": Case("b", check="time_hold6", against="b_time"),
+    "b_time_own0": Case("b", check="time_own0", against="b_time"),
+    "b_time_turn0": Case("b", check="time_turn0", against="b_time"),
+    "b_time_cutalways": Case("b", check="time_cutalways", against="b_time"),
+    "b_time_net2": Case("b", check="time_net2", against="b_time"),
 }
+
+
+# The trial cases: run them with `--cases`. A plain `run` sails the rest.
+TRIAL_CASES = tuple(c for c in CASES if CASES[c].check not in ("none", "distance", "time"))
+STANDARD_CASES = tuple(c for c in CASES if c not in TRIAL_CASES)
 
 
 def start_point(approach: str) -> tuple[float, float]:
@@ -213,7 +261,10 @@ class ApproachVoyage:
         hold = APPROACHES[case.approach][2]
         c.finish = PointFinish(*hold, HOLD_RADIUS_KM * 1000.0)
         if case.check != "none":
-            c.autopilot = LandWatch(c.autopilot, land, mode=case.check)
+            # The boat's own closest angle to the wind, so the check prefers
+            # headings the sails will hold.
+            no_go = getattr(getattr(c.vessel, "sail", None), "min_upwind_twa_deg", 50.0)
+            c.autopilot = LandWatch(c.autopilot, land, no_go_deg=no_go, **CHECKS[case.check][1])
         return c
 
     def __call__(self, start: datetime, seed: int):
@@ -225,6 +276,7 @@ class ApproachVoyage:
             max_days=self.max_days,
         )  # fmt: skip
         log.escapes = getattr(c.autopilot, "escapes", 0)
+        log.escape_history = list(getattr(c.autopilot, "history", ()))
         log.aground_at = c.land.hit
         return log
 
@@ -256,7 +308,7 @@ def _tagged(args):
 
 
 def run_year(
-    year: int, cases=tuple(CASES), every_days: int = 2, workers: int | None = 4, **job_kw
+    year: int, cases=STANDARD_CASES, every_days: int = 2, workers: int | None = 4, **job_kw
 ) -> pd.DataFrame:
     """Every case over the same start days and seeds (seed = year * 1000 + i)."""
     starts = start_days(year, every_days)
@@ -367,6 +419,10 @@ def trace_lines(log, every_hours: float = 6.0) -> list[str]:
         if e.kind.value not in ("report_sent", "mission_updated", "ping"):
             day = (e.t - log.start).total_seconds() / 86400.0
             out.append(f"  day {day:6.2f}  {e.kind.value}  {e.detail or ''}")
+    why = {"heading": "steered at land", "track": "carried at land"}
+    for when, kind, heading in getattr(log, "escape_history", ()):
+        day = (when - log.start).total_seconds() / 86400.0
+        out.append(f"  day {day:6.2f}  land check took the helm ({why[kind]}): steer {heading:.0f}")
     out.append("   day     lat      lon  hdg   stw  wind_from  m/s   cur_e  cur_n")
     step = max(1, round(every_hours))
     for r in log.rows[::step]:
@@ -385,7 +441,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="every case over one year's start days")
     r.add_argument("year", type=int)
-    r.add_argument("--cases", nargs="*", default=list(CASES), choices=list(CASES))
+    r.add_argument("--cases", nargs="*", default=list(STANDARD_CASES), choices=list(CASES))
     r.add_argument("--every-days", type=int, default=2)
     r.add_argument("--design", default="configs/randolph_rev_f.yaml")
     r.add_argument("--out", default="runs/approach")

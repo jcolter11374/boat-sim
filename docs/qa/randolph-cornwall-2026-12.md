@@ -90,6 +90,11 @@ aground to 15, and B60 from 16 to 17. So stepping over a rock was possible but r
    Channel (7 of its 34 groundings are on Wales or Ireland). The look-ahead is also not cut
    short at the next waypoint, so a hold point near land keeps setting it off. This is a fault in our escape rule, not evidence about their fixed check, which
    we did not copy. `LandWatch` stays in the code as an opt-in experiment, off by default.
+   **Fixed in PR #679 (21 December):** the look-ahead now stops at the waypoint and the
+   escape rule goes round land or steers across the drift. There is no sign left that the
+   check costs arrivals, and on the old plan groundings fall from 25 to 16 in 260 (24 hour
+   kind: 80.8% reach the hold, was 61.5%). On the other plans the change is too small to
+   tell from chance. Numbers and method: `docs/qa/landwatch-escape-2026-12.md`.
 
 ## The whole crossing: Rev E1 on the three plans (run 49331875270)
 
