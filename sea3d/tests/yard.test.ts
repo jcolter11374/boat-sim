@@ -253,22 +253,31 @@ test("Randolph designs name their base for the simulator, and only match their o
 });
 
 test("the Boatyard names parts by what they are, with the make behind the i (playtest, 17 Dec 2026)", async () => {
-  const { plainPart, plainSlot, tidyCatalog } = await import("../src/yard/words.ts");
+  const { plainPart, plainSlot, tidyCatalog, PLAIN_NAMES } = await import("../src/yard/words.ts");
   const { readFileSync } = await import("node:fs");
   const raw = JSON.parse(readFileSync(new URL("../public/parts-catalog.json", import.meta.url), "utf8"));
   assert.deepEqual(plainPart("brain", "two-box", "Pixhawk plus a separate safe-mode box"), {
     n: "Main computer and a backup",
-    d: "Two boxes: if the main computer dies, the backup steers east-north-east, towards Portugal. Worth about 18 points of her odds.",
+    d: "Two boxes: if the main computer dies, the backup steers east-north-east, towards Europe.",
     make: "The part: Pixhawk plus a separate safe-mode box.",
   });
-  assert.equal(plainPart("brain", "one-box", "Pixhawk autopilot and ESP32"), null, "another boat's part under the same id is left alone");
+  assert.equal(plainPart("brain", "one-box", "One box"), null, "another boat's part under the same id is left alone");
   assert.equal(plainPart("ais", "none", "None")?.make, null, "nothing to buy, nothing behind the i");
   assert.equal(plainPart("sol", "solar-200", "200 W: 2 × 100 W")?.make, null, "a size is not a make");
-  assert.equal(plainSlot("ais", "AIS (shows the boat to ships)"), "Ship beacon (shows the boat to ships)");
+  assert.equal(plainSlot("ais", "AIS (shows the boat to ships)"), "Ship transmitter (shows the boat to ships)");
   assert.equal(plainSlot("ais", "Something else"), "Something else");
+  // Every entry renames a name the real catalog still has: an edit to the catalog must not silently bring the make back.
+  const slotOf = (id: string) => raw.slots.find((s: { id: string }) => s.id === id);
+  for (const [id, s] of Object.entries(PLAIN_NAMES.slots)) assert.equal(slotOf(id)?.name, s.was, `slot ${id}`);
+  for (const [key, p] of Object.entries(PLAIN_NAMES.parts)) {
+    const [sid, oid] = key.split("/");
+    const o = slotOf(sid)?.opts.find((x: { id: string }) => x.id === oid);
+    assert.ok(o, `${key} is in the catalog`);
+    assert.equal(tidyCatalog({ ...raw, slots: [{ ...slotOf(sid), opts: [o] }] }).slots[0].opts[0].n, p.n, `${key} takes its plain name`);
+  }
   // Every option of our kayak's real catalog that carries a make or a trade word is covered.
   const tidy = tidyCatalog({ ...raw, slots: raw.slots.map((s: { opts: object[] }) => ({ ...s, opts: s.opts.map((o) => ({ ...o })) })) });
-  const jargon = /Pixhawk|T200|T500|em-trak|RockBLOCK|Iridium|Victron|MPPT|LiFePO4|Globalstar|Echomax|Davis|Hella|Interlux|Class B|servo|Thruster|AIS\b/;
+  const jargon = /Pixhawk|T200|T500|em-trak|RockBLOCK|Iridium|Victron|MPPT|LiFePO4|Globalstar|Echomax|Davis|Hella|Interlux|Class B|servo|Thruster|AIS\b|Blue Robotics|Digital Yacht|SmartOne|NaviLED|Micron|safe-mode|\d Ah\b|\d kn\b|°|Autopilot$|charge controller|modem|beacon|Navigation light|Antifouling/i;
   for (const s of tidy.slots) {
     assert.doesNotMatch(s.name, jargon, `slot ${s.id}`);
     for (const o of s.opts) {

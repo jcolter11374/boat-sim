@@ -53,25 +53,25 @@ const PLAIN_PARTS: Record<string, { was: string; n: string; d?: string }> = {
   "sol/solar-250": { was: "250 W: 2 × 100 W + 50 W", n: "250 W: two large panels and a small one" },
   "sol/solar-200": { was: "200 W: 2 × 100 W", n: "200 W: two large panels", d: "Two panels, and about 0.2 km/h slower." },
   "sol/solar-300": { was: "300 W: 3 × 100 W", n: "300 W: three large panels" },
-  "bat/two-50ah": { was: "Two 12 V 50 Ah LiFePO4", n: "Two batteries", d: "1,280 Wh in two separate banks, so one can fail." },
-  "bat/one-50ah": { was: "One 12 V 50 Ah", n: "One battery", d: "640 Wh, and nothing to fall back on." },
+  "bat/two-50ah": { was: "Two 12 V 50 Ah LiFePO4", n: "Two batteries", d: "1,280 Wh, in two separate batteries." },
+  "bat/one-50ah": { was: "One 12 V 50 Ah", n: "One battery", d: "640 Wh, in a single battery." },
   "bat/two-100ah": { was: "Two 12 V 100 Ah", n: "Two big batteries" },
-  "mppt/two-mppt": { was: "Two Victron MPPT 75/15", n: "Two chargers", d: "One for each battery bank." },
+  "mppt/two-mppt": { was: "Two Victron MPPT 75/15", n: "Two chargers", d: "One for each battery." },
   "mppt/one-mppt": { was: "One Victron MPPT 75/15", n: "One charger", d: "One charger for everything, so one failure stops all charging." },
-  "brain/two-box": { was: "Pixhawk plus a separate safe-mode box", n: "Main computer and a backup", d: "Two boxes: if the main computer dies, the backup steers east-north-east, towards Portugal. Worth about 18 points of her odds." },
+  "brain/two-box": { was: "Pixhawk plus a separate safe-mode box", n: "Main computer and a backup", d: "Two boxes: if the main computer dies, the backup steers east-north-east, towards Europe." },
   "brain/one-box": { was: "Pixhawk only", n: "Main computer only", d: "One box: if it dies, the boat drifts." },
   "sat/rockblock-9603n": { was: "RockBLOCK 9603N (Iridium)", n: "Two-way satellite radio", d: "Sends a daily report home and receives course changes." },
-  "beacon/smartone-solar": { was: "Globalstar SmartOne Solar", n: "Solar-powered tracker", d: "Has its own solar cell and sends her position every 6 hours, whatever else has failed." },
+  "beacon/smartone-solar": { was: "Globalstar SmartOne Solar", n: "Solar-powered tracker", d: "Has its own solar cell and sends her position every 6 hours, even if the main electronics have failed." },
   "beacon/none": { was: "None", n: "None", d: "If the satellite radio goes quiet, nobody knows where the boat is. Under race rules, more than 10 days silent disqualifies her." },
-  "ais/emtrak-b921": { was: "em-trak B921, Class B", n: "Ship beacon", d: "Ships see the boat on their screens. Uses 1.6 W." },
-  "ais/dy-ait1500": { was: "Digital Yacht AIT1500, Class B", n: "Ship beacon, another make", d: "The same job, at just under 2 W." },
+  "ais/emtrak-b921": { was: "em-trak B921, Class B", n: "Position transmitter", d: "Broadcasts her position, so ships see the boat on their screens. Uses 1.6 W." },
+  "ais/dy-ait1500": { was: "Digital Yacht AIT1500, Class B", n: "Position transmitter, another make", d: "The same job, at under 2 W." },
   "ais/none": { was: "None", n: "None", d: "Saves power, but roughly doubles the chance of being hit by a ship." },
   "radar/echomax-230br": { was: "Echomax 230BR", n: "Radar reflector", d: "Makes her show up on ships' radar." },
   "radar/davis-echomaster": { was: "Davis Echomaster", n: "Radar reflector, another make", d: "The same job, if it fits inside the dome." },
   "light/hella-naviled-360": { was: "Hella NaviLED 360", n: "White light, seen from all round" , d: "On only at night." },
   "lead/lead-50-new": { was: "50 kg of new lead ingots", n: "50 kg of new lead", d: "The planned weight. It turns her back upright from upside down." },
   "lead/lead-40": { was: "40 kg bulb", n: "40 kg of lead", d: "A lighter boat, but she rights herself more slowly. Needs a fresh check that she still comes back up." },
-  "paint/micron-csc": { was: "Interlux Micron CSC", n: "Bottom paint", d: "Keeps weed and barnacles off the hull." },
+  "paint/micron-csc": { was: "Interlux Micron CSC", n: "Weed-proof paint", d: "Keeps weed and barnacles off the hull." },
   "spares/spares-full": { was: "Thruster, servo and Pixhawk", n: "Motor, rudder motor and main computer" },
   "spares/spares-no-pixhawk": { was: "Thruster and servo", n: "Motor and rudder motor", d: "No spare main computer; it gets 8 weeks of bench running first." },
 };
@@ -79,14 +79,17 @@ const PLAIN_PARTS: Record<string, { was: string; n: string; d?: string }> = {
 /** Slot names in the same plain words. Only where the catalog's own name is the one given (`was`). */
 const PLAIN_SLOTS: Record<string, { was: string; n: string }> = {
   thr: { was: "Thrusters", n: "Motors" },
-  mppt: { was: "Solar charge controllers", n: "Chargers for the solar panels" },
+  mppt: { was: "Solar charge controllers", n: "Solar chargers" },
   brain: { was: "Autopilot", n: "Autopilot computer" },
   sat: { was: "Satellite modem (two-way)", n: "Satellite radio (calls home)" },
   beacon: { was: "Backup beacon", n: "Backup tracker" },
-  ais: { was: "AIS (shows the boat to ships)", n: "Ship beacon (shows the boat to ships)" },
-  light: { was: "Navigation light", n: "Night light" },
+  ais: { was: "AIS (shows the boat to ships)", n: "Ship transmitter (shows the boat to ships)" },
+  light: { was: "Navigation light", n: "Night light (shows her to ships)" },
   paint: { was: "Antifouling paint", n: "Bottom paint (keeps weed off)" },
 };
+
+/** The tables, for the test that checks each entry still matches the catalog it renames. */
+export const PLAIN_NAMES = { parts: PLAIN_PARTS, slots: PLAIN_SLOTS };
 
 /** A part in plain words, with its make behind the "i" (`more`). Returns null when there is nothing to change. */
 export function plainPart(slotId: string, optId: string, name: string): { n: string; d?: string; make: string | null } | null {
