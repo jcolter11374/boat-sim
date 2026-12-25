@@ -115,6 +115,7 @@ let lift = 0; // m the boat is raised in the "lifted out" view
 let shapeKayak = true;
 const LIFT = 1.35;
 function build(): void {
+  frameView(); // a keelboat's mast needs more room than a kayak
   outfit?.dispose();
   outfit = null;
   rdress?.dispose();
@@ -176,12 +177,12 @@ function frameView(): void {
   const w = window.innerWidth;
   const h = window.innerHeight;
   if (w <= 900) {
-    // The panels stack under a window on the sea (boatyard.html's narrow rules): the boat sits in the middle
-    // of that window, drawn from far enough off that all 3 m of her fit a phone's width.
-    const zoom = Math.max(1, (0.7 * h) / w);
-    const bar = document.getElementById("topbar")?.offsetHeight ?? 40;
-    const cy = (bar + h * 0.4) / 2;
-    camera.setViewOffset(w, h, (w - w * zoom) / 2, h / 2 - zoom * cy, w * zoom, h * zoom);
+    // The panels scroll below a window on the sea (boatyard.html's narrow rules): the boat sits in the middle
+    // of that window, drawn from far enough off that her length fits its width and her aerial or mast its height.
+    const top = document.getElementById("topbar")?.offsetHeight ?? 40;
+    const open = Math.max(60, h * 0.42 - 48 - top);
+    const out = Math.max(1, (0.7 * h) / w, ((isKeel(base) ? 0.85 : 0.42) * h) / open);
+    camera.setViewOffset(w, h, (w - w * out) / 2, h / 2 - out * (top + open / 2), w * out, h * out);
     return;
   }
   const left = 404;

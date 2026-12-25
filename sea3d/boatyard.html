@@ -69,7 +69,7 @@
   .gauge svg { display: block; width: 100%; }
   .gauge path { fill: none; stroke-width: 9; stroke-linecap: round; }
   .gauge .g-back { stroke: rgba(160,200,255,.16); }
-  .gauge .g-fill { stroke: var(--orange); }
+  .gauge .g-fill { stroke: #ff8a2a; } /* your boat, as on the chart beside it */
   .gauge.planned .g-fill { stroke: #8fa9c4; }
   .gauge .odds { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; line-height: 1; font-weight: 750; }
   .gauge.solo { max-width: 170px; margin: 0 auto; }
@@ -116,7 +116,7 @@
   #mb-line a { color: var(--orange); }
   /* M3 (Milo): Test it is the one bright button, right under the odds; the rest goes in the ... menu. */
   #sum #launch { width: 100%; margin: 4px 0 8px; padding: 10px; font-size: 15px; background: var(--orange); color: #1a0d02; border: 0; }
-  #sum #launch:hover:not(:disabled) { background: #ff9c4a; }
+  #sum #launch:hover:not(:disabled) { background: #e6c585; }
   .sum-top { display: flex; align-items: center; justify-content: space-between; }
   .sum-top h2 { margin: 0 0 8px; font: 800 20px/1.1 "Fraunces", Georgia, serif; }
   #more { position: relative; }
@@ -158,22 +158,19 @@
   #labels { position: fixed; inset: 0; pointer-events: none; }
   #labels div { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px system-ui, sans-serif; color: #fff;
     background: rgba(10,22,38,.82); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
-  /* A phone or a narrow window: the two panels used to lie on top of each other. Now the boat has the top of the
-     screen and the build, then the parts, scroll under her. */
+  #panels { display: contents; }
+  /* A phone or a narrow window: the two panels used to lie on top of each other. Now the boat keeps the top of the
+     screen, and the build, then the parts, scroll in the space below her, so a changed part can be seen on her. */
   @media (max-width: 900px) {
-    html, body { height: auto; overflow: visible; }
-    body { padding: 42vh 10px 12px; }
-    #parts, #sum { position: relative; top: auto; left: auto; right: auto; width: auto; max-height: none; margin: 0 0 10px; z-index: 1; }
-    #sum { overflow: visible; }
-    body { display: flex; flex-direction: column; }
-    #sum { order: 1; } #parts { order: 2; } #slots { overflow: visible; }
-    #views { position: absolute; top: calc(42vh - 52px); bottom: auto; width: max-content; max-width: calc(100vw - 20px); z-index: 1; }
+    #panels { position: fixed; top: 42vh; left: 0; right: 0; bottom: 26px; display: flex; flex-direction: column; gap: 10px; padding: 0 10px; overflow-y: auto; overscroll-behavior: contain; }
+    #parts, #sum { position: relative; top: auto; left: auto; right: auto; width: auto; max-height: none; flex: none; }
+    #sum { order: 1; overflow: visible; } #parts { order: 2; } #slots { overflow: visible; }
+    #views { top: calc(42vh - 48px); bottom: auto; width: max-content; max-width: calc(100vw - 20px); }
     #views button { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
-    #credits { position: static !important; order: 3; text-align: right; } /* at the end of the page, not over the panels */
   }
-  #toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 8px 14px; display: none; }
+  #toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 8px 14px; display: none; z-index: 5; }
   #toast.show { display: block; }
-  #error { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); padding: 16px 20px; display: none; max-width: 520px; }
+  #error { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); padding: 16px 20px; display: none; max-width: 520px; z-index: 5; }
   .info { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%;
     border: 1px solid rgba(255,255,255,.45); font: 600 10px/1 system-ui, sans-serif; cursor: help; vertical-align: 1px; }
   .opt .figure { opacity: .6; font-size: 12px; white-space: nowrap; }
@@ -181,6 +178,7 @@
 </head>
 <body>
 <div id="app"></div>
+<div id="panels">
 <aside id="parts" class="glass">
   <header>
     <h1>Boatyard</h1>
@@ -231,6 +229,7 @@
   <div class="muted" id="sail-now-line" hidden></div>
   <p class="muted" style="margin:4px 0 0"><a href="./helm.html?who=autopilot">Watch a voyage &rarr;</a></p>
 </section>
+</div>
 <div id="views" class="glass" role="group" aria-label="How to look at the boat">
   <button data-view="afloat" aria-pressed="true" title="The boat as it floats">On the water</button>
   <button data-view="inside" aria-pressed="false" title="See the batteries, computers and radios inside the hull">See inside</button>
