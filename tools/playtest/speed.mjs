@@ -51,6 +51,7 @@ const r1 = (x) => (x === null || x === undefined ? null : Math.round(x * 10) / 1
 /** A fresh browser profile on `path`, with every download counted. */
 async function fresh(browser, site, path, more = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block", ...more });
+  await ctx.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
   const page = await ctx.newPage();
   await page.addInitScript(probe);
   const net = { files: [], inflight: 0, last: Date.now(), t0: Date.now(), errors: [] };

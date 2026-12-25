@@ -31,6 +31,7 @@ const must = (ok, msg) => {
  *  path null leaves it blank, for a check that loads the page itself. */
 async function open(browser, path, viewport = { width: 1400, height: 900 }) {
   const ctx = await browser.newContext({ viewport, bypassCSP: false, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
   const page = await ctx.newPage();
   page.setDefaultTimeout(T(30_000)); // a click with no wait of its own: Playwright's 30 s, stretched on a slow machine (playtest/pace.mjs)
   const errors = [];
