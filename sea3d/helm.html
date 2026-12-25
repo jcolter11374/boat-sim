@@ -383,6 +383,8 @@
   #goalcard.in { opacity: 1; transform: none; }
   #goalcard { isolation: isolate; }
   /* While the goal card is up, the instruments wait (Leo): the sea and the goal, nothing else. */
+  /* This tab sits straight on the sea with no panel behind it, so it needs its own dark fill. */
+  #poidock { background: var(--hud-solid); }
   body.goal #strip, body.goal #mapbox, body.goal #orders-tab, body.goal #orders, body.goal #poidock { opacity: 0; pointer-events: none; }
   #strip, #mapbox, #orders-tab { transition: opacity .8s; }
   #goalcard[hidden] { display: none; }
@@ -400,7 +402,7 @@
   #tip b { display: block; font-size: 16px; font-weight: 650; margin-bottom: 3px; }
   #tip span { display: block; color: rgba(255,255,255,.92); }
   #tip button { margin-top: 9px; font: 500 13px system-ui, sans-serif; color: #fff; background: #18223a; border: 1px solid rgba(160,200,255,.3); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
-  #tip button:hover, #tip button:focus-visible { background: rgba(40,72,112,.95); }
+  #tip button:hover, #tip button:focus-visible { background: #26324f; }
   /* Out of the way of anything bigger: the open drawer sits where it is, and the wheel, the ending and a bare screen have no tips. */
   body.orders-open #tip, body.at-wheel #tip, body.results #tip, body.arriving #tip, body.bare #tip, body.goal #tip, body.cinema #tip, body:has(#mapbox.big) #tip { display: none; }
   @media (prefers-reduced-motion: reduce) { #tip { transition: opacity .3s; transform: none; } }
@@ -572,7 +574,7 @@
   /* One look (design review, piece 4, first screens): in the simple view the decision card, the orders, the tip,
      the notes and the big chart wear the band's navy, gold and serif instead of blue glass and orange. Gold
      means "press this" or "this one is on"; the option buttons keep their own colours, which match the lines
-     on the card's map. With More on, everything is as it was. */
+     on the card's map. With More on, the page's own variables give the same colours on lighter glass. */
   body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big, #fcbox) { background: var(--calm-navy); border: 1px solid var(--calm-line); color: var(--calm-ink); }
   body.calm:not(.details) #notes > * { background: var(--calm-navy); border-color: var(--calm-line); }
   body.calm:not(.details) #decide .t, body.calm:not(.details) #orders h2 { color: var(--calm-gold); letter-spacing: .08em; }
@@ -633,7 +635,7 @@
   #strip .l { font-size: .875em; letter-spacing: .5px; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   #strip .l .u { text-transform: none; }
   #strip button.cell { cursor: pointer; border: 0; border-left: 1px solid var(--hud-line); border-radius: 0; background: none; padding: 0 .83em; }
-  #strip button.cell:hover .v, #strip button.cell[aria-expanded="true"] .v { color: #ffb070; }
+  #strip button.cell:hover .v, #strip button.cell[aria-expanded="true"] .v { color: #e6c585; }
   #strip .c-order .v::after { content: " ▸"; color: var(--orange); font-size: .76em; }
   #strip .c-order[aria-expanded="true"] .v::after { content: " ◂"; }
   #c-lead.ahead .v { color: var(--good); } #c-lead.behind .v { color: #ff8a7a; }
@@ -711,7 +713,7 @@
   #sailrow .seg[hidden] { display: none; }
   #powerrow { display: flex; justify-content: space-between; margin-top: 8px; }
   #orders-tab { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 6; width: 26px; height: 92px; padding: 0; border-radius: 0 9px 9px 0;
-    border: 0; background: var(--hud); color: #ffb070; }
+    border: 0; background: var(--hud); color: #e6c585; }
   #orders-tab span { display: inline-block; transform: rotate(-90deg); font: 650 11px system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; }
   #orders-tab:hover { background: var(--hud-solid); }
   body.orders-open #orders-tab { visibility: hidden; }
