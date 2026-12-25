@@ -13,8 +13,8 @@ const CSS = `
 .paintpick .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 4px; }
 /* !important: the pages' own panel rules for buttons (#sum button and the like) would win otherwise. */
 .paintpick .sw button { display: block; margin: 0; padding: 5px 2px 4px !important; border-radius: 9px; border: 1px solid rgba(160,200,255,.18) !important; background: rgba(20,36,58,.5) !important; color: #e9f1fb; cursor: pointer; font: 500 10.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important; text-align: center; }
-.paintpick .sw button:hover { border-color: #8ab4ff !important; }
-.paintpick .sw button[aria-pressed="true"] { border-color: #ff8a2a !important; background: rgba(255,138,42,.2) !important; box-shadow: inset 0 0 0 1px #ff8a2a; }
+.paintpick .sw button:hover { border-color: #d9b36c !important; }
+.paintpick .sw button[aria-pressed="true"] { border-color: #d9b36c !important; background: rgba(217,179,108,.2) !important; box-shadow: inset 0 0 0 1px #d9b36c; }
 .paintpick svg { display: block; margin: 0 auto 3px; }
 .paintpick .note { color: #9fb3c8; font-size: 12px; margin: 6px 0 0; }
 `;

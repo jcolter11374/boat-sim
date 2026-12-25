@@ -6,8 +6,9 @@
 <title>Bluewater: Leaderboard</title>
 <style>
   :root { --bar: 40px; } /* the shared top bar (src/topbar.ts) */
-  :root { --glass: rgba(10,22,38,.78); --line: rgba(160,200,255,.18); --ink: #e9f1fb; --dim: #9fb3c8;
-    --orange: #ff8a2a; --good: #3ddc97; --bad: #ff5d5d; --warn: #ffc247; }
+  /* One look (docs/qa/design-review-2026-12.md, piece 4): the title's navy, gold and cream. --orange is the old name of the accent. */
+  :root { --glass: rgba(13,21,38,.88); --line: rgba(217,179,108,.3); --ink: #f3efe6; --dim: #c9d1e0;
+    --orange: #d9b36c; --good: #3ddc97; --bad: #ff5d5d; --warn: #ffc247; }
   html { background: #0b1726; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 1200px 700px at 30% 0%, #1d3b5c 0%, #0b1726 100%) no-repeat;
     color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -18,11 +19,11 @@
   body.sea #sea { opacity: 1; }
   body.sea { background: none; }
   main, #credits { position: relative; z-index: 1; }
-  body.sea { --glass: rgba(8,18,32,.82); }
+  body.sea { --glass: rgba(13,21,38,.88); }
   body.sea #credits { color: rgba(255,255,255,.85) !important; text-shadow: 0 1px 3px rgba(0,20,40,.7); }
   .glass { background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-  a { color: #8ab4ff; }
+  a { color: #e6c585; }
   .muted { color: var(--dim); font-size: 12px; }
   .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
   main { max-width: 1060px; margin: calc(var(--bar, 0px) + 24px) auto 40px; padding: 0 12px; display: flex; flex-direction: column; gap: 12px; }
@@ -33,17 +34,17 @@
   .panel { display: flex; flex-direction: column; gap: 12px; }
   .panel[hidden] { display: none; }
   #tabs { display: flex; gap: 6px; margin: 8px 0 8px; flex-wrap: wrap; }
-  #tabs button { font: 600 13.5px system-ui, sans-serif; color: var(--ink); padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(27,51,82,.55); cursor: pointer; }
-  #tabs button:hover { border-color: #8ab4ff; }
-  #tabs button:focus { outline: none; } #tabs button:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
-  #tabs button[aria-selected="true"] { border-color: var(--orange); background: rgba(255,138,42,.2); }
+  #tabs button { font: 600 13.5px system-ui, sans-serif; color: var(--ink); padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(243,239,230,.08); cursor: pointer; }
+  #tabs button:hover { border-color: #e6c585; }
+  #tabs button:focus { outline: none; } #tabs button:focus-visible { outline: 2px solid #e6c585; outline-offset: 2px; }
+  #tabs button[aria-selected="true"] { border-color: var(--orange); background: rgba(217,179,108,.2); }
   #cboard { padding: 6px 4px 10px; overflow-x: auto; }
   #cboard thead th:nth-child(1) { width: 34%; } #cboard thead th:nth-child(2) { width: 27%; } #cboard thead th:nth-child(3) { width: 24%; } #cboard thead th:nth-child(4) { width: 15%; }
   #cboard td .when, #cboard td .detail { display: block; font-size: 12px; color: var(--dim); }
   #cboard td.yours { font-weight: 650; } #cboard tr:not(.tried) td.yours { font-weight: 400; color: var(--dim); }
   #cboard tr.ahead td.yours { color: var(--good); }
   #cboard a.sail { color: var(--ink); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 9px; white-space: nowrap; display: inline-block; }
-  #cboard a.sail:hover, #cboard a.sail:focus-visible { border-color: #8ab4ff; }
+  #cboard a.sail:hover, #cboard a.sail:focus-visible { border-color: #e6c585; }
   #cnone { padding: 10px 12px; } #cnone[hidden] { display: none; }
   #ckept { padding: 10px 18px; }
   @media (max-width: 560px) { #cboard thead th:nth-child(3), #cboard td.auto { display: none; } #cboard thead th:nth-child(1) { width: 36%; } #cboard thead th:nth-child(2) { width: 34%; } #cboard thead th:nth-child(4) { width: 30%; } #cboard td { padding: 9px 6px; } }
@@ -74,13 +75,13 @@
     font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   td { padding: 9px 10px; vertical-align: top; border-bottom: 1px solid rgba(160,200,255,.07); }
   tr.tierstart td { border-top: 1px solid var(--line); }
-  tr.ref td { background: rgba(255,138,42,.08); }
+  tr.ref td { background: rgba(217,179,108,.08); }
   tr.mine td { background: rgba(95,180,255,.16); }
   tr.mine td:first-child { box-shadow: inset 3px 0 0 #5fb4ff; }
   td.tier { font-weight: 700; font-size: 14px; width: 84px; white-space: nowrap; }
   tr.group td { background: rgba(160,200,255,.04); }
   .grouptoggle { all: unset; cursor: pointer; font-weight: 650; }
-  .grouptoggle:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; border-radius: 3px; }
+  .grouptoggle:focus-visible { outline: 2px solid #e6c585; outline-offset: 2px; border-radius: 3px; }
   .grouptoggle .arrow { color: var(--dim); }
   tr.member:not(.tierstart) td.tier { border-top: 0; }
   .name { font-weight: 650; }
@@ -91,7 +92,7 @@
   .modeltag { font-size: 12px; font-weight: 400; opacity: .6; white-space: nowrap; }
   .info { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%;
     border: 1px solid rgba(255,255,255,.45); font: 600 10px/1 system-ui, sans-serif; color: #cfe0ff; cursor: help; vertical-align: 1px; }
-  .info:focus { outline: 2px solid #8ab4ff; outline-offset: 1px; }
+  .info:focus { outline: 2px solid #e6c585; outline-offset: 1px; }
   .rate { font-weight: 700; font-size: 16px; }
   .bar { position: relative; height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; margin-top: 4px; width: 150px; }
   .bar i { position: absolute; top: 0; bottom: 0; background: rgba(138,180,255,.45); border-radius: 3px; }

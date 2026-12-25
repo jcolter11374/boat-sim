@@ -580,6 +580,17 @@
   body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button:hover:not(:disabled) { background: rgba(243,239,230,.16); border-color: var(--calm-ink); }
   body.calm:not(.details) :is(#orders, #mapbox.big) button[aria-pressed="true"] { background: rgba(217,179,108,.14); border-color: var(--calm-gold); color: var(--calm-gold); }
   body.calm:not(.details) :is(#decide, #orders, #tip) button.go { background: var(--calm-gold); border-color: var(--calm-gold); color: #131a2b; }
+  /* One look on the full cards (Set sail, results, arrival), in every kind of game: the accent, lines and inks change here,
+     so every rule that reads the variables follows. Chart colours stay: orange is your boat, grey the ghost. */
+  .overlay, #arrive { --glass: var(--calm-navy); --line: var(--calm-line); --ink: var(--calm-ink); --dim: var(--calm-dim); --orange: var(--calm-gold); color: var(--ink); }
+  .overlay p a { color: var(--calm-gold); }
+  #ss-card { background: var(--calm-navy); }
+  .overlay .card h1, #arrivehead { font: 800 26px/1.15 "Fraunces", Georgia, serif; text-wrap: balance; }
+  #arrivehead { font-size: 21px; }
+  .overlay :is(button:not(.go, .x, .i, .ss-link, #ss-ask-keep, .rc-links button), #go.second), #arrive button:not(.go) { background: rgba(243,239,230,.08); border-color: rgba(243,239,230,.35); color: var(--calm-ink); }
+  .overlay button:not(.go, .x, .i, .ss-link, #ss-ask-keep, .rc-links button)[aria-pressed="true"] { background: rgba(217,179,108,.18); border-color: var(--calm-gold); }
+  .overlay button:not(.go, .x, .i, .ss-link, #ss-ask-keep, .rc-links button):hover:not(:disabled), #arrive button:not(.go):hover { border-color: var(--calm-gold); }
+  .overlay .card select { background: #18223a; }
   /* Review of #694: the hover rule above outranks "pressed" and ".go", so say what each looks like hovered; the close crosses stay bare. */
   body.calm:not(.details) :is(#orders, #mapbox.big) button[aria-pressed="true"]:hover:not(:disabled) { background: rgba(217,179,108,.22); border-color: var(--calm-gold); }
   body.calm:not(.details) :is(#decide, #orders, #tip) button.go:hover:not(:disabled) { background: #e6c585; border-color: #e6c585; }

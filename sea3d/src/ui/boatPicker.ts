@@ -84,13 +84,13 @@ const CSS = `
 #boatpick h2 { margin: 0 0 8px; font: 800 26px/1.1 "Fraunces", Georgia, serif; }
 #boatpick .gh { margin: 12px 0 4px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: #9fb3c8; }
 #boatpick label, #boatpick a.row { display: block; padding: 7px 10px; margin: 3px 0; border-radius: 9px; border: 1px solid rgba(160,200,255,.18); cursor: pointer; color: inherit; text-decoration: none; }
-#boatpick label:hover, #boatpick a.row:hover { border-color: #8ab4ff; }
-#boatpick label:has(input:checked) { border-color: #ff8a2a; background: rgba(255,138,42,.16); }
-#boatpick input { margin: 0 8px 0 0; accent-color: #ff8a2a; }
+#boatpick label:hover, #boatpick a.row:hover { border-color: #d9b36c; }
+#boatpick label:has(input:checked) { border-color: #d9b36c; background: rgba(217,179,108,.16); }
+#boatpick input { margin: 0 8px 0 0; accent-color: #d9b36c; }
 #boatpick small { display: block; color: #9fb3c8; font-size: 12px; margin: 1px 0 0 22px; }
 #boatpick a.row small { margin-left: 0; }
 #boatpick details.about { margin: -1px 0 6px 32px; font-size: 12px; color: #c9d6e4; }
-#boatpick details.about summary { cursor: pointer; color: #8ab4ff; font-weight: 600; }
+#boatpick details.about summary { cursor: pointer; color: #d9b36c; font-weight: 600; }
 #boatpick details.about[open] { padding: 4px 0 2px; }
 #boatpick details.about dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 6px 0; }
 #boatpick details.about dt { color: #9fb3c8; }
@@ -98,7 +98,7 @@ const CSS = `
 #boatpick details.about p { margin: 6px 0; }
 #boatpick details.about .src, #boatpick details.about .src a { color: #9fb3c8; font-size: 11px; }
 #boatpick .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
-#boatpick .go { font: 700 15px system-ui, sans-serif; padding: 9px 20px; border-radius: 10px; border: 1px solid #ff8a2a; background: #ff8a2a; color: #1a0d02; cursor: pointer; }
+#boatpick .go { font: 700 15px system-ui, sans-serif; padding: 9px 20px; border-radius: 10px; border: 1px solid #d9b36c; background: #d9b36c; color: #1a0d02; cursor: pointer; }
 #boatpick .x { background: none; border: 0; color: #9fb3c8; font: 600 13px system-ui, sans-serif; cursor: pointer; }
 `;
 
