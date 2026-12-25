@@ -79,8 +79,8 @@ const CSS = `
 #boatpick { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(4,10,18,.45); }
 #boatpick[hidden] { display: none; }
 #boatpick .card { width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow-y: auto; box-sizing: border-box; padding: 18px 20px 16px;
-  border-radius: 14px; color: #e9f1fb; background: rgba(8,18,32,.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(160,200,255,.2); box-shadow: 0 10px 34px rgba(0,0,0,.4); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  border-radius: 14px; color: #e9f1fb; background: rgba(13,21,38,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(217,179,108,.3); box-shadow: 0 10px 34px rgba(0,0,0,.4); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 #boatpick h2 { margin: 0 0 8px; font: 800 26px/1.1 "Fraunces", Georgia, serif; }
 #boatpick .gh { margin: 12px 0 4px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: #9fb3c8; }
 #boatpick label, #boatpick a.row { display: block; padding: 7px 10px; margin: 3px 0; border-radius: 9px; border: 1px solid rgba(160,200,255,.18); cursor: pointer; color: inherit; text-decoration: none; }

@@ -176,7 +176,12 @@ function frameView(): void {
   const w = window.innerWidth;
   const h = window.innerHeight;
   if (w <= 900) {
-    camera.setViewOffset(w, h, 0, 0, w, h);
+    // The panels stack under a window on the sea (boatyard.html's narrow rules): the boat sits in the middle
+    // of that window, drawn from far enough off that all 3 m of her fit a phone's width.
+    const zoom = Math.max(1, (0.7 * h) / w);
+    const bar = document.getElementById("topbar")?.offsetHeight ?? 40;
+    const cy = (bar + h * 0.4) / 2;
+    camera.setViewOffset(w, h, (w - w * zoom) / 2, h / 2 - zoom * cy, w * zoom, h * zoom);
     return;
   }
   const left = 404;

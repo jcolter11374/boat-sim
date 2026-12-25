@@ -107,7 +107,7 @@
   #legend { margin: 8px 16px 0; }
   #s-odds-note { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .row.total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; font-size: 15px; }
-  #sum button, #launch { font: 600 12.5px system-ui, sans-serif; color: var(--ink); background: #1b3352; border: 1px solid var(--line);
+  #sum button, #launch { font: 600 12.5px system-ui, sans-serif; color: var(--ink); background: rgba(243,239,230,.08); border: 1px solid rgba(243,239,230,.35);
     border-radius: 8px; padding: 6px 10px; cursor: pointer; }
   #mine { margin-top: 10px; }
   #mine .mine-row { display: flex; gap: 6px; margin-bottom: 4px; }
@@ -158,6 +158,19 @@
   #labels { position: fixed; inset: 0; pointer-events: none; }
   #labels div { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 11.5px system-ui, sans-serif; color: #fff;
     background: rgba(10,22,38,.82); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+  /* A phone or a narrow window: the two panels used to lie on top of each other. Now the boat has the top of the
+     screen and the build, then the parts, scroll under her. */
+  @media (max-width: 900px) {
+    html, body { height: auto; overflow: visible; }
+    body { padding: 42vh 10px 12px; }
+    #parts, #sum { position: relative; top: auto; left: auto; right: auto; width: auto; max-height: none; margin: 0 0 10px; z-index: 1; }
+    #sum { overflow: visible; }
+    body { display: flex; flex-direction: column; }
+    #sum { order: 1; } #parts { order: 2; } #slots { overflow: visible; }
+    #views { position: absolute; top: calc(42vh - 52px); bottom: auto; width: max-content; max-width: calc(100vw - 20px); z-index: 1; }
+    #views button { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+    #credits { position: static !important; order: 3; text-align: right; } /* at the end of the page, not over the panels */
+  }
   #toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 8px 14px; display: none; }
   #toast.show { display: block; }
   #error { position: fixed; left: 50%; top: 40%; transform: translateX(-50%); padding: 16px 20px; display: none; max-width: 520px; }
