@@ -125,8 +125,8 @@ try {
       setsail: document.getElementById("t-setsail").classList.contains("main"),
       chip: document.getElementById("topbar-boat")?.textContent,
     }));
-    // One-game step 1: Set sail, Boatyard, Practice in the bar, the rest under More; on the title the bar is hidden, so the mark shows once (John's almanac title, 14 Nov 2026).
-    if (!ts.title || ts.panel !== "none" || ts.bar.join() !== "./helm.html,./boatyard.html,./helm.html?practice" || ts.barShown !== 0 || ts.more.join() !== "Watch a voyage,Race it,Leaderboard,Credits" || ts.morePhone.join() !== "Boatyard,Practice" || ts.barH !== 0 || !ts.setsail)
+    // Set sail and Boatyard in the bar, the rest (Practice too, since 25 Dec 2026) under More; on the title the bar is hidden, so the mark shows once (John's almanac title, 14 Nov 2026).
+    if (!ts.title || ts.panel !== "none" || ts.bar.join() !== "./helm.html,./boatyard.html" || ts.barShown !== 0 || ts.more.join() !== "Practice,Watch a voyage,Race it,Leaderboard,Credits" || ts.morePhone.join() !== "Boatyard" || ts.barH !== 0 || !ts.setsail)
       fail(`title screen: ${JSON.stringify(ts)}`);
     // The menu's Change opens the boat picker (the bar's chip is hidden on the title); picking the Pearson makes it my boat, and Our kayak puts it back.
     await page.click("#t-change");
