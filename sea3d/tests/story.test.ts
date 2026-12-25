@@ -91,7 +91,7 @@ test("where this leaves you turns a loss into a reason to go again", () => {
   const lost = card({ verdict: "lost", boat: side("lost", 9) });
   assert.equal(leaves(lost, 0.83, "Our kayak"), "Our kayak finishes 83% of launches. This was one of the unlucky ones.");
   assert.match(leaves(lost, 0.17), /Try another design in the Boatyard\?/);
-  assert.match(leaves(card({}), 0.83), /This was one of them\./);
+  assert.match(leaves(card({}), 0.83), /finishes 83% of launches\.$/);
   assert.match(leaves(lost, null), /roll of the dice/);
   // Lost on an order of her own while the ghost got there on the autopilot is not bad luck (playtest, 17 Dec).
   const steered = card({ verdict: "lost", boat: side("lost", 62.7), ghost: side("arrived", 54.4) });

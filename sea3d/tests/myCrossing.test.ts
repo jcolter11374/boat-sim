@@ -33,7 +33,7 @@ test("Results names the boat that sailed, not our kayak (#653)", () => {
   assert.equal(resultsRowLabel(""), "You");
   // The sentence the live check caught: "Our kayak finishes 84% of launches" for a boat built in the Boatyard.
   const card = { boat: { outcome: "arrived" } } as Parameters<typeof leaves>[0];
-  assert.equal(leaves(card, 0.84, resultsBoatName("Check Boat 21")), "Check Boat 21 finishes 84% of launches. This was one of them.");
+  assert.equal(leaves(card, 0.84, resultsBoatName("Check Boat 21")), "Check Boat 21 finishes 84% of launches.");
 });
 
 test("the leaderboard lists a built boat under her name, with the Boatyard's odds and her crossing, and no place", () => {

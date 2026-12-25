@@ -767,7 +767,7 @@ window.addEventListener("hashchange", () => {
 
 // ---------- the boat to start from ----------
 const INTRO: Record<BaseKey, string> = {
-  kayak: "Build your own version of our kayak. Swap a part and watch the boat and its odds of finishing change.",
+  kayak: "Swap a part and watch her odds of finishing change.",
   reve1: "Our model of the Randolph team's current design, Rev E1: the Rev C5 boat with sealed steering servos, a bilge pump and a weed fairing on the keel. Swap a part and watch its odds change.",
   revc: "Our model of the Randolph team's Rev C5: a 1.5 m self-righting boat with a rigid wing sail and two rudders. Swap a part and watch its odds change.",
   revb: "Our model of the Randolph team's earlier Rev B: the same wing sail, one rudder and an 8.2 kg keel.",

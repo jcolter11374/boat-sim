@@ -14,9 +14,9 @@ test("a free faster line is told only when the forecast puts it 90 km or more ah
 
 test("the big free line is asked as a card, with the odds and a way to say no (playtest, 17 Dec)", () => {
   const c = routeBigCard("070°", 112, "Stay on the autopilot (same as the ghost)");
-  assert.match(c.text, /^Navigator's check: the forecast says steering 070° would gain about 110 km over the next 4 days, in no worse seas\./);
+  assert.match(c.text, /^The forecast says steering 070° would gain about 110 km over the next 4 days, in no worse seas\./);
   assert.match(c.text, /It's a gamble/);
-  assert.match(c.text, /paid off 7 times in 8; the other time she lost about 95 km\.$/);
+  assert.match(c.text, /paid off 7 times in 8, and the other time she lost about 95 km\.$/);
   assert.doesNotMatch(c.text, /Orders/, "the card has the button: no sending the player to a panel");
   assert.equal(c.take, "Take the gamble: steer 070°");
   assert.equal(c.keep, "Stay on the autopilot (same as the ghost)");

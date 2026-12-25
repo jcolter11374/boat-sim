@@ -35,7 +35,7 @@ test("the card says how far, where the ghost is, and what a flat battery costs",
   const c = sprintCard("stretch", 293, 12.4, "at_sea", [0.5, 0.8], "Stay on the autopilot (same as the ghost)");
   assert.equal(
     c.text,
-    "The last stretch: 290 km to the finish line, and the ghost is 12 km behind. The battery only has to last to the line now, but run it flat and she stops until the sun charges it.",
+    "The last stretch: 290 km to the finish line, and the ghost is 12 km behind. The battery only has to last to the line, but if it runs flat she stops until the sun charges it.",
   );
   assert.deepEqual(c.labels, ["Sprint: 50% power", "Sprint: 80% power"]);
   assert.equal(c.keep, "Stay on the autopilot (same as the ghost)");
