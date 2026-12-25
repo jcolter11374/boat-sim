@@ -279,6 +279,8 @@
     #strip { flex-wrap: wrap; align-content: center; height: var(--strip-h); padding-top: .3em; background: rgba(13,21,38,.86); } /* the taller strip shows more sea: a whitecap under thin glass read as a stray box (Ines, Leo) */
     #strip .cell { flex: 0 0 20%; height: 3.6em; }
     #strip .c-time { flex-basis: 36%; } #strip #c-day { flex-basis: 26%; } #strip #c-head { flex-basis: 20%; } #strip #c-speed { flex-basis: 18%; }
+    body.live #strip .c-time { flex-basis: 37%; } body.live #strip #c-day { flex-basis: 30%; } body.live #strip #c-head { flex-basis: 14%; } body.live #strip #c-speed { flex-basis: 19%; } /* room for "Now" and "Day 49.4 · now 49.4" */
+    body.live #strip .l { white-space: normal; line-height: 1.15; } /* "speed between reports" takes two lines */
     #strip #c-bat { flex-basis: 26%; border-left: 0; padding-left: 0; } #strip #c-wind { flex-basis: 30%; } #strip #c-eq { flex: 1 1 0; }
     #toasts { width: min(420px, calc(100vw - 24px)); top: calc(var(--bar, 0px) + 54px); }
     #mapbox:not(.big) #chart, #mapbox:not(.big) .mhead { display: none; }
@@ -287,10 +289,10 @@
     #mapbtn { display: inline-block !important; }
   }
   /* A phone: three rows, as on the sailing screen (helm.html). The speed bar gets the top row to itself (it lay across
-     the day and heading), then day, heading, speed, then battery, wind and waves. No room for nine equipment icons. */
-  @media (max-width: 760px) {
+     the day and heading), then day, heading, speed, then battery, wind and waves (live: last report, arrival). No room
+     for nine equipment icons: breakdowns are in the log on the big map. Upright only: held sideways, two rows fit. */
+  @media (max-width: 760px) and (orientation: portrait) {
     :root { --strip-h: calc(var(--ui) * 12.67); }
-    :root:has(#c-report:not([hidden])) { --strip-h: calc(var(--ui) * 16.67); } /* the live tracker's last report and arrival take a fourth row */
     #strip { display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: 4em; align-content: center; padding: 0 .5em 0 .9em; }
     #strip .c-time { grid-column: 1 / 10; }
     #strip #keysbtn { grid-column: 10; grid-row: 1; margin: 0; justify-self: end; }
@@ -307,7 +309,13 @@
     body.drawer-open .poi-card:not(.poi-open) > :not(.poi-t):not(.poi-time) { display: none !important; }
     body.drawer-open .poi-card:not(.poi-open) .poi-t { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
-  @media (max-width: 700px) { #top { width: auto; right: var(--edge); } #mapbox.big #mside { display: none; } }
+  @media (max-width: 700px) { #top { width: auto; right: var(--edge); } }
+  /* Too narrow for the log beside the big chart: it goes underneath (it used to be hidden, so a phone never saw it). */
+  @media (max-width: 700px) and (orientation: portrait) {
+    #mapbox.big #mbody { flex-direction: column; }
+    #mapbox.big #chart { flex: 1 1 0; width: 100%; height: auto; min-height: 0; }
+    #mapbox.big #mside { flex: 1 1 0; width: auto; }
+  }
 </style>
 </head>
 <body>

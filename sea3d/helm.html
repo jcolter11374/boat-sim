@@ -382,9 +382,9 @@
     color: #fff; /* on its own glass, above the horizon: legible on any sky (Ines, r4) */ opacity: 0; transform: translateY(8px); transition: opacity .8s ease, transform .8s ease; }
   #goalcard.in { opacity: 1; transform: none; }
   #goalcard { isolation: isolate; }
-  /* While the goal card is up, the instruments wait (Leo): the sea and the goal, nothing else. */
   /* This tab sits straight on the sea with no panel behind it, so it needs its own dark fill. */
   #poidock { background: var(--hud-solid); }
+  /* While the goal card is up, the instruments wait (Leo): the sea and the goal, nothing else. */
   body.goal #strip, body.goal #mapbox, body.goal #orders-tab, body.goal #orders, body.goal #poidock { opacity: 0; pointer-events: none; }
   #strip, #mapbox, #orders-tab { transition: opacity .8s; }
   #goalcard[hidden] { display: none; }
