@@ -29,9 +29,9 @@ test("the menu has every page, and every link points at a real page", () => {
   const names = pages.map((f) => f.replace(".html", "")).sort();
   // The old Watch and Race pages stay on the site but no menu leads to them (M3: one sailing screen).
   assert.deepEqual([...new Set(LINKS.map((l) => l.page))].sort(), names.filter((n) => n !== "voyage" && n !== "race"));
-  // One-game step 1: Set sail, Boatyard, Practice up front; Watch a voyage, Race it, Leaderboard under More.
-  assert.deepEqual(LINKS.slice(1).filter((l) => !l.more).map((l) => l.label), ["Set sail", "Boatyard", "Practice"]);
-  assert.deepEqual(LINKS.filter((l) => l.more).map((l) => l.label), ["Watch a voyage", "Race it", "Leaderboard"]);
+  // Set sail and Boatyard up front; Practice (a side game: design review, 25 Dec 2026), Watch a voyage, Race it, Leaderboard under More.
+  assert.deepEqual(LINKS.slice(1).filter((l) => !l.more).map((l) => l.label), ["Set sail", "Boatyard"]);
+  assert.deepEqual(LINKS.filter((l) => l.more).map((l) => l.label), ["Practice", "Watch a voyage", "Race it", "Leaderboard"]);
   assert.ok(LINKS.every((l) => !/sped up/.test(l.title)), "T2: replays open in real time");
   for (const l of LINKS) assert.ok(l.href === "./" || pages.includes(l.href.slice(2).split("?")[0]), l.href);
 });

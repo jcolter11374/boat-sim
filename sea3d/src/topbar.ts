@@ -35,13 +35,15 @@ export function helmEntry(search: string): string {
   return "";
 }
 
-/** The menu (one-game plan, step 1): Set sail, Boatyard and Practice, then the rest under More.
+/** The menu: Set sail and Boatyard, then the rest under More. Practice went under More with the design
+ *  review of 25 Dec 2026 (docs/qa/design-review-2026-12.md): the game is "build a boat and sail it across",
+ *  and a yacht steered by hand off Annapolis is a side game, as its own words already said.
  *  `more` links sit in the More menu. Practice is the helm page with ?practice. */
 export const LINKS: (BarLink & { more?: boolean; search?: string })[] = [
   { page: "index", href: "./", label: "Home", short: "Home", title: "The title screen, with the live sea behind it" },
   { page: "helm", href: "./helm.html", label: "Set sail", short: "Sail", title: "Cross the Atlantic in your boat, on real weather" },
   { page: "boatyard", href: "./boatyard.html", label: "Boatyard", short: "Build", title: "Build your own boat, part by part, and see if she'd make it" },
-  { page: "helm", search: "practice", href: "./helm.html?practice", label: "Practice", short: "Practice", title: "Sail a yacht by hand off Annapolis. You don't need it for the crossing" },
+  { page: "helm", search: "practice", more: true, href: "./helm.html?practice", label: "Practice", short: "Practice", title: "Sail a yacht by hand off Annapolis. You don't need it for the crossing" },
   // Watch and Race are the Set sail card with the autopilot steering (M3): one sailing screen, not the old
   // voyage.html and race.html, which stay on the site but are no longer in any menu.
   { page: "helm", search: "watch", more: true, href: WATCH_HREF, label: "Watch a voyage", short: "Watch", title: "Let the autopilot sail, and watch her go." },
