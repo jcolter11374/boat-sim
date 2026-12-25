@@ -105,6 +105,7 @@ async function sail(page, button) {
 
 async function play(browser, sc) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

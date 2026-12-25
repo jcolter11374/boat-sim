@@ -30,6 +30,7 @@ const must = (ok, msg) => {
 
 async function open(browser, path) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
   const page = await ctx.newPage();
   page.setDefaultTimeout(T(30_000)); // a click with no wait of its own: Playwright's 30 s, stretched on a slow machine (pace.mjs)
   const errors = [];
@@ -236,6 +237,7 @@ const CHECKS = {
     run: async (page) => {
       const browser = page.context().browser();
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
+      await ctx.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
       await ctx.addInitScript(() => {
         const g = (window.__cw = { frames: [], busy: 0, reads: [0, 0, 0], links: [0, 0, 0] });
         const f = (t) => { g.frames.push(t); requestAnimationFrame(f); };

@@ -90,7 +90,7 @@ export function goalWords(km: number): Tip {
 }
 
 /** The tips after the goal. */
-export function tipWords(tip: Exclude<TipId, "goal">, touch = false): Tip {
+export function tipWords(tip: Exclude<TipId, "goal">, touch = false, simple = false): Tip {
   if (tip === "time")
     return {
       head: "Nothing to do yet.",
@@ -105,7 +105,11 @@ export function tipWords(tip: Exclude<TipId, "goal">, touch = false): Tip {
   // the power keys wait until she is off the autopilot, so they are not named here.
   return {
     head: "You can steer her yourself, any time.",
-    body: touch
+    body: simple
+      ? touch
+        ? "Press Steer, at the bottom, to turn her yourself. She then keeps going that way until you hand her back to the autopilot there. More decisions are coming."
+        : "Press \u2190 or \u2192 to turn her: that takes her off the autopilot, and she keeps going that way until you hand her back. Steer, at the bottom, has the button. Space pauses. More decisions are coming."
+      : touch
       ? "Open Orders, on the left, to turn her yourself. She then keeps going that way until you hand her back to the autopilot there. More decisions are coming."
       : "Press \u2190 or \u2192 to turn her: that takes her off the autopilot, and she keeps going that way until you hand her back. The Orders panel on the left has the button. Space pauses. More decisions are coming.",
   };

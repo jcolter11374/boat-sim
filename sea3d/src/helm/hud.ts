@@ -308,7 +308,12 @@ if (typeof window !== "undefined") window.addEventListener("resize", () => fitWi
 // The strip's real height, for the orders sheet that sits on it on a phone (--strip-h is a guess at it).
 if (typeof window !== "undefined" && typeof ResizeObserver !== "undefined") {
   const strip = document.getElementById("strip");
-  if (strip) new ResizeObserver(() => document.documentElement.style.setProperty("--strip-live", `${Math.round(strip.getBoundingClientRect().height)}px`)).observe(strip);
+  if (strip)
+    new ResizeObserver(() => {
+      // Hidden by the simple view (helm/calm.ts): its bar gives the height then, so a hidden strip says nothing.
+      const h = Math.round(strip.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty("--strip-live", `${h}px`);
+    }).observe(strip);
 }
 
 /** A race's two boats, by name: the lead cell then says which is ahead (no "you", no ghost). */
