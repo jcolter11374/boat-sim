@@ -33,15 +33,19 @@ export interface Started {
 const BOTH: Started = { me: true, ghost: true };
 const NO_START = "The race begins at a line far out in the ocean, and she never reached it.";
 
-/** One line, who won. */
+/** One line: did she reach Portugal (the win, John 25 Dec 2026), then how she did against the autopilot (the bonus). */
 export function headline(c: Card, started: Started = BOTH): string {
   const me = c.boat;
   const gh = c.ghost;
   const m = c.margin_days;
-  if (c.verdict === "draw") return "Level with the autopilot: within a day.";
-  if (c.verdict === "won") return m !== null ? `You beat the autopilot by ${days(m)}.` : `You made it to Portugal, and the autopilot didn't.`;
+  if (me.outcome === "arrived" && m !== null) {
+    if (c.verdict === "won") return `You reached Portugal, ${days(m)} ahead of the autopilot.`;
+    if (c.verdict === "lost") return `You reached Portugal. The autopilot was ${days(-m)} quicker.`;
+    return "You reached Portugal, level with the autopilot.";
+  }
+  if (c.verdict === "won") return `You reached Portugal, and the autopilot didn't.`;
   if (c.verdict === "lost")
-    return m !== null ? `The autopilot beat you by ${days(-m)}.` : started.me ? `The autopilot made it to Portugal, and you didn't.` : "The autopilot made it to Portugal. You never reached the start line.";
+    return started.me ? `The autopilot made it to Portugal, and you didn't.` : "The autopilot made it to Portugal. You never reached the start line.";
   if (!started.me) return started.ghost ? `Never reached the start line, on day ${d1(endDay(me))}.` : `Neither boat reached the start line.`;
   // Neither finished.
   const mine = FATE[me.outcome] ?? "Out of the race";

@@ -63,7 +63,7 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 720 }], ["pho
   await page.waitForFunction(() => document.body.classList.contains("goal"), null, { timeout: 240000 });
   await page.waitForTimeout(1200);
   const goal = await text(page, "goalcard");
-  check(/across the Atlantic/.test(goal) && /the ghost/.test(goal) && /before it/.test(goal), `${name}: the goal card says what the game is: "${goal.slice(0, 80)}..."`);
+  check(/across the Atlantic/.test(goal) && /the ghost/.test(goal) && /you have won/.test(goal) && /for a bonus/.test(goal), `${name}: the goal card says what the game is: "${goal.slice(0, 80)}..."`);
   check(!(await page.evaluate(() => document.getElementById("orders").classList.contains("open"))), `${name}: the orders drawer is shut`);
   await shot(page, `2-goal${sfx}`);
   // 3. One tip: nothing to do yet.
@@ -145,7 +145,7 @@ for (const [name, viewport] of [["desktop", { width: 1280, height: 720 }], ["pho
   await page.click("#go");
   await page.waitForFunction(() => document.body.classList.contains("goal"), null, { timeout: 240000 });
   await page.waitForTimeout(1000);
-  check(/^Beat the autopilot to Portugal\./.test(await text(page, "goalcard")), "a returning player's goal card is the short one");
+  check(/^Sail her to Portugal\./.test(await text(page, "goalcard")), "a returning player's goal card is the short one");
   await page.keyboard.press("End");
   await page.waitForTimeout(4000);
   check(!(await page.evaluate(() => document.getElementById("orders").classList.contains("open"))), "and the orders drawer stays shut for them too (Dec 2026: it no longer opens by itself)");

@@ -52,8 +52,8 @@ test("the goal says what the game is, where to, and who the ghost is", () => {
   const g = goalWords(5255.6);
   assert.equal(g.head, "Get your boat across the Atlantic.");
   assert.match(g.body, /^It is 5,256 km to the finish line off Portugal/);
-  assert.match(g.body, /A second boat, the ghost, makes the same crossing on autopilot\./);
-  assert.match(g.body, /get there before it\.$/);
+  assert.match(g.body, /Get her there and you have won\./);
+  assert.match(g.body, /A second boat, the ghost, makes the same crossing on autopilot: arrive ahead of it for a bonus\.$/);
 });
 
 test("the steering tip names only keys that do something on the autopilot, and none on a touch screen", () => {
