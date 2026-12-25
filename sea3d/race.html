@@ -6,32 +6,33 @@
 <title>Bluewater: Race it</title>
 <style>
   :root { --bar: 40px; } /* the shared top bar (src/topbar.ts) */
-  :root { --glass: rgba(10,22,38,.78); --line: rgba(160,200,255,.18); --ink: #e9f1fb; --dim: #9fb3c8;
-    --orange: #ff8a2a; --blue: #5fb4ff; --good: #3ddc97; --bad: #ff5d5d; --warn: #ffc247; }
+  /* One look (docs/qa/design-review-2026-12.md, piece 4): the title's navy, gold and cream. --orange is the old name of the accent. */
+  :root { --glass: rgba(13,21,38,.88); --line: rgba(217,179,108,.3); --ink: #f3efe6; --dim: #c9d1e0;
+    --orange: #d9b36c; --boat-a: #ff8a2a; --blue: #5fb4ff; --good: #3ddc97; --bad: #ff5d5d; --warn: #ffc247; }
   html { background: #0b1726; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 1200px 700px at 30% 0%, #1d3b5c 0%, #0b1726 100%) no-repeat;
     color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   .glass { background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-  a { color: #8ab4ff; }
+  a { color: #e6c585; }
   .muted { color: var(--dim); font-size: 12px; }
   .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
-  button { font: 600 13px system-ui, sans-serif; color: var(--ink); background: rgba(27,51,82,.75); border: 1px solid var(--line);
+  button { font: 600 13px system-ui, sans-serif; color: var(--ink); background: rgba(243,239,230,.08); border: 1px solid var(--line);
     border-radius: 9px; padding: 7px 11px; cursor: pointer; }
-  button:hover:not(:disabled) { border-color: #8ab4ff; }
+  button:hover:not(:disabled) { border-color: #e6c585; }
   button:disabled { opacity: .5; cursor: progress; }
   button.go { background: var(--orange); border-color: var(--orange); color: #1a0d02; }
-  select, input[type=text] { font: 13px system-ui, sans-serif; color: var(--ink); background: rgba(27,51,82,.75);
+  select, input[type=text] { font: 13px system-ui, sans-serif; color: var(--ink); background: #18223a;
     border: 1px solid var(--line); border-radius: 8px; padding: 5px 7px; }
   input[type=text] { width: 100%; box-sizing: border-box; }
   main { max-width: 1180px; margin: calc(var(--bar, 0px) + 18px) auto 30px; padding: 0 12px; display: grid; gap: 12px;
     grid-template-columns: 300px 1fr; grid-template-areas: "head head" "setup map" "setup boats" "views views" "card card" "season season"; }
   header { grid-area: head; padding: 12px 18px; }
-  header h1 { margin: 0; font-size: 22px; }
+  header h1 { margin: 0; font: 800 28px/1.1 "Fraunces", Georgia, serif; }
   header nav { float: right; font-size: 13px; }
   #setup { grid-area: setup; padding: 12px 14px; align-self: start; }
   #setup h2, section h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: .9px; text-transform: uppercase; color: var(--dim); }
-  .pick { border-left: 4px solid var(--orange); padding: 2px 0 6px 10px; margin-bottom: 10px; }
+  .pick { border-left: 4px solid var(--boat-a); padding: 2px 0 6px 10px; margin-bottom: 10px; }
   .pick.b { border-left-color: var(--blue); }
   .pick label, #setup > label { display: block; margin: 6px 0 2px; font-size: 12px; color: var(--dim); }
   #controls, #controls2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
@@ -43,14 +44,14 @@
   #timebar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; }
   #timebar .lbl { width: 100%; font-size: 12px; color: var(--dim); }
   #timebar button { padding: 5px 8px; font-size: 12px; }
-  #timebar button[aria-pressed="true"]:not(:disabled) { background: rgba(255,138,42,.22); border-color: rgba(255,138,42,.7); color: #fff; } /* as on the voyage strip: one solid orange button */
+  #timebar button[aria-pressed="true"]:not(:disabled) { background: rgba(217,179,108,.22); border-color: rgba(217,179,108,.7); color: #fff; } /* as on the voyage strip: one solid orange button */
   #rclock { width: 100%; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
   #msg { margin-top: 8px; font-size: 12.5px; min-height: 18px; }
   #mapbox { grid-area: map; padding: 10px 12px; }
   #map { width: 100%; height: 330px; display: block; border-radius: 8px; }
   #lead { font-size: 13px; margin-top: 4px; }
   #boats { grid-area: boats; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .boat { padding: 10px 14px; border-top: 4px solid var(--orange); }
+  .boat { padding: 10px 14px; border-top: 4px solid var(--boat-a); }
   .boat.b { border-top-color: var(--blue); }
   .boat h3 { margin: 0 0 4px; font-size: 15px; }
   .boat .row { display: flex; justify-content: space-between; font-size: 13px; padding: 1px 0; }
@@ -63,7 +64,7 @@
   #season th { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); font-weight: 600; }
   #views { grid-area: views; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   #views[hidden] { display: none; }
-  .view { position: relative; height: 320px; overflow: hidden; padding: 0; border-top: 4px solid var(--orange); }
+  .view { position: relative; height: 320px; overflow: hidden; padding: 0; border-top: 4px solid var(--boat-a); }
   .view.b { border-top-color: var(--blue); }
   .view canvas { display: block; border-radius: 0 0 12px 12px; }
   .view .tag { position: absolute; left: 10px; top: 8px; font-size: 12px; padding: 3px 8px; border-radius: 8px;

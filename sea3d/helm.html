@@ -7,8 +7,9 @@
 <style>
   :root { --ui: clamp(12px, 1.667vh, 18px); }
   :root { --bar: 40px; } /* the shared top bar (src/topbar.ts) */
-  :root { --glass: rgba(10,22,38,.78); --line: rgba(160,200,255,.18); --ink: #e9f1fb; --dim: #9fb3c8;
-    --orange: #ff8a2a; --good: #3ddc97; --bad: #ff5d5d; --warn: #ffc247; }
+  /* One look (docs/qa/design-review-2026-12.md, piece 4): the title's navy, gold and cream. --orange is the old name of the accent. */
+  :root { --glass: rgba(13,21,38,.82); --line: rgba(217,179,108,.3); --ink: #f3efe6; --dim: #c9d1e0;
+    --orange: #d9b36c; --good: #3ddc97; --bad: #ff5d5d; --warn: #ffc247; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1726; color: var(--ink);
     font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
   #app { position: fixed; inset: 0; }
@@ -18,13 +19,13 @@
   #still.gone { opacity: 0; transition: opacity .5s ease; }
   .glass { background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-  a { color: #8ab4ff; }
+  a { color: #e6c585; }
   .muted { color: var(--dim); font-size: 12px; }
   .good { color: var(--good); } .bad { color: var(--bad); }
-  button { font: 600 13px system-ui, sans-serif; color: var(--ink); background: rgba(27,51,82,.75); border: 1px solid var(--line);
+  button { font: 600 13px system-ui, sans-serif; color: var(--ink); background: rgba(243,239,230,.08); border: 1px solid var(--line);
     border-radius: 9px; padding: 7px 11px; cursor: pointer; }
-  button:hover:not(:disabled) { border-color: #8ab4ff; }
-  button[aria-pressed="true"] { background: rgba(255,138,42,.18); border-color: var(--orange); }
+  button:hover:not(:disabled) { border-color: #e6c585; }
+  button[aria-pressed="true"] { background: rgba(217,179,108,.18); border-color: var(--orange); }
   button:disabled { opacity: .5; cursor: progress; }
   button.go { background: var(--orange); border-color: var(--orange); color: #1a0d02; }
   #bat { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; margin-top: 3px; overflow: hidden; }
@@ -45,7 +46,7 @@
   #runs button { padding: 5px 7px; font-size: 12px; }
   /* The clock (John, 11 Nov): time runs by itself once you set sail, at a speed you choose
      here, like a flight sim's time compression. It stops itself when something happens. */
-  #preview { font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: rgba(255,138,42,.12); border-left: 3px solid #ff8a2a; }
+  #preview { font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: rgba(217,179,108,.12); border-left: 3px solid #ff8a2a; }
   /* The finish banner: the page places it each time in the empty sky, clear of the cape, the lighthouse and the boat (helm/arrivalShot.ts bannerSpot). */
   #arrive { position: fixed; top: calc(var(--bar, 0px) + 12px); left: 12px; width: min(430px, calc(100vw - 24px)); box-sizing: border-box;
     padding: 10px 14px 12px; border-left: 4px solid #3ddc97; z-index: 7; animation: arrive-in 1.2s ease-out; }
@@ -245,7 +246,7 @@
   #compass .hint { position: absolute; right: 6px; top: 2px; font-size: 9.5px; color: var(--dim); letter-spacing: .5px; }
   #lookup { position: fixed; top: calc(var(--bar, 0px) + var(--edge) + 66px); left: 50%; transform: translateX(-50%); z-index: 5; font: 600 12px system-ui, sans-serif; padding: 4px 12px;
     border-radius: 8px; border: 1px solid var(--hud-line); background: var(--strip-bg); color: var(--ink); cursor: pointer; transition: opacity .8s; }
-  #lookup[aria-pressed="true"] { background: rgba(255,138,42,.22); border-color: rgba(255,138,42,.7); }
+  #lookup[aria-pressed="true"] { background: rgba(217,179,108,.22); border-color: rgba(217,179,108,.7); }
   #skylabels { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
   #skylabels span { position: absolute; transform: translate(-50%, -100%); margin-top: -10px; font-size: 11.5px; color: #e9f1fb; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
   #skylabels span::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 7px; background: rgba(233,241,251,.6); }
@@ -332,8 +333,8 @@
   .ss-continue a#ss-continue-go { display: block; text-align: center; text-decoration: none; margin: 8px 0 6px; padding: 11px; border-radius: 10px; background: var(--orange, #ff8a2a); color: #1a0d02; font-size: 16px; }
   .ss-continue a#ss-continue-go[hidden] { display: none; }
   .ss-ask-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .ss-ask-btns button { cursor: pointer; font: 650 13px system-ui, sans-serif; border-radius: 8px; padding: 7px 12px; color: #e9f1fb; background: rgba(27,51,82,.7); border: 1px solid rgba(160,200,255,.3); }
-  .ss-ask-btns button:hover { border-color: #8ab4ff; }
+  .ss-ask-btns button { cursor: pointer; font: 650 13px system-ui, sans-serif; border-radius: 8px; padding: 7px 12px; color: #e9f1fb; background: #18223a; border: 1px solid rgba(160,200,255,.3); }
+  .ss-ask-btns button:hover { border-color: #e6c585; }
   .ss-ask-btns button:focus-visible { outline: 2px solid var(--orange, #ff8a2a); outline-offset: 2px; }
   #ss-ask-keep { background: var(--orange, #ff8a2a); border-color: var(--orange, #ff8a2a); color: #1a0d02; }
   .ss-opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -342,11 +343,11 @@
   body.ss-filling #ss-where-opts { min-height: 81px; } body.ss-filling #ss-when-opts { min-height: 45px; }
   /* The short card (24 Nov): who steers, racing, challenges and today's weather open on "More ways to sail", so they hold no place. */
   #more summary .muted { font-weight: 400; }
-  .ss-pill { font: 600 13.5px system-ui, sans-serif; color: var(--ink); text-align: left; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: rgba(27,51,82,.55); cursor: pointer; }
+  .ss-pill { font: 600 13.5px system-ui, sans-serif; color: var(--ink); text-align: left; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: rgba(243,239,230,.08); cursor: pointer; }
   .ss-pill small { font-weight: 400; color: var(--dim); margin-left: 6px; }
-  .ss-pill:hover { border-color: #8ab4ff; }
+  .ss-pill:hover { border-color: #e6c585; }
   .ss-pill:focus { outline: none; } .ss-pill:focus-visible { outline: 2px solid #e6c585; outline-offset: 2px; } /* a ring for the keyboard only (Elena) */
-  .ss-pill[aria-pressed="true"] { border-color: var(--orange, #ff8a2a); background: rgba(255,138,42,.2); }
+  .ss-pill[aria-pressed="true"] { border-color: var(--orange, #ff8a2a); background: rgba(217,179,108,.2); }
   .ss-link { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .ss-link:focus-visible { outline: 2px solid var(--orange, #ff8a2a); outline-offset: 2px; }
   #ss-why { margin: 6px 0 0; font-size: 12.5px; }
@@ -370,11 +371,11 @@
   #r-next { border-top: 1px solid var(--line); margin: 10px 0; padding-top: 6px; }
   #r-next .standing { color: var(--ink); font-weight: 600; }
   #r-next .next { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
-  #r-next .next a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; background: rgba(27,51,82,.6); }
-  #r-next .next a:hover, #r-next .next a:focus-visible { background: rgba(27,51,82,.95); }
+  #r-next .next a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; background: rgba(243,239,230,.08); }
+  #r-next .next a:hover, #r-next .next a:focus-visible { background: rgba(243,239,230,.16); }
   .card p { color: #d4e1f0; margin: 8px 0; }
   .card label { display: block; margin: 8px 0; }
-  .card select { font: inherit; color: var(--ink); background: rgba(27,51,82,.9); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+  .card select { font: inherit; color: var(--ink); background: #18223a; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
   /* F3: the goal card, over the opening view in the clear sky at the top left (Iris's box: top 45%, left 60%). */
   #goalcard { position: fixed; left: 6vw; top: 5vh; max-width: min(64vw, 800px); z-index: 7; pointer-events: none; box-sizing: border-box;
     padding: 20px 28px 22px; border-radius: 16px; background: rgba(8,18,32,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(160,200,255,.14);
@@ -398,7 +399,7 @@
   #tip[hidden] { display: none; }
   #tip b { display: block; font-size: 16px; font-weight: 650; margin-bottom: 3px; }
   #tip span { display: block; color: rgba(255,255,255,.92); }
-  #tip button { margin-top: 9px; font: 500 13px system-ui, sans-serif; color: #fff; background: rgba(27,51,82,.9); border: 1px solid rgba(160,200,255,.3); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+  #tip button { margin-top: 9px; font: 500 13px system-ui, sans-serif; color: #fff; background: #18223a; border: 1px solid rgba(160,200,255,.3); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
   #tip button:hover, #tip button:focus-visible { background: rgba(40,72,112,.95); }
   /* Out of the way of anything bigger: the open drawer sits where it is, and the wheel, the ending and a bare screen have no tips. */
   body.orders-open #tip, body.at-wheel #tip, body.results #tip, body.arriving #tip, body.bare #tip, body.goal #tip, body.cinema #tip, body:has(#mapbox.big) #tip { display: none; }
@@ -457,7 +458,7 @@
   .rc-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .rc-btns button, .rc-btns .btn { font-size: 14px; padding: 8px 14px; border-radius: 9px; }
   .rc-btns .go { font-weight: 600; padding: 8px 20px; }
-  .rc-btns .btn { color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: rgba(27,51,82,.6); }
+  .rc-btns .btn { color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: rgba(243,239,230,.08); }
   .rc-links { display: flex; gap: 14px; margin: 10px 0 2px; font-size: 13px; }
   .rc-links a { color: var(--dim); text-decoration: none; }
   .rc-links a:hover, .rc-links a:focus-visible { color: var(--ink); text-decoration: underline; }
@@ -505,8 +506,8 @@
   /* ---------- The sailing screen (Leo's layout plan, approved by Elena 12 Nov; built by Jonas) ----------
      The world gets the screen: one instrument strip at the bottom, the orders in a drawer on the left,
      a corner map top right, toasts top centre. Everything else is one key or one click away. */
-  :root { --hud: rgba(8,16,28,.46); --hud-solid: rgba(8,16,28,.82); --hud-line: rgba(200,220,245,.14);
-    --strip-w: min(calc(var(--ui) * 93), calc(100vw - 16px)); --strip-h: calc(var(--ui) * 4.83); --edge: 10px; --strip-bg: rgba(10,18,28,.62); }
+  :root { --hud: rgba(13,21,38,.5); --hud-solid: rgba(13,21,38,.86); --hud-line: rgba(217,179,108,.24);
+    --strip-w: min(calc(var(--ui) * 93), calc(100vw - 16px)); --strip-h: calc(var(--ui) * 4.83); --edge: 10px; --strip-bg: rgba(13,21,38,.7); }
   .hud { background: var(--hud); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); border-radius: 10px; }
   .num, #strip .v, #wheel .w-cell b, #wheel-goal { font-variant-numeric: tabular-nums; }
   /* The simple sailing view (helm/calm.ts; design review, 25 Dec 2026). The title screen's navy, gold and
@@ -667,7 +668,7 @@
   #timebar button { white-space: nowrap; flex: none; }
   #timebar[hidden] { display: none; }
   #timebar button { padding: .1em .5em; border-radius: .5em; font-size: .92em; font-weight: 600; line-height: 1.45em; background: rgba(255,255,255,.07); border-color: transparent; color: #c9d7e8; }
-  #timebar button[aria-pressed="true"] { background: rgba(255,138,42,.22); border-color: rgba(255,138,42,.7); color: #fff; }
+  #timebar button[aria-pressed="true"] { background: rgba(217,179,108,.22); border-color: rgba(217,179,108,.7); color: #fff; }
   #timebar #t-pause { min-width: 2.2em; }
   #timebar.paused #t-pause { background: var(--orange); border-color: var(--orange); color: #1a0d02; }
   #c-headv .sub { margin-left: .25em; }
@@ -676,7 +677,7 @@
   #keylist[hidden] { display: none; }
   #keylist:not([hidden]) { flex-wrap: wrap; }
   #keylist .picq { flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hud-line); color: var(--dim); }
-  #keylist .picq select { font: inherit; color: var(--ink); background: rgba(27,51,82,.7); border: 1px solid var(--hud-line); border-radius: 6px; padding: 2px 6px; }
+  #keylist .picq select { font: inherit; color: var(--ink); background: #18223a; border: 1px solid var(--hud-line); border-radius: 6px; padding: 2px 6px; }
   #keylist .kh { font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--dim); margin: 2px 0 4px; }
   #keylist:not([hidden]) { display: flex; gap: 22px; }
   #keylist .kg { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; }
@@ -700,7 +701,7 @@
     transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s; }
   body.sailing #orders:not(.open) { transform: translateX(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
   #orders h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: .9px; text-transform: uppercase; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
-  #coach { margin: 0 0 8px; padding: 6px 9px; border-radius: 7px; background: rgba(255,138,42,.14); border-left: 3px solid var(--orange); font-size: 13px; }
+  #coach { margin: 0 0 8px; padding: 6px 9px; border-radius: 7px; background: rgba(217,179,108,.14); border-left: 3px solid var(--orange); font-size: 13px; }
   #coach[hidden] { display: none; }
   #dialrow { display: flex; gap: 12px; align-items: center; }
   #dial { width: 132px; height: 132px; cursor: crosshair; touch-action: none; flex: none; }
@@ -762,7 +763,7 @@
   #batbar { height: 100%; width: 100%; background: var(--good); transition: width .4s; }
   #mside .lh { font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--dim); border-top: 1px solid var(--hud-line); padding-top: 6px; }
   #log { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; font-size: 12.5px; }
-  #log li { padding: 3px 0 3px 8px; border-left: 3px solid #8ab4ff; margin-bottom: 4px; }
+  #log li { padding: 3px 0 3px 8px; border-left: 3px solid #e6c585; margin-bottom: 4px; }
   #log li .when { color: var(--dim); font-size: 11px; display: block; }
   #log:empty::before { content: "Nothing yet."; color: var(--dim); }
 
@@ -770,7 +771,7 @@
   #notes { position: fixed; top: calc(var(--bar, 0px) + var(--edge)); left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 520px)); min-width: 280px;
     display: flex; flex-direction: column; gap: 6px; z-index: 7; pointer-events: none; }
   body.at-wheel #notes { top: calc(var(--bar, 0px) + 52px); }
-  .note { padding: 6px 12px; border-left: 3px solid #8ab4ff; font-size: 13.5px; background: var(--hud-solid); border-radius: 9px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  .note { padding: 6px 12px; border-left: 3px solid #e6c585; font-size: 13.5px; background: var(--hud-solid); border-radius: 9px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     animation: toast-in .35s cubic-bezier(.2,.8,.2,1); transition: opacity .6s, transform .6s; }
   .note .when { font-size: 10.5px; color: var(--dim); letter-spacing: .3px; }
   .note .txt { color: #f4f8fc; }
@@ -805,7 +806,7 @@
   #wheel .w-cell .w-bar, #wheel .w-cell .w-gauge { grid-row: 3; grid-column: 1 / 3; height: 3px; margin: 3px 0 0; }
   #wheel .w-ctl { justify-content: flex-end; padding-left: .83em; border-left: 1px solid var(--hud-line); height: 3.5em; }
   #wheel .w-speeds button, #wheel .w-ctl > button { padding: .1em .5em; border-radius: .5em; font-size: .92em; font-weight: 600; line-height: 1.45em; background: rgba(255,255,255,.07); border-color: transparent; color: #c9d7e8; }
-  #wheel .w-speeds button[aria-pressed="true"] { background: rgba(255,138,42,.22); border-color: rgba(255,138,42,.7); color: #fff; }
+  #wheel .w-speeds button[aria-pressed="true"] { background: rgba(217,179,108,.22); border-color: rgba(217,179,108,.7); color: #fff; }
   #wheel .w-help { width: 1.83em; height: 1.83em; padding: 0 !important; border-radius: 50% !important; }
   #wheel-goal { background: var(--strip-bg); border: 1px solid var(--hud-line); box-shadow: none; }
 
