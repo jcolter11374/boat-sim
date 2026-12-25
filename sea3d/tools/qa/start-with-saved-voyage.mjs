@@ -14,6 +14,7 @@ const server = spawn("node_modules/.bin/vite", ["preview", "--port", String(PORT
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+await context.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
 await context.route("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/**", (route) => {
   const name = new globalThis.URL(route.request().url()).pathname.split("/").pop();
   const type = name.endsWith(".mjs") || name.endsWith(".js") ? "text/javascript" : name.endsWith(".wasm") ? "application/wasm" : name.endsWith(".json") ? "application/json" : "application/octet-stream";

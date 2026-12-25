@@ -22,6 +22,7 @@ await new Promise((r) => setTimeout(r, 2500));
 
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+await context.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
 if (process.env.PYODIDE_DIR) {
   await context.route("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/**", (route) => {
     const name = new globalThis.URL(route.request().url()).pathname.split("/").pop();

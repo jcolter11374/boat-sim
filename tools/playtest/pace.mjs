@@ -31,6 +31,7 @@ export const T = (ms) => Math.round(ms * pace);
  *  Returns { frameMs, pace }. If the page won't draw, the stretch stays 1 and the checks say why themselves. */
 export async function measurePace(browser, site) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("boatsim.helm.details", "1"); } catch {} }); // every instrument on the sailing screen, as before the simple view (helm/calm.ts)
   let frameMs = 0;
   try {
     const page = await ctx.newPage();

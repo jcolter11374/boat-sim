@@ -509,6 +509,66 @@
     --strip-w: min(calc(var(--ui) * 93), calc(100vw - 16px)); --strip-h: calc(var(--ui) * 4.83); --edge: 10px; --strip-bg: rgba(10,18,28,.62); }
   .hud { background: var(--hud); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); border-radius: 10px; }
   .num, #strip .v, #wheel .w-cell b, #wheel-goal { font-variant-numeric: tabular-nums; }
+  /* The simple sailing view (helm/calm.ts; design review, 25 Dec 2026). The title screen's navy, gold and
+     serif, so the game has one look from the first screen on. Hidden unless body.calm; "More" (body.details)
+     brings back the strip, the small chart, the Orders tab and the key hint. */
+  :root { --calm-navy: rgba(13,21,38,.88); --calm-gold: #d9b36c; --calm-ink: #f3efe6; --calm-dim: #c9d1e0; --calm-line: rgba(217,179,108,.3); }
+  #calm-top, #calm-bar, #calm-back { display: none; }
+  .calm-panel { position: fixed; z-index: 5; box-sizing: border-box; left: 50%; transform: translateX(-50%); font-size: var(--ui); color: var(--calm-ink);
+    background: var(--calm-navy); border: 1px solid var(--calm-line); border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.25); transition: opacity .8s; }
+  body.calm.sailing:not(.details) :is(#strip, #orders-tab) { display: none !important; }
+  body.calm.sailing:not(.details) #mapbox:not(.big) { display: none; }
+  body.calm.sailing:not(.details, .results, .arriving, .bare, .cinema, .at-wheel, .docked, .docking) #calm-top { display: block; }
+  body.calm.sailing:not(.details, .results, .arriving, .bare, .cinema, .at-wheel, .docked, .docking) #calm-bar { display: flex; }
+  body.calm.sailing.details:not(.results, .arriving, .bare, .cinema, .at-wheel, .docked, .docking, .goal) #calm-back { display: block; }
+  body.goal .calm-panel { opacity: 0; pointer-events: none; }
+  body:has(#mapbox.big) #calm-top { display: none !important; }
+  #calm-top { top: calc(var(--bar, 0px) + var(--edge)); width: clamp(300px, calc(100vw - 740px), 660px); padding: .85em 1.3em .8em; }
+  #calm-top .ct-ends { display: flex; justify-content: space-between; font-size: .875em; letter-spacing: .08em; text-transform: uppercase; color: var(--calm-dim); }
+  #ct-line { position: relative; height: 1.5em; margin-top: .15em; }
+  #ct-line::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: rgba(243,239,230,.25); }
+  #ct-fill { position: absolute; left: 0; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: var(--calm-gold); width: 0; }
+  #ct-boat, #ct-ghost { position: absolute; top: 50%; box-sizing: border-box; border-radius: 50%; transform: translate(-50%, -50%); }
+  #ct-boat { width: 1.2em; height: 1.2em; background: var(--calm-gold); border: 2px solid #0a1224; left: 0; }
+  #ct-ghost { width: .8em; height: .8em; border: 2px solid var(--calm-dim); background: #0a1224; left: 0; }
+  #calm-top .ct-row { display: flex; justify-content: space-between; align-items: baseline; gap: .3em 1em; flex-wrap: wrap; margin-top: .1em; }
+  #ct-day { font: 600 1.5em/1.2 "Fraunces", Georgia, serif; font-variant-numeric: tabular-nums; }
+  #ct-togo { color: var(--calm-dim); font-variant-numeric: tabular-nums; }
+  #ct-lead { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #ct-lead[data-state="ahead"] { color: #8fe3b6; } #ct-lead[data-state="behind"] { color: #ffb38a; }
+  #calm-top .ct-status { display: flex; flex-wrap: wrap; gap: .2em 1.4em; margin-top: .55em; padding-top: .55em; border-top: 1px solid rgba(243,239,230,.14); color: var(--calm-dim); }
+  #calm-top .ct-status b { color: var(--calm-ink); font-weight: 600; margin-left: .25em; }
+  #calm-top .ct-status b[data-state="warn"] { color: var(--warn); } #calm-top .ct-status b[data-state="bad"] { color: #ff9d8f; }
+  #calm-bar { bottom: var(--edge); max-width: calc(100vw - 16px); padding: .6em; gap: .5em 1.6em; align-items: center; justify-content: center; flex-wrap: wrap; }
+  #calm-bar .cb-time, #calm-bar .cb-do { display: flex; gap: .5em; align-items: center; }
+  #calm-bar button, #calm-back { min-height: 44px; padding: 0 1.1em; border-radius: 10px; font: 600 1.1em/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--calm-ink);
+    background: rgba(243,239,230,.08); border: 1px solid rgba(243,239,230,.35); cursor: pointer; white-space: nowrap; }
+  #calm-bar button:hover, #calm-back:hover { background: rgba(243,239,230,.16); }
+  #calm-bar button[aria-pressed="true"]:not(#cb-pause) { border-color: var(--calm-gold); color: var(--calm-gold); }
+  #calm-bar .cb-skip { background: var(--calm-gold); border-color: var(--calm-gold); color: #131a2b; }
+  #calm-bar .cb-skip:hover { background: #e6c585; }
+  #calm-bar .cb-skip[aria-pressed="true"] { color: #131a2b !important; box-shadow: 0 0 0 2px #131a2b, 0 0 0 4px var(--calm-gold); }
+  #cb-pause { width: 48px; padding: 0 !important; display: grid; place-items: center; }
+  #cb-pause svg { width: 16px; height: 16px; fill: currentColor; } #cb-pause .i-play, #cb-pause.paused .i-pause { display: none; } #cb-pause.paused .i-play { display: block; }
+  #cb-pause.paused { border-color: var(--calm-gold); color: var(--calm-gold); }
+  #calm-bar.over .cb-time { display: none; }
+  #calm-back { position: fixed; z-index: 5; left: var(--edge); bottom: calc(var(--edge) + var(--strip-h) + 8px); font-size: var(--ui); min-height: 36px; background: var(--calm-navy); border-color: var(--calm-line); }
+  /* What used to sit at the top centre goes under the band (--calm-h: its height and a gap, 0 while it is hidden;
+     set by helm/calm.ts). On a window too narrow for the tip beside the band, the tip goes under it too, and
+     the notes under the tip. */
+  body.calm.sailing #notes { top: calc(var(--bar, 0px) + var(--edge) + var(--calm-h, 0px)); }
+  body.calm.sailing #soundask { top: calc(var(--bar, 0px) + var(--edge) + var(--calm-h, 0px)); }
+  body.calm.sailing.asking-sound #notes { top: calc(var(--bar, 0px) + var(--edge) + var(--calm-h, 0px) + 42px); }
+  @media (max-width: 1180px) { body.calm.sailing.tip-over-notes:not(.orders-open):not(.goal):not(.at-wheel):not(.results):not(.arriving):not(.bare):not(.cinema):not(:has(#mapbox.big)) #notes { top: calc(var(--bar, 0px) + var(--edge, 12px) + max(var(--calm-h, 0px), var(--tip-h, 140px) + 8px)); } }
+  @media (max-width: 1040px) {
+    body.calm.sailing #tip { top: calc(var(--bar, 0px) + var(--edge, 12px) + var(--calm-h, 0px)); }
+    body.calm.sailing.tip-over-notes:not(.orders-open):not(.goal):not(.at-wheel):not(.results):not(.arriving):not(.bare):not(.cinema):not(:has(#mapbox.big)) #notes { top: calc(var(--bar, 0px) + var(--edge, 12px) + var(--calm-h, 0px) + var(--tip-h, 140px) + 8px); }
+  }
+  /* The key line sits above the bar. */
+  body.calm.sailing:not(.details) #keyhint { bottom: calc(var(--edge) + 44px + var(--ui) * 1.2 + 14px); }
+  @media (max-width: 760px) { #calm-top { width: calc(100vw - 16px); } #calm-bar { width: calc(100vw - 16px); padding: .5em .4em; } #calm-bar button { padding: 0 .55em; font-size: 1em; }
+    #calm-bar .cb-time, #calm-bar .cb-do { gap: .35em; } #cb-pause { width: 40px; } }
+
   button.x { background: none; border: 0; padding: 0 4px; font-size: 18px; line-height: 1; color: var(--dim); }
   button.x:hover { color: var(--ink); }
   /* The site's bar slides up once you set sail; the mouse at the top edge or Esc brings it back. */
@@ -843,6 +903,29 @@
   <label class="picq" title="Lower draws faster on an older computer. Your pick is remembered.">Picture <select id="picq"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
 </div>
 
+<!-- The simple sailing view (helm/calm.ts; design review, 25 Dec 2026): where she is, how she is, what you can do.
+     "More" shows every instrument again. -->
+<section id="calm-top" class="calm-panel" aria-label="Your crossing">
+  <div class="ct-ends"><span>Chesapeake Bay</span><span>Portugal</span></div>
+  <div id="ct-line" role="img" aria-label=""><i id="ct-fill"></i><i id="ct-ghost" title="The autopilot's boat" hidden></i><i id="ct-boat" title="Your boat"></i></div>
+  <div class="ct-row"><span class="ct-where"><b id="ct-day">Day 0.0</b> <span id="ct-togo"></span></span><span id="ct-lead" hidden></span></div>
+  <div class="ct-status"><span>Battery <b id="ct-bat">–</b></span><span>Sea <b id="ct-sea">–</b></span><span>Boat <b id="ct-boatok">–</b></span></div>
+</section>
+<section id="calm-bar" class="calm-panel" role="group" aria-label="Time, steering and the map">
+  <span class="cb-time" role="group" aria-label="How fast time runs">
+    <button id="cb-pause" aria-pressed="false" aria-label="Pause" title="Pause or carry on (Space)"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button>
+    <button class="cb-rate" data-rate="rt" aria-pressed="false" title="Real time: a second of the voyage every second (key 1)">Real time</button>
+    <button class="cb-rate" data-rate="6" aria-pressed="false" title="Six hours every second (key 3)">Sail</button>
+    <button class="cb-rate" data-rate="24" aria-pressed="false" title="A day every second (key 4)">Fast</button>
+    <button class="cb-rate cb-skip" data-rate="96" aria-pressed="false" title="Four days every second, until the next decision or stop (key 5)">Skip ahead</button>
+  </span>
+  <span class="cb-do">
+    <button id="cb-steer" title="Your orders: steer her, or hand her back to the autopilot (O)">Steer</button>
+    <button id="cb-map" title="The chart (M)">Map</button>
+    <button id="cb-more" title="Show every instrument: heading, speed, wind, equipment, the small chart">More</button>
+  </span>
+</section>
+<button id="calm-back" title="Back to the simple view">Simple view</button>
 <div id="compass" aria-label="Compass: which way the camera is looking" hidden><div id="tape"></div><div class="mid"></div><div class="hint">VIEW</div></div>
 <button id="lookup" aria-pressed="false" title="Tilt the view up to see the moon and stars (L)" hidden>&#11014; Look up at the sky</button>
 <div id="skylabels" hidden></div>

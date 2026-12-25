@@ -106,6 +106,7 @@ import { bandLine, slideRoom } from "./framing";
 import { focusBoat, type Focus } from "./focus";
 import { equipmentParts } from "./replay/equipment";
 import { equipmentIcons } from "./replay/hud";
+import { DETAILS_KEY, initCalm, setDetails, showCalm, showCalmBoat, showCalmDay, wantsDetails } from "./helm/calm";
 import { Cinema, filmButtons, heightOf, knockdownShot, motorShot, slideTo, type CinemaHost, type Moment } from "./cinema";
 import { OceanSound, rigFor as rigOf } from "./sound";
 import { loadPois, passes, PoiCards, wreckBelow, type Poi } from "./pois";
@@ -1140,6 +1141,7 @@ function showSailOrders(): void {
   const sailing = page.status?.sailing;
   $("sailrow").hidden = !sailing;
   document.body.classList.toggle("sailboat", !!sailing);
+  if (sailing) document.body.classList.remove("calm"); // the yachts keep every instrument for now (helm/calm.ts)
   if (!sailing) return;
   const key = `${sailing.plans.join()}|${sailing.has_engine}`;
   if (key !== sailPlansShown) {
@@ -1248,6 +1250,7 @@ function drawWhen(force = false): void {
   $("clock").textContent = day;
   if (!whenHere) return;
   $("day").textContent = day;
+  showCalmDay(day);
   $("when").textContent = new Date(ms).toUTCString().slice(5, 22) + " UTC";
   $("local").textContent = localTime(ms, whenHere[0], whenHere[1]);
   // The strip's date beside the day: the boat's local time and its zone, short; UTC on hover.
@@ -1373,6 +1376,8 @@ function showReadings(raw: Status): void {
   );
   $("m-togo").textContent = `${est ? "about " : ""}${Math.round(toGo).toLocaleString()} km to go`;
   showMiles(toGo, here, !!est);
+  // The simple view (helm/calm.ts): the same numbers in plain words, on one line across the ocean.
+  showCalm({ toGo, total: milesStartKm, lead: game.ghost && !WATCH ? lead : undefined, guess: !!est, battery: s.sailing ? undefined : socNow == null ? null : soc, waves: w ? w.hs : undefined });
   $("c-wind").title = `${$("weather").textContent}. Click for the 5-day forecast (F)`;
   if (s.mode === "base" && s.base) {
     const last = dayOf(s.base.last_report.t);
@@ -4803,6 +4808,15 @@ async function begin(): Promise<void> {
     // paused where it was left; ?clock=paused starts paused (for tests).
     forecastAt = page.status!.day * 24;
     document.body.classList.add("sailing");
+    // The simple view for a plain crossing you steer (helm/calm.ts); "More" there shows every instrument.
+    document.body.classList.toggle("calm", !SPECTATE && !PRACTICE && mode !== "base" && !page.challenge && !page.status?.sailing);
+    let hudAsked: string | null = null;
+    try {
+      hudAsked = localStorage.getItem(DETAILS_KEY);
+    } catch {
+      /* private mode */
+    }
+    setDetails(wantsDetails(location.search, hudAsked), false);
     const coach = shared || SPECTATE ? null : mode === "base" ? "Pick a heading and power, then send it: it reaches the boat at its next check-in." : "The autopilot is steering, just like the ghost's. To get ahead, you'll have to make better calls than it does. The first one is coming.";
     $("loading").hidden = true;
     if (shared || params.get("clock") === "paused" || page.status?.over) setRate(0);
@@ -4820,7 +4834,8 @@ async function begin(): Promise<void> {
     // One thing to read at a time (Leo): the goal card first, then the drawer with its coach line
     // and the key hint; the sound ask a minute in.
     const opening = () => {
-      hud.sailing(coach);
+      // In the simple view the drawer never opens by itself: "Steer" is on the bar (helm/calm.ts).
+      hud.sailing(document.body.classList.contains("calm") && !document.body.classList.contains("details") ? null : coach);
       $("keyhint").hidden = false;
       setTimeout(hideKeyHint, 60_000);
     };
@@ -4923,6 +4938,8 @@ $<HTMLInputElement>("power").addEventListener("input", (e) => {
 $<HTMLInputElement>("power").addEventListener("change", () => void setOrder(order, power));
 $("s6").addEventListener("click", () => void sail("6h"));
 $("sday").addEventListener("click", () => void sail("day"));
+// The simple view's Steer and Map press the buttons they stand for (helm/calm.ts).
+initCalm({ steer: () => $("orders-tab").click(), map: () => $("mapbtn").click() });
 $("nl-end").addEventListener("click", () => void sail("end"));
 // A tap on a locked control says why (Leo). Inert controls don't get the click; their drawer does.
 $("orders").addEventListener("click", (ev) => {
@@ -5991,7 +6008,9 @@ startWhenBuilt(renderer, scene, camera, () => renderer.setAnimationLoop(() => {
       propWash.update(t, propAt, -Math.cos(yaw), Math.sin(yaw), model.gear.shown.spin, stw, spec.cruiseSpeed, hs, atmos.foamLight, power);
     }
     // The strip's equipment cell (the same icons as Watch a voyage): the watched boat's parts at the shown hour.
-    equipmentIcons(equipmentParts(spec.key, r ? commsAt(r, h) : null, failedNow), true, "", false);
+    const partsNow = equipmentParts(spec.key, r ? commsAt(r, h) : null, failedNow);
+    equipmentIcons(partsNow, true, "", false);
+    showCalmBoat(partsNow);
     model.rig?.update(dt, {
       flow: apparentFlow(wu, wv, stw, 90 - THREE.MathUtils.radToDeg(smoothYaw)),
       plan: wheelNow ? wheelNow.plan : r ? planAt(r, h) : null,
