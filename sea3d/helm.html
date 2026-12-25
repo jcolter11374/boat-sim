@@ -776,6 +776,7 @@
   .note .txt { color: #f4f8fc; }
   .note.out { opacity: 0; transform: translateY(-6px); }
   .note-on { display: block; margin: 8px 0 4px; pointer-events: auto; } .note.out .note-on { pointer-events: none; }
+  body.calm:not(.details) .note .note-on { background: var(--calm-gold); border-color: var(--calm-gold); color: #131a2b; }
   body:has(#decide:not([hidden])) .note-on { display: none; } /* a decision is the way on */
   @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
   #ghosttag { position: fixed; transform: translate(-50%, -120%); font: 600 11.5px system-ui, sans-serif; color: #dbe6f5; background: var(--hud); border-radius: 8px; padding: 2px 8px;
