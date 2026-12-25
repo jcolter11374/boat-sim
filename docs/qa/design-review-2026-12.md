@@ -113,3 +113,23 @@ cinematic have no button in the simple view (keys F, ?, V, C work; More shows th
   old look inside the new frame.
 - "Skip ahead" stops for decisions and stops, not only decisions.
 - Seen on software graphics only. Nobody has looked at it on a real graphics card.
+
+## Piece 4, first screens: one look on the sailing screen (25 Dec)
+
+Styles only, in `sea3d/helm.html`, and only in the simple view: the decision card, the orders, a
+first crossing's tip, the notes, the forecast box and the big chart now wear the band's navy, gold
+and serif instead of blue glass and orange. Gold means "press this" or "this one is on". The
+option buttons on a decision keep their own colours, because those match the lines on the card's
+map. With More on, every panel is as it was.
+
+Checked: `sea3d/tools/qa/simple-view.mjs` passes (24 of 24) on the new build; the decision card and the
+orders looked at in a headless browser at 1280 x 720. Not yet done: the results card, the goal
+card, the Set sail card, and the Boatyard, Leaderboard, Race and replay pages.
+
+
+**Independent review of PR 694 (25 Dec), fixed:** hovering a gold "go" button turned it cream
+with dark text on it (contrast about 1.5 to 1; at rest 8.8 to 1), because the hover rule outranked
+the gold one; it now stays gold when hovered. A pressed button kept its gold border when hovered
+for the same reason. The close crosses on Orders and the chart had picked up a button box; they
+are bare again. Left: on a decision option the hover border is cream on three sides (the option's
+colour stays on the left stripe and the ring). Not re-run in a browser after these three rules.

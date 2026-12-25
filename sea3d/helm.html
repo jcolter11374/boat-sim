@@ -567,6 +567,28 @@
     body.calm.sailing #tip { top: calc(var(--bar, 0px) + var(--edge, 12px) + var(--calm-h, 0px)); }
     body.calm.sailing.tip-over-notes:not(.orders-open):not(.goal):not(.at-wheel):not(.results):not(.arriving):not(.bare):not(.cinema):not(:has(#mapbox.big)) #notes { top: calc(var(--bar, 0px) + var(--edge, 12px) + var(--calm-h, 0px) + var(--tip-h, 140px) + 8px); }
   }
+  /* One look (design review, piece 4, first screens): in the simple view the decision card, the orders, the tip,
+     the notes and the big chart wear the band's navy, gold and serif instead of blue glass and orange. Gold
+     means "press this" or "this one is on"; the option buttons keep their own colours, which match the lines
+     on the card's map. With More on, everything is as it was. */
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big, #fcbox) { background: var(--calm-navy); border: 1px solid var(--calm-line); color: var(--calm-ink); }
+  body.calm:not(.details) #notes > * { background: var(--calm-navy); border-color: var(--calm-line); }
+  body.calm:not(.details) #decide .t, body.calm:not(.details) #orders h2 { color: var(--calm-gold); letter-spacing: .08em; }
+  body.calm:not(.details) #decidetext { font: 600 1.3em/1.25 "Fraunces", Georgia, serif; text-wrap: balance; }
+  body.calm:not(.details) #tip b { font: 600 1.25em/1.2 "Fraunces", Georgia, serif; margin-bottom: 5px; }
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button { background: rgba(243,239,230,.08); border-color: rgba(243,239,230,.35); color: var(--calm-ink); }
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button:hover:not(:disabled) { background: rgba(243,239,230,.16); border-color: var(--calm-ink); }
+  body.calm:not(.details) :is(#orders, #mapbox.big) button[aria-pressed="true"] { background: rgba(217,179,108,.14); border-color: var(--calm-gold); color: var(--calm-gold); }
+  body.calm:not(.details) :is(#decide, #orders, #tip) button.go { background: var(--calm-gold); border-color: var(--calm-gold); color: #131a2b; }
+  /* Review of #694: the hover rule above outranks "pressed" and ".go", so say what each looks like hovered; the close crosses stay bare. */
+  body.calm:not(.details) :is(#orders, #mapbox.big) button[aria-pressed="true"]:hover:not(:disabled) { background: rgba(217,179,108,.22); border-color: var(--calm-gold); }
+  body.calm:not(.details) :is(#decide, #orders, #tip) button.go:hover:not(:disabled) { background: #e6c585; border-color: #e6c585; }
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button.x, body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button.x:hover:not(:disabled) { background: none; border: 0; color: var(--calm-dim); }
+  body.calm:not(.details) #decide.glass #decidebtns button { border-left: 4px solid var(--opt, rgba(243,239,230,.35)); }
+  body.calm:not(.details) #power { accent-color: var(--calm-gold); }
+  body.calm:not(.details) #preview { background: rgba(217,179,108,.12); border-left: 0; border-radius: 8px; }
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) .muted, body.calm:not(.details) #decidefoot { color: var(--calm-dim); }
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button:focus-visible { outline: 2px solid var(--calm-gold); outline-offset: 2px; }
   /* The key line sits above the bar. */
   body.calm.sailing:not(.details) #keyhint { bottom: calc(var(--edge) + 44px + var(--ui) * 1.2 + 14px); }
   @media (max-width: 760px) { #calm-top { width: calc(100vw - 16px); } #calm-bar { width: calc(100vw - 16px); padding: .5em .4em; } #calm-bar button { padding: 0 .55em; font-size: 1em; }
