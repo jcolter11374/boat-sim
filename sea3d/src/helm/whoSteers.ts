@@ -12,7 +12,7 @@ export type Who = "you" | "autopilot";
 /** Leo's words (m2-r2-words.md). The button says "Set sail" for both. */
 export const WHO_WORDS = {
   label: "Who steers",
-  you: { pill: "You", line: "You give the orders, and race the ghost to Portugal.", after: "You can change speed, pause, and take the wheel once you're at sea." },
+  you: { pill: "You", line: "You give the orders, and get her to Portugal.", after: "You can change speed, pause, and take the wheel once you're at sea." },
   autopilot: { pill: "The autopilot", line: "She sails herself across. You sit back and watch her go.", after: "You can change speed and pause; she steers herself.", go: "Watch her go" },
   /** The card's button, and its launch day label (with the autopilot the year follows: "Launch day, 2020"). */
   go: "Set sail",

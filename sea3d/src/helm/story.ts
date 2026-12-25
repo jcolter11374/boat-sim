@@ -1,5 +1,5 @@
 // The helm's results card, story first (Leo's plan, approved by Elena 12 Nov): the words.
-// A headline that says who won, a sentence or two of what happened, at most three big
+// A headline that says whether she reached Portugal, a sentence or two of what happened, at most three big
 // numbers, the player's calls with what each was worth, and one line on where this leaves
 // them. Pure functions of the simulator's card, so they can be tested; the page puts them
 // in with textContent.

@@ -28,6 +28,12 @@ Headlines for a crossing that did not finish are as they were.
 - `sea3d/tools/qa/first-crossing.mjs`: the two goal checks failed on the old expectation, then
   pass after the script was updated to look for "you have won" and "for a bonus".
 
+**Independent review (25 Dec), fixed:** the Set sail card's "Who steers: You" line said "race
+the ghost to Portugal"; it now says "get her to Portugal". The arrival banner named a lead of under
+a day ("0.4 days ahead of the ghost!") just before the results card called the same finish level;
+the banner now names the lead only when it is more than a day. The reviewer checked the simulator
+(src/boatsim/sandbox/helm.py) and found no case where the new headline says something false.
+
 **Not done.**
 
 - The results card's big number still reads "+2.3 days ahead of the ghost" or "behind the ghost";
