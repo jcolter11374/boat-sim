@@ -21,10 +21,10 @@ const card = (over: Partial<Card>): Card => ({
 const silent = { headline: "Went silent", words: "both electronics boxes dead: silent and uncontrolled", where: "out in the open ocean", day: 3.9, boat: null };
 
 test("the headline says who won, and by how much", () => {
-  assert.equal(headline(card({})), "You beat the autopilot by 2.3 days.");
-  assert.equal(headline(card({ verdict: "lost", margin_days: -1.1 })), "The autopilot beat you by 1.1 days.");
-  assert.equal(headline(card({ verdict: "draw", margin_days: 0.4 })), "Level with the autopilot: within a day.");
-  assert.equal(headline(card({ verdict: "won", margin_days: null, ghost: side("lost", 9) })), "You made it to Portugal, and the autopilot didn't.");
+  assert.equal(headline(card({})), "You reached Portugal, 2.3 days ahead of the autopilot.");
+  assert.equal(headline(card({ verdict: "lost", margin_days: -1.1 })), "You reached Portugal. The autopilot was 1.1 days quicker.");
+  assert.equal(headline(card({ verdict: "draw", margin_days: 0.4 })), "You reached Portugal, level with the autopilot.");
+  assert.equal(headline(card({ verdict: "won", margin_days: null, ghost: side("lost", 9) })), "You reached Portugal, and the autopilot didn't.");
   const both = card({ verdict: "neither_finished", margin_days: null, boat: side("lost", 3.9, silent), ghost: side("lost", 3.9, silent) });
   assert.equal(headline(both), "Lost on day 3.9, and so was the ghost.");
 });

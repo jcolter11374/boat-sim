@@ -85,7 +85,7 @@ export interface Tip {
 export function goalWords(km: number): Tip {
   return {
     head: "Get your boat across the Atlantic.",
-    body: `It is ${Math.round(km).toLocaleString("en-US")} km to the finish line off Portugal, and she sails herself, day and night. A second boat, the ghost, makes the same crossing on autopilot. Your job is to get there before it.`,
+    body: `It is ${Math.round(km).toLocaleString("en-US")} km to the finish line off Portugal, and she sails herself, day and night. Get her there and you have won. A second boat, the ghost, makes the same crossing on autopilot: arrive ahead of it for a bonus.`,
   };
 }
 

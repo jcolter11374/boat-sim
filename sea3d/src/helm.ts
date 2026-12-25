@@ -4568,7 +4568,7 @@ async function arrivalScene(c: Card, seconds = ARRIVAL_S): Promise<void> {
   setOnboard(false, true); // the finish scene composes its own shot, and hands back the camera beside her
   showArrival();
   page.scene = "arrival";
-  const ahead = c.margin_days !== null && c.margin_days > 0;
+  const ahead = c.margin_days !== null && c.margin_days > 1; // within a day is "level" on the results card (review of #695)
   $("arrivehead").textContent = `You made it, after ${c.boat.days.toFixed(1)} days at sea${ahead ? `, ${c.margin_days!.toFixed(1)} days ahead of the ghost` : ""}!`;
   // The scene's own shot (the frame loop runs it): held still for reduced motion.
   arrivalStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
