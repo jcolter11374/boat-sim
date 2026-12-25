@@ -174,8 +174,7 @@ export function initCalm(hooks: { steer: () => void; map: () => void }): void {
     const p = el("t-pause");
     if (pause && p) {
       const paused = p.getAttribute("aria-pressed") === "true";
-      pause.setAttribute("aria-pressed", String(paused));
-      pause.classList.toggle("paused", paused);
+      pause.classList.toggle("paused", paused); // the label says which it is: no "pressed" on top of it
       pause.title = p.title;
       pause.setAttribute("aria-label", paused ? "Carry on" : "Pause");
     }
@@ -194,6 +193,14 @@ export function initCalm(hooks: { steer: () => void; map: () => void }): void {
       const h = top.getBoundingClientRect().height;
       document.documentElement.style.setProperty("--calm-h", h > 0 ? `${Math.round(h) + 8}px` : "0px");
     }).observe(top);
+  // The bar stands where the strip stood: on a phone the orders sheet and a decision card sit on whichever is up
+  // (--strip-live, which helm/hud.ts sets from the strip while that is shown).
+  const cbar = el("calm-bar");
+  if (cbar && typeof ResizeObserver !== "undefined")
+    new ResizeObserver(() => {
+      const h = Math.round(cbar.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty("--strip-live", `${h}px`);
+    }).observe(cbar);
   el("cb-steer")?.addEventListener("click", hooks.steer);
   el("cb-map")?.addEventListener("click", hooks.map);
   el("cb-more")?.addEventListener("click", () => setDetails(true));

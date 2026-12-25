@@ -121,6 +121,12 @@ const toSea = async (page, more = "") => {
   const apart = await page.evaluate(() => document.getElementById("calm-top").getBoundingClientRect().bottom < document.getElementById("calm-bar").getBoundingClientRect().top);
   check(apart, "and clear of each other");
   await shot(page, "5-phone");
+  // The orders sheet sits on the bar, not over it (review of PR 692).
+  await page.click("#cb-steer");
+  await page.waitForTimeout(1500);
+  const sheet = await page.evaluate(() => ({ open: document.getElementById("orders").classList.contains("open"), bottom: document.getElementById("orders").getBoundingClientRect().bottom, bar: document.getElementById("calm-bar").getBoundingClientRect().top }));
+  check(sheet.open && sheet.bottom <= sheet.bar + 1, `on a phone Steer opens the orders above the bar (sheet ends at ${Math.round(sheet.bottom)}, bar starts at ${Math.round(sheet.bar)})`);
+  await shot(page, "6-phone-steer");
   await context.close();
 }
 // 6. Watching a voyage: the full instruments, as before.

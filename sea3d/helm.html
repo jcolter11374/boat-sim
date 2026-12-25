@@ -552,6 +552,9 @@
   #cb-pause svg { width: 16px; height: 16px; fill: currentColor; } #cb-pause .i-play, #cb-pause.paused .i-pause { display: none; } #cb-pause.paused .i-play { display: block; }
   #cb-pause.paused { border-color: var(--calm-gold); color: var(--calm-gold); }
   #calm-bar.over .cb-time { display: none; }
+  #calm-bar button:focus-visible, #calm-back:focus-visible { outline: 2px solid var(--calm-gold); outline-offset: 2px; }
+  /* The satellite link is gone (helm.ts lockOrders): Steer says so, as the Orders tab did. */
+  body.no-link #cb-steer { color: #ff9d8f; border-color: #ff9d8f; } body.no-link #cb-steer::after { content: ": no link"; }
   #calm-back { position: fixed; z-index: 5; left: var(--edge); bottom: calc(var(--edge) + var(--strip-h) + 8px); font-size: var(--ui); min-height: 36px; background: var(--calm-navy); border-color: var(--calm-line); }
   /* What used to sit at the top centre goes under the band (--calm-h: its height and a gap, 0 while it is hidden;
      set by helm/calm.ts). On a window too narrow for the tip beside the band, the tip goes under it too, and
@@ -907,13 +910,13 @@
      "More" shows every instrument again. -->
 <section id="calm-top" class="calm-panel" aria-label="Your crossing">
   <div class="ct-ends"><span>Chesapeake Bay</span><span>Portugal</span></div>
-  <div id="ct-line" role="img" aria-label=""><i id="ct-fill"></i><i id="ct-ghost" title="The autopilot's boat" hidden></i><i id="ct-boat" title="Your boat"></i></div>
+  <div id="ct-line" role="img" aria-label="Her way from the Chesapeake Bay to Portugal"><i id="ct-fill"></i><i id="ct-ghost" title="The autopilot's boat" hidden></i><i id="ct-boat" title="Your boat"></i></div>
   <div class="ct-row"><span class="ct-where"><b id="ct-day">Day 0.0</b> <span id="ct-togo"></span></span><span id="ct-lead" hidden></span></div>
   <div class="ct-status"><span>Battery <b id="ct-bat">–</b></span><span>Sea <b id="ct-sea">–</b></span><span>Boat <b id="ct-boatok">–</b></span></div>
 </section>
 <section id="calm-bar" class="calm-panel" role="group" aria-label="Time, steering and the map">
   <span class="cb-time" role="group" aria-label="How fast time runs">
-    <button id="cb-pause" aria-pressed="false" aria-label="Pause" title="Pause or carry on (Space)"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button>
+    <button id="cb-pause" aria-label="Pause" title="Pause or carry on (Space)"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button>
     <button class="cb-rate" data-rate="rt" aria-pressed="false" title="Real time: a second of the voyage every second (key 1)">Real time</button>
     <button class="cb-rate" data-rate="6" aria-pressed="false" title="Six hours every second (key 3)">Sail</button>
     <button class="cb-rate" data-rate="24" aria-pressed="false" title="A day every second (key 4)">Fast</button>

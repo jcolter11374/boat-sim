@@ -1,5 +1,6 @@
 // The simple sailing view's words (helm/calm.ts; design review, 25 Dec 2026).
 import assert from "node:assert/strict";
+import { tipWords } from "../src/helm/guide";
 import { batteryWords, boatWords, leadState, leadWords, passage, seaWord, seaWords, wantsDetails } from "../src/helm/calm";
 
 // The sea in one word, by wave height.
@@ -43,5 +44,10 @@ assert.equal(wantsDetails("", null), false);
 assert.equal(wantsDetails("", "1"), true);
 assert.equal(wantsDetails("?hud=simple", "1"), false);
 assert.equal(wantsDetails("?sail&hud=full", null), true);
+
+// The steering tip points at what is on the screen: Steer on the bar, not the hidden Orders tab.
+assert.match(tipWords("steer", true, true).body, /^Press Steer, at the bottom/);
+assert.match(tipWords("steer", false, true).body, /Steer, at the bottom, has the button/);
+assert.match(tipWords("steer", false).body, /The Orders panel on the left has the button/);
 
 console.log("calm: ok");

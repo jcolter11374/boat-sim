@@ -86,7 +86,7 @@ under 6 Very rough, else Storm.
 ### How it was checked
 
 - `sea3d/tests/calm.test.ts`: the words (unit test; `npm run test:unit`, 737 pass).
-- `sea3d/tools/qa/simple-view.mjs` (new): 23 checks in a headless browser with the real simulator,
+- `sea3d/tools/qa/simple-view.mjs` (new): 24 checks in a headless browser with the real simulator,
   at 1280 x 720 and 390 x 844: what is shown, the bar drives the clock, Steer and Map, More is
   remembered across a reload, a watched voyage keeps the strip. All pass.
 - `sea3d/tools/qa/first-crossing.mjs`: all pass. Five of its checks failed on the first build (the
@@ -96,6 +96,16 @@ under 6 Very rough, else Storm.
   out (30 s) before it reached the sailing screen, on a machine with no graphics card. CI runs it.
 - The older scripts (smoke, tools/qa/*, tools/playtest/*, tools/live_site_check.mjs) now ask for the
   full instruments in their browser (`boatsim.helm.details`), so they test what they tested before.
+
+### Independent review (25 Dec)
+
+Read by a second reviewer before merging. Fixed from it: on a phone the orders sheet and a decision
+card sat over the new bar (the hidden strip reported a height of 0; the bar now gives its own
+height); the steering tip pointed at the hidden Orders tab (it now says "Steer, at the bottom");
+the view is only on for the Chesapeake Bay to Portugal crossing (another start port keeps the
+instruments); with the satellite link lost, Steer says "no link"; a gold focus ring; the pause
+button no longer says "pressed". Left as they are: the forecast, the keys list, on-board view and
+cinematic have no button in the simple view (keys F, ?, V, C work; More shows their buttons).
 
 ### Not done here
 

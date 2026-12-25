@@ -4335,7 +4335,7 @@ function showTip(tip: Exclude<TipId, "goal">): void {
   if (!guided || wasSeen(tip) || page.status?.over) return;
   if (tip === "time" && !$("decide").hidden) return; // a decision is already up: it has its own words
   markSeen(tip);
-  const w = tipWords(tip, TOUCH.matches);
+  const w = tipWords(tip, TOUCH.matches, document.body.classList.contains("calm") && !document.body.classList.contains("details"));
   const t = $("tip");
   t.querySelector("b")!.textContent = w.head;
   t.querySelector("span")!.textContent = w.body;
@@ -4809,7 +4809,8 @@ async function begin(): Promise<void> {
     forecastAt = page.status!.day * 24;
     document.body.classList.add("sailing");
     // The simple view for a plain crossing you steer (helm/calm.ts); "More" there shows every instrument.
-    document.body.classList.toggle("calm", !SPECTATE && !PRACTICE && mode !== "base" && !page.challenge && !page.status?.sailing);
+    // Its line runs from the Chesapeake Bay to Portugal, so only that crossing gets it: another start port or finish keeps the instruments.
+    document.body.classList.toggle("calm", !SPECTATE && !PRACTICE && mode !== "base" && !page.challenge && !page.status?.sailing && !page.startPort && finishesOffLisbon());
     let hudAsked: string | null = null;
     try {
       hudAsked = localStorage.getItem(DETAILS_KEY);
