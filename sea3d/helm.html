@@ -550,7 +550,8 @@
   #calm-bar .cb-skip[aria-pressed="true"] { color: #131a2b !important; box-shadow: 0 0 0 2px #131a2b, 0 0 0 4px var(--calm-gold); }
   #cb-pause { width: 48px; padding: 0 !important; display: grid; place-items: center; }
   #cb-pause svg { width: 16px; height: 16px; fill: currentColor; } #cb-pause .i-play, #cb-pause.paused .i-pause { display: none; } #cb-pause.paused .i-play { display: block; }
-  #cb-pause.paused { border-color: var(--calm-gold); color: var(--calm-gold); }
+  #cb-pause.paused { background: var(--calm-gold); border-color: var(--calm-gold); color: #131a2b; }
+  #calm-bar:has(#cb-pause.paused) .cb-skip { background: rgba(243,239,230,.08); color: var(--calm-ink); } /* one gold button at a time: stopped, it is "carry on" */
   #calm-bar.over .cb-time { display: none; }
   #calm-bar button:focus-visible, #calm-back:focus-visible { outline: 2px solid var(--calm-gold); outline-offset: 2px; }
   /* The satellite link is gone (helm.ts lockOrders): Steer says so, as the Orders tab did. */
@@ -774,6 +775,8 @@
   .note .when { font-size: 10.5px; color: var(--dim); letter-spacing: .3px; }
   .note .txt { color: #f4f8fc; }
   .note.out { opacity: 0; transform: translateY(-6px); }
+  .note-on { display: block; margin: 8px 0 4px; pointer-events: auto; } .note.out .note-on { pointer-events: none; }
+  body:has(#decide:not([hidden])) .note-on { display: none; } /* a decision is the way on */
   @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
   #ghosttag { position: fixed; transform: translate(-50%, -120%); font: 600 11.5px system-ui, sans-serif; color: #dbe6f5; background: var(--hud); border-radius: 8px; padding: 2px 8px;
     pointer-events: none; white-space: nowrap; z-index: 3; }

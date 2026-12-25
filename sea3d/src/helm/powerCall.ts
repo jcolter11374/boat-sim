@@ -167,3 +167,18 @@ export const EASE_POWER = 0.1;
 export function powerAfter(heading: Heading, asked: number, before: number | null): number {
   return heading === "auto" && before !== null ? before : asked;
 }
+
+/** Under this much battery at dawn, a high power is not put back: it only runs her flat again by evening. */
+export const MORNING_LOW = 0.3;
+/** The power the plan cruises at (25 W of 100 W, configs/v4_kayak.yaml). */
+const MORNING_CRUISE = 0.25;
+/** The order for the morning after an eased-off night, and its note. It used to put the power back whatever the
+ * battery: in a new player's run (25 Dec 2026) 80% power went back on at 4% five mornings running, the same
+ * "ease off?" card came every other evening, and she lost 140 km to the ghost. With a low battery a push along
+ * the autopilot's own route goes back to the autopilot; a heading of your own is kept, at the cruising power. */
+export function morningPlan(order: Heading, power: number, soc: number): { order: Heading; power: number; text: string } {
+  if (soc >= MORNING_LOW || power <= MORNING_CRUISE) return { order, power, text: `Morning: back to ${pct(power)} power, as before the night.` };
+  const why = `Morning: the battery is at ${pct(soc)}, too low for ${pct(power)} power, so`;
+  if (order === "route") return { order: "auto", power, text: `${why} she is back on the autopilot.` };
+  return { order, power: MORNING_CRUISE, text: `${why} she carries on at ${pct(MORNING_CRUISE)}.` };
+}

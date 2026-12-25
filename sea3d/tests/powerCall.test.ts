@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { EASE_POWER, NIGHT_OVER_H, PUSH_LEVELS, SUNRISE_GHI, morningPower, HAND_BACK_NOTE_GAP_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, powerAfter, pushCard, pushHeading, pushOrders, worthAskingAgain } from "../src/helm/powerCall.ts";
+import { EASE_POWER, NIGHT_OVER_H, PUSH_LEVELS, SUNRISE_GHI, morningPlan, morningPower, HAND_BACK_NOTE_GAP_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, powerAfter, pushCard, pushHeading, pushOrders, worthAskingAgain } from "../src/helm/powerCall.ts";
 
 const sail = (lead_km: number, soc_min: number, power?: number) => ({ hours: 96, stw: 1, soc: 0, km: 400, outcome: "at_sea", lead_km, soc_min, power });
 
@@ -104,4 +104,14 @@ test("a night that is read only at dusk still ends: 18 hours after dark the powe
   assert.equal(morningPower(eased, "route", EASE_POWER, 0, 100 + NIGHT_OVER_H - 1), null, "still night, no sun read");
   assert.equal(morningPower(eased, "route", EASE_POWER, 0, 100 + NIGHT_OVER_H), 0.5, "a whole night has passed");
   assert.equal(morningPower(eased, "route", 0.3, 0, 100 + NIGHT_OVER_H), null, "a power of your own stands");
+});
+
+test("the morning after an eased night: the power goes back only if the battery has it", () => {
+  assert.deepEqual(morningPlan("route", 0.8, 0.55), { order: "route", power: 0.8, text: "Morning: back to 80% power, as before the night." });
+  const flat = morningPlan("route", 0.8, 0.04);
+  assert.equal(flat.order, "auto");
+  assert.equal(flat.text, "Morning: the battery is at 4%, too low for 80% power, so she is back on the autopilot.");
+  const mine = morningPlan(95, 0.5, 0.2);
+  assert.deepEqual([mine.order, mine.power], [95, 0.25], "a heading of your own is kept");
+  assert.equal(morningPlan(95, 0.2, 0.1).power, 0.2, "a low power is no trouble");
 });

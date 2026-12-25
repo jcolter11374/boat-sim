@@ -54,7 +54,7 @@ import { Chart, TONE_COLOUR, TRACK, type LandBounds } from "./replay/chart";
 import { SNAG_GONE, angleAt, commsAt, describeEvent, failedPart, failuresAt, isNotable, snagGone, lastHour, loadIndex, loadReplay, planAt, positionAt, stayedOver, toneOf, valueAt, type Replay, type ReplayEvent } from "./replay/data";
 import { pickVoyage, watchWorker, type WatchInfo } from "./helm/watchSource";
 import { RACE_DAYS, raceLink, sailLink, watchLink, whoFromUrl, type RaceId } from "./helm/whoSteers";
-import { QUIET_NOTE, QUIET_RATE, drainStep, inStretch, lookExpect, lookPace, quietStepUp, runHours, runOutStep, stopStretch, voyageDone } from "./helm/timebar";
+import { QUIET_NOTE, QUIET_RATE, drainStep, inStretch, lookExpect, lookPace, quietStepUp, firstCallCap, runHours, runOutStep, stopStretch, voyageDone } from "./helm/timebar";
 import { statusAtPicture } from "./helm/readings";
 import { waysOn, type EndMode, type WayCtx, type WayId } from "./helm/ending";
 import { LANDMARKS, offsetOf as landmarkOffset } from "./land/landmarks";
@@ -94,7 +94,7 @@ import { CALLS, HONEST, briefing, callAllowed, callToast, goalChip, missionHead,
 import { START_H, knockdownNote } from "./helm/roughStart";
 import { countedList, repeatGapH } from "./helm/story";
 import { ISLANDS_AGAIN_H, ISLANDS_KEEP_TITLE, ISLANDS_NOTE, ISLANDS_ROUND, ISLANDS_ROUND_TITLE, fishingAhead, intoFishing, islandsText } from "./helm/islands";
-import { EASE_POWER, MOTORS_STOP_SOC, NIGHT_OVER_H, NIGHT_RUN_H, SUNRISE_GHI, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
+import { EASE_POWER, MOTORS_STOP_SOC, NIGHT_OVER_H, NIGHT_RUN_H, SUNRISE_GHI, morningPlan, morningPower, NIGHT_AFTER_PUSH_H, handBackCard, handBackNote, handBackSay, nightLine, nightOpener, pickPush, pushCard, pushHeading, powerAfter, pushOrders, worthAskingAgain } from "./helm/powerCall";
 import { afterBlow, backWords, knockWords, SLOW_POWER, stormKeep, stormNote, type Slowed } from "./helm/stormCall";
 import { escFoot, escPick, type EscWhy } from "./helm/escChoice";
 import { loadPorts, portHint, portName } from "./helm/ports";
@@ -106,7 +106,7 @@ import { bandLine, slideRoom } from "./framing";
 import { focusBoat, type Focus } from "./focus";
 import { equipmentParts } from "./replay/equipment";
 import { equipmentIcons } from "./replay/hud";
-import { DETAILS_KEY, initCalm, setDetails, showCalm, showCalmBoat, showCalmDay, wantsDetails } from "./helm/calm";
+import { DETAILS_KEY, initCalm, setDetails, ordersButton, quietNote, showCalm, showCalmBoat, showCalmDay, wantsDetails } from "./helm/calm";
 import { Cinema, filmButtons, heightOf, knockdownShot, motorShot, slideTo, type CinemaHost, type Moment } from "./cinema";
 import { OceanSound, rigFor as rigOf } from "./sound";
 import { loadPois, passes, PoiCards, wreckBelow, type Poi } from "./pois";
@@ -755,6 +755,8 @@ function noteAlone(text: string, when: string, colour: string): void {
 }
 /** Link-cutting events already told by the note of the pause they caused. */
 const pausedFor = new Set<number>();
+/** Breakdowns the pause's own note has told: no second note for them once the clock runs on. */
+const toldAtPause = new Set<number>();
 /** "You and the ghost · Day 1.5" when the ghost lost it at the same hour (same dice), else "You · Day 1.5". */
 function linkLabel(e: ReplayEvent): string {
   const both = (rep("ghost")?.events ?? []).some((o) => Math.abs(o.h - e.h) < 1 && describeEvent(o, "") === describeEvent(e, ""));
@@ -1450,10 +1452,16 @@ function showMiles(toGo: number, here: [number, number], guess: boolean): void {
 }
 
 // ---------- notes ----------
+/** The simple view is up (helm/calm.ts), not the full instruments. */
+function simpleView(): boolean {
+  return document.body.classList.contains("calm") && !document.body.classList.contains("details");
+}
+
 /** A toast at the top (Leo's plan, item 6): gone on its own, longer for a warning; the reason
  * the clock stopped stays until it runs again. All of them go into the big map's log. */
 function note(text: string, when: string, colour: string, hl?: string): void {
-  hud.toast(text, when, colour, { warn: colour === TONE_COLOUR.warn || colour === TONE_COLOUR.bad, sticky: /^Paused:/.test(text), hl });
+  const simple = simpleView();
+  hud.toast(ordersButton(text, simple), when, colour, { quiet: simple && quietNote(text, when), warn: colour === TONE_COLOUR.warn || colour === TONE_COLOUR.bad, sticky: /^Paused:/.test(text), hl });
 }
 
 /** A knockdown in the first hours, told as "just after the drop" (Elena, 14 Nov; helm/roughStart.ts). */
@@ -1504,7 +1512,7 @@ function newEvents(): void {
       }
       lastNote[key] = e.h;
       noteCount[key] = (noteCount[key] ?? 0) + 1;
-      (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
+      if (!(who === "boat" && toldAtPause.has(e.h))) (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
       if (who === "boat") somethingHappened();
       if (who === "boat" && hour - e.h < 3) moment(e);
     }
@@ -1780,9 +1788,10 @@ async function morning(): Promise<void> {
   if (back === null && h > nightEase.dark && ((st.weather?.ghi ?? 0) >= SUNRISE_GHI || h >= nightEase.dark + NIGHT_OVER_H)) nightEase = null; // you changed it: yours stands
   if (back === null) return;
   nightEase = null;
-  $<HTMLInputElement>("power").value = String(Math.round(back * 100));
-  const sent = setOrder(order, back);
-  const text = `Morning: back to ${Math.round(back * 100)}% power, as before the night.`;
+  const plan = morningPlan(order, back, st.boat.soc);
+  if (plan.order !== "auto") $<HTMLInputElement>("power").value = String(Math.round(plan.power * 100));
+  const sent = plan.order === "auto" ? setOrder("auto") : setOrder(plan.order, plan.power);
+  const text = plan.text;
   whenAt(st.day * 24, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.info));
   await sent;
 }
@@ -1893,7 +1902,7 @@ async function clockRun(): Promise<void> {
   // Near the line too, so the last day's sprint card is not stepped over (helm/sprint.ts).
   const st0 = game.status;
   const nearLine = !SPECTATE && mode === "hands_on" && st0 && !st0.over && !mission() && !st0.sailboat && !st0.no_link && st0.power_w > 0 ? sprintRunCap(st0.boat.km_to_finish, asked.sprint.day, st0.boat.soc) : null;
-  const hours = Math.min(nightEase ? NIGHT_RUN_H : Infinity, nearLine ?? Infinity, runHours(rate, !SPECTATE));
+  const hours = Math.min(nightEase ? NIGHT_RUN_H : Infinity, nearLine ?? Infinity, runHours(rate, !SPECTATE), !SPECTATE && mode === "hands_on" && !mission() ? firstCallCap(st0 ? st0.day * 24 : 0, chaseAsked, CHASE_UNTIL_H) : Infinity);
   try {
     const stopped = await game.run({ ...(armed ?? untilOptions()), hours });
     page.stops.push(stopped);
@@ -1917,6 +1926,7 @@ async function clockRun(): Promise<void> {
       if (stopped === "breakdown") {
         const e = game.boat!.events.filter(isNotable).at(-1);
         const cut = e ? linkCutBy(e) : null;
+        if (e) toldAtPause.add(e.h);
         if (cut && e) pausedFor.add(e.h); // one toast for a lost link, with the pause (Leo, Elena)
         whenAt(game.status!.day * 24, () => (cut ? noteAlone : note)(`Paused: ${cut ? NO_LINK_WORDS[cut] : e ? describeEvent(e, "your boat") : stopText(stopped, game.status)}`, cut && e ? linkLabel(e) : d, cut ? TONE_COLOUR.bad : TONE_COLOUR.warn));
       } else if (stopped !== "over")
@@ -3058,8 +3068,8 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       const worse = !lastStorm || (kind === "gale" && lastStorm.kind === "waves") || peakH >= lastStorm.peakH + 1;
       if (!worse) {
         if (lastStorm) {
-          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && spell?.chose === "dodge" && !!slowedNowFor(spell) ? "still dodging, as you chose" : "your order stands";
-          const text = `More ${kind === "gale" ? "gale" : "big waves"} ahead ${inWords(bad.ah)} (waves up to ${peakH.toFixed(1)} m): ${still}. Change it in Orders.`;
+          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && spell?.chose === "dodge" && !!slowedNowFor(spell) ? "still dodging, as you chose" : order === "auto" ? "she holds her course on the autopilot" : "your order stands";
+          const text = `More ${kind === "gale" ? "gale" : "big waves"} ahead ${inWords(bad.ah)} (waves up to ${peakH.toFixed(1)} m): ${still}.${order === "auto" ? "" : " Change it in Orders."}`;
           whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.warn));
         }
         return null;
@@ -3130,7 +3140,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
         kind: "night",
         text: `${nightOpener(st.boat.soc, dark.ah)} At ${Math.round(power * 100)}% power it could be flat before morning, and then she can't call home.`,
         choices: [
-          { label: "Ease off to 10%: slower, but lasts till sunrise", title: "The power goes back up in the morning", act: () => {
+          { label: "Ease off to 10%: slower, but lasts till sunrise", title: "The power goes back up in the morning, if the battery has the charge for it", act: () => {
             alsoCalled("eased off for the night");
             nightEase = { order, power, dark: h + dark.ah };
             return setOrder(order, EASE_POWER);
@@ -4335,7 +4345,7 @@ function showTip(tip: Exclude<TipId, "goal">): void {
   if (!guided || wasSeen(tip) || page.status?.over) return;
   if (tip === "time" && !$("decide").hidden) return; // a decision is already up: it has its own words
   markSeen(tip);
-  const w = tipWords(tip, TOUCH.matches, document.body.classList.contains("calm") && !document.body.classList.contains("details"));
+  const w = tipWords(tip, TOUCH.matches, simpleView());
   const t = $("tip");
   t.querySelector("b")!.textContent = w.head;
   t.querySelector("span")!.textContent = w.body;
@@ -5985,7 +5995,9 @@ startWhenBuilt(renderer, scene, camera, () => renderer.setAnimationLoop(() => {
       drain.update(dt, motion.roll, model.root, atmos.ambient, renderer.domElement.clientHeight);
       page.drains = drain.count;
     }
-    const failedNow = r ? failuresAt(r, h) : new Map<string, string>();
+    // Where the picture has caught up with the simulator, everything it has told has happened: the track's last
+    // row can fall just short of the failure that stopped the clock, and the band read "Everything working".
+    const failedNow = r ? failuresAt(r, h >= shownTo - 1e-6 ? h + 1 : h) : new Map<string, string>();
     // Your own boat's snag light follows the simulator's word, so it goes out when the snag has gone:
     // the status the picture has reached (`shown`), not the simulator's latest, which runs ahead of it.
     if (!SPECTATE && watch === "boat" && shown?.snagged === false) failedNow.delete("entangled");
