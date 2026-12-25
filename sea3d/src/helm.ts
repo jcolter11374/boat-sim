@@ -755,8 +755,10 @@ function noteAlone(text: string, when: string, colour: string): void {
 }
 /** Link-cutting events already told by the note of the pause they caused. */
 const pausedFor = new Set<number>();
-/** Breakdowns the pause's own note has told: no second note for them once the clock runs on. */
-const toldAtPause = new Set<number>();
+/** Breakdowns the pause's own note has told: no second note for them once the clock runs on. The event itself, not
+ * its hour: one wave can break two things at once, and only one of them is in the pause's note (review of #698). */
+const toldAtPause = new Set<string>();
+const eventKey = (e: ReplayEvent): string => `${e.h}|${e.kind}|${e.detail}`;
 /** "You and the ghost · Day 1.5" when the ghost lost it at the same hour (same dice), else "You · Day 1.5". */
 function linkLabel(e: ReplayEvent): string {
   const both = (rep("ghost")?.events ?? []).some((o) => Math.abs(o.h - e.h) < 1 && describeEvent(o, "") === describeEvent(e, ""));
@@ -1461,6 +1463,8 @@ function simpleView(): boolean {
  * the clock stopped stays until it runs again. All of them go into the big map's log. */
 function note(text: string, when: string, colour: string, hl?: string): void {
   const simple = simpleView();
+  // The player can carry on before the picture has reached the stop: then nothing is paused when its note comes.
+  if (rate > 0) text = text.replace(/^Paused: /, "");
   hud.toast(ordersButton(text, simple), when, colour, { quiet: simple && quietNote(text, when), warn: colour === TONE_COLOUR.warn || colour === TONE_COLOUR.bad, sticky: /^Paused:/.test(text), hl });
 }
 
@@ -1512,7 +1516,7 @@ function newEvents(): void {
       }
       lastNote[key] = e.h;
       noteCount[key] = (noteCount[key] ?? 0) + 1;
-      if (!(who === "boat" && toldAtPause.has(e.h))) (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
+      if (!(who === "boat" && toldAtPause.has(eventKey(e)))) (cut ? noteAlone : note)(text, `${label} · Day ${(e.h / 24).toFixed(1)}`, TONE_COLOUR[toneOf(e)]);
       if (who === "boat") somethingHappened();
       if (who === "boat" && hour - e.h < 3) moment(e);
     }
@@ -1788,7 +1792,7 @@ async function morning(): Promise<void> {
   if (back === null && h > nightEase.dark && ((st.weather?.ghi ?? 0) >= SUNRISE_GHI || h >= nightEase.dark + NIGHT_OVER_H)) nightEase = null; // you changed it: yours stands
   if (back === null) return;
   nightEase = null;
-  const plan = morningPlan(order, back, st.boat.soc);
+  const plan = morningPlan(order, back, st.boat.soc, powerBeforePush !== null);
   if (plan.order !== "auto") $<HTMLInputElement>("power").value = String(Math.round(plan.power * 100));
   const sent = plan.order === "auto" ? setOrder("auto") : setOrder(plan.order, plan.power);
   const text = plan.text;
@@ -1926,9 +1930,9 @@ async function clockRun(): Promise<void> {
       if (stopped === "breakdown") {
         const e = game.boat!.events.filter(isNotable).at(-1);
         const cut = e ? linkCutBy(e) : null;
-        if (e) toldAtPause.add(e.h);
+        if (e) toldAtPause.add(eventKey(e));
         if (cut && e) pausedFor.add(e.h); // one toast for a lost link, with the pause (Leo, Elena)
-        whenAt(game.status!.day * 24, () => (cut ? noteAlone : note)(`Paused: ${cut ? NO_LINK_WORDS[cut] : e ? describeEvent(e, "your boat") : stopText(stopped, game.status)}`, cut && e ? linkLabel(e) : d, cut ? TONE_COLOUR.bad : TONE_COLOUR.warn));
+        whenAt(game.status!.day * 24, () => (cut ? noteAlone : note)(`Paused: ${cut ? NO_LINK_WORDS[cut] : e ? knockedAtStart(e, "boat") ?? describeEvent(e, "your boat") : stopText(stopped, game.status)}`, e ? linkLabel(e) : d, cut ? TONE_COLOUR.bad : TONE_COLOUR.warn));
       } else if (stopped !== "over")
         whenAt(game.status!.day * 24, () => note(`Paused: ${stopText(stopped, game.status)}`, d, stopped === "ghost_passed" || stopped === "silence" ? TONE_COLOUR.warn : stopped === "passed_ghost" ? TONE_COLOUR.good : TONE_COLOUR.info));
     }
@@ -3068,7 +3072,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       const worse = !lastStorm || (kind === "gale" && lastStorm.kind === "waves") || peakH >= lastStorm.peakH + 1;
       if (!worse) {
         if (lastStorm) {
-          const still = lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && spell?.chose === "dodge" && !!slowedNowFor(spell) ? "still dodging, as you chose" : order === "auto" ? "she holds her course on the autopilot" : "your order stands";
+          const still = order === "auto" ? "she holds her course on the autopilot" : lastStorm.chose === "slow" && power <= 0.1 ? "still slowing down, as you chose" : lastStorm.chose === "dodge" && spell?.chose === "dodge" && !!slowedNowFor(spell) ? "still dodging, as you chose" : "your order stands";
           const text = `More ${kind === "gale" ? "gale" : "big waves"} ahead ${inWords(bad.ah)} (waves up to ${peakH.toFixed(1)} m): ${still}.${order === "auto" ? "" : " Change it in Orders."}`;
           whenAt(h, () => note(text, `Day ${st.day.toFixed(1)}`, TONE_COLOUR.warn));
         }

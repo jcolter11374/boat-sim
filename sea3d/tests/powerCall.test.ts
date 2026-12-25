@@ -107,11 +107,12 @@ test("a night that is read only at dusk still ends: 18 hours after dark the powe
 });
 
 test("the morning after an eased night: the power goes back only if the battery has it", () => {
-  assert.deepEqual(morningPlan("route", 0.8, 0.55), { order: "route", power: 0.8, text: "Morning: back to 80% power, as before the night." });
-  const flat = morningPlan("route", 0.8, 0.04);
+  assert.deepEqual(morningPlan("route", 0.8, 0.55, true), { order: "route", power: 0.8, text: "Morning: back to 80% power, as before the night." });
+  const flat = morningPlan("route", 0.8, 0.04, true);
   assert.equal(flat.order, "auto");
   assert.equal(flat.text, "Morning: the battery is at 4%, too low for 80% power, so she is back on the autopilot.");
-  const mine = morningPlan(95, 0.5, 0.2);
+  const mine = morningPlan(95, 0.5, 0.2, false);
   assert.deepEqual([mine.order, mine.power], [95, 0.25], "a heading of your own is kept");
-  assert.equal(morningPlan(95, 0.2, 0.1).power, 0.2, "a low power is no trouble");
+  assert.deepEqual([morningPlan("route", 0.5, 0.2, false).order, morningPlan("route", 0.5, 0.2, false).power], ["route", 0.25], "the route you chose yourself is kept too");
+  assert.equal(morningPlan(95, 0.2, 0.1, false).power, 0.2, "a low power is no trouble");
 });

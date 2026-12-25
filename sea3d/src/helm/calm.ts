@@ -57,7 +57,7 @@ export function boatWords(parts: CalmPart[]): string {
 }
 
 /** Notes the simple view keeps to the log on the map: news of the ghost being knocked about, and the battery level,
- *  which stands in the band. Neither asks anything of the player (a new player's run, 25 Dec 2026: 12 of 34 notes). */
+ *  which stands in the band. Neither asks anything of the player (a new player's run, 25 Dec 2026: 14 of 34 notes). */
 export function quietNote(text: string, when: string): boolean {
   return (/^Ghost\b/.test(when) && /^Knocked flat/.test(text)) || /^The battery is down to \d+%\.$/.test(text);
 }

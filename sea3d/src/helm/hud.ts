@@ -235,7 +235,10 @@ export class Hud {
       const on = document.createElement("button");
       on.className = "go note-on";
       on.textContent = "Carry on";
-      on.addEventListener("click", () => document.getElementById("t-pause")?.click());
+      // It only ever starts the clock: #t-pause is a toggle, and would stop a clock already running.
+      on.addEventListener("click", () => {
+        if (document.getElementById("timebar")?.classList.contains("paused")) document.getElementById("t-pause")?.click();
+      });
       el.append(on);
     }
     if (!opts.quiet) {
@@ -267,6 +270,7 @@ export class Hud {
     this.toastTimers.delete(el);
     if (el.classList.contains("out")) return;
     el.classList.add("out");
+    for (const b of Array.from(el.querySelectorAll("button"))) b.disabled = true;
     window.setTimeout(() => el.remove(), 700);
   }
 }

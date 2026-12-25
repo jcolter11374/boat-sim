@@ -61,3 +61,4 @@ assert.equal(ordersButton("your order stands. Change it in Orders.", true), "you
 assert.equal(ordersButton("Want to? Open Orders.", true), "Want to? Press Steer.");
 assert.equal(ordersButton("To hand her back, open Orders.", true), "To hand her back, press Steer.");
 assert.equal(ordersButton("Want to? Open Orders.", false), "Want to? Open Orders.");
+assert.equal(quietNote("The battery is low: 20% left.", "Day 2.9"), false); // the reserve is told
