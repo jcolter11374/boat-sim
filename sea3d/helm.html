@@ -580,6 +580,10 @@
   body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button:hover:not(:disabled) { background: rgba(243,239,230,.16); border-color: var(--calm-ink); }
   body.calm:not(.details) :is(#orders, #mapbox.big) button[aria-pressed="true"] { background: rgba(217,179,108,.14); border-color: var(--calm-gold); color: var(--calm-gold); }
   body.calm:not(.details) :is(#decide, #orders, #tip) button.go { background: var(--calm-gold); border-color: var(--calm-gold); color: #131a2b; }
+  /* Review of #694: the hover rule above outranks "pressed" and ".go", so say what each looks like hovered; the close crosses stay bare. */
+  body.calm:not(.details) :is(#orders, #mapbox.big) button[aria-pressed="true"]:hover:not(:disabled) { background: rgba(217,179,108,.22); border-color: var(--calm-gold); }
+  body.calm:not(.details) :is(#decide, #orders, #tip) button.go:hover:not(:disabled) { background: #e6c585; border-color: #e6c585; }
+  body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button.x, body.calm:not(.details) :is(#decide, #orders, #tip, #mapbox.big) button.x:hover:not(:disabled) { background: none; border: 0; color: var(--calm-dim); }
   body.calm:not(.details) #decide.glass #decidebtns button { border-left: 4px solid var(--opt, rgba(243,239,230,.35)); }
   body.calm:not(.details) #power { accent-color: var(--calm-gold); }
   body.calm:not(.details) #preview { background: rgba(217,179,108,.12); border-left: 0; border-radius: 8px; }
