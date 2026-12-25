@@ -37,10 +37,10 @@ test("along() goes the distance asked", () => {
 test("the card says how close, to which island, and what is at stake, in plain words", () => {
   const t = islandsText({ km: 310, island: "Faial", passKm: 44 }, true);
   assert.match(t, /about 40 km from Faial/);
-  assert.match(t, /about 300 km ahead/);
+  assert.match(t, /waters within 150 km of the Azores, about 300 km ahead/);
   assert.match(t, /fishing boats/);
   assert.match(t, /Go round\?$/);
-  assert.match(islandsText({ km: 310, island: "Faial", passKm: 44 }, false), /Her course passes/);
+  assert.match(islandsText({ km: 310, island: "Faial", passKm: 44 }, false), /her course passes/);
 });
 
 test("a heading from north of the islands down into them is caught (the playtest's 118 degrees)", () => {

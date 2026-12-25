@@ -93,7 +93,7 @@ test("steering yourself with the autopilot forecast ahead: asked once, then a no
   assert.equal(handBackSay(true, 224, 200), null, "a day later: nothing, she was asked");
   assert.equal(handBackSay(true, 200 + HAND_BACK_NOTE_GAP_H, 200), "note", "four days on: the note");
   const c = handBackCard(113, "your 100°");
-  assert.match(c.text, /^She is still sailing your 100°\./);
+  assert.match(c.text, /^She is still sailing your 100°, not on the autopilot\./);
   assert.match(c.text, /about 115 km better over the next 4 days\. Hand her back\?$/);
   assert.equal(c.back, "Hand her back to the autopilot (same as the ghost)");
   assert.equal(c.keep, "Keep your 100°");

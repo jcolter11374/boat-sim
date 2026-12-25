@@ -3111,7 +3111,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       ];
       if (motors && power > SLOW_POWER)
         choices.push({ label: "Slow down and ride it out (10% power): less pounding, saves battery, loses time", plain: "Slow down to 10% power and ride it out", title: "The motors ease off, and go back to what they were once it has passed", act: call("slow", () => setOrder(order === "auto" ? "route" : order, SLOW_POWER)), order: { heading: slowTo, power: SLOW_POWER }, storm: "slow" });
-      const intro = `${kind === "gale" ? "A gale is" : "Big waves are"} forecast here ${inWords(bad.ah)}: wind up to ${kmh(peakW)}, waves up to ${peakH.toFixed(1)} m. That can knock her flat, and each knockdown can break a part or lose her.`;
+      const intro = `${kind === "gale" ? "A gale is" : "Big waves are"} forecast here ${inWords(bad.ah)}: at its peak, wind up to ${kmh(peakW)} and waves up to ${peakH.toFixed(1)} m. That can knock her flat, and each knockdown can break a part or lose her.`;
       return {
         kind,
         look: compassOf(-bad.wind_u, -bad.wind_v), // where it blows from

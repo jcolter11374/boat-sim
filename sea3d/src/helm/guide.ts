@@ -85,7 +85,7 @@ export interface Tip {
 export function goalWords(km: number): Tip {
   return {
     head: "Get your boat across the Atlantic.",
-    body: `It is ${Math.round(km).toLocaleString("en-US")} km to Portugal, and she sails herself. Get her there and you have won. Arrive ahead of the ghost, the same boat on autopilot, for a bonus.`,
+    body: `It is ${Math.round(km).toLocaleString("en-US")} km to the finish line off Portugal, and she sails herself. Get her there and you have won. Arrive ahead of the ghost, the same boat on autopilot, for a bonus.`,
   };
 }
 
@@ -108,10 +108,10 @@ export function tipWords(tip: Exclude<TipId, "goal">, touch = false, simple = fa
     body: simple
       ? touch
         ? "Press Steer, at the bottom. She keeps going the way you turn her until you hand her back to the autopilot there."
-        : "Press \u2190 or \u2192 to turn her. She keeps going that way until you hand her back to the autopilot. Steer, at the bottom, has the button. Space pauses."
+        : "Press \u2190 or \u2192 to turn her. That takes her off the autopilot, and she keeps going that way until you hand her back. Steer, at the bottom, has the button. Space pauses."
       : touch
       ? "Open Orders, on the left. She keeps going the way you turn her until you hand her back to the autopilot there."
-      : "Press \u2190 or \u2192 to turn her. She keeps going that way until you hand her back to the autopilot. The Orders panel on the left has the button. Space pauses.",
+      : "Press \u2190 or \u2192 to turn her. That takes her off the autopilot, and she keeps going that way until you hand her back. The Orders panel on the left has the button. Space pauses.",
   };
 }
 
