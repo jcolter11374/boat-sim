@@ -85,7 +85,7 @@ export interface Tip {
 export function goalWords(km: number): Tip {
   return {
     head: "Get your boat across the Atlantic.",
-    body: `It is ${Math.round(km).toLocaleString("en-US")} km to the finish line off Portugal, and she sails herself, day and night. Get her there and you have won. A second boat, the ghost, makes the same crossing on autopilot: arrive ahead of it for a bonus.`,
+    body: `It is ${Math.round(km).toLocaleString("en-US")} km to the finish line off Portugal, and she sails herself. Get her there and you have won. Arrive ahead of the ghost, the same boat on autopilot, for a bonus.`,
   };
 }
 
@@ -94,12 +94,12 @@ export function tipWords(tip: Exclude<TipId, "goal">, touch = false, simple = fa
   if (tip === "time")
     return {
       head: "Nothing to do yet.",
-      body: "Time runs fast: a few seconds is a whole day at sea. Watch her go. The game stops by itself and asks you when there is a decision to make.",
+      body: "A few seconds is a whole day at sea. The game stops by itself when there is a decision to make.",
     };
   if (tip === "call")
     return {
       head: "Your first decision.",
-      body: "Time has stopped. Read the choices and pick one. The ghost always takes the autopilot's choice, so picking differently is how you get ahead of it, or fall behind.",
+      body: "Time has stopped until you pick. The ghost always does what the autopilot would, so picking differently is how you get ahead, or fall behind.",
     };
   // Only the keys that do something while the autopilot has her: left and right take her over, and
   // the power keys wait until she is off the autopilot, so they are not named here.
@@ -107,11 +107,11 @@ export function tipWords(tip: Exclude<TipId, "goal">, touch = false, simple = fa
     head: "You can steer her yourself, any time.",
     body: simple
       ? touch
-        ? "Press Steer, at the bottom, to turn her yourself. She then keeps going that way until you hand her back to the autopilot there. More decisions are coming."
-        : "Press \u2190 or \u2192 to turn her: that takes her off the autopilot, and she keeps going that way until you hand her back. Steer, at the bottom, has the button. Space pauses. More decisions are coming."
+        ? "Press Steer, at the bottom. She keeps going the way you turn her until you hand her back to the autopilot there."
+        : "Press \u2190 or \u2192 to turn her. That takes her off the autopilot, and she keeps going that way until you hand her back. Steer, at the bottom, has the button. Space pauses."
       : touch
-      ? "Open Orders, on the left, to turn her yourself. She then keeps going that way until you hand her back to the autopilot there. More decisions are coming."
-      : "Press \u2190 or \u2192 to turn her: that takes her off the autopilot, and she keeps going that way until you hand her back. The Orders panel on the left has the button. Space pauses. More decisions are coming.",
+      ? "Open Orders, on the left. She keeps going the way you turn her until you hand her back to the autopilot there."
+      : "Press \u2190 or \u2192 to turn her. That takes her off the autopilot, and she keeps going that way until you hand her back. The Orders panel on the left has the button. Space pauses.",
   };
 }
 

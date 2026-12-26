@@ -32,18 +32,18 @@ test("a push is a call only when it gains a quarter of a day and the battery pay
 
 test("the card says what the forecast says and what it costs, in plain words (Elena, 14 Nov)", () => {
   const c = pushCard("auto", 0.25, 0.97, sail(40, 0.42, 0.5));
-  assert.equal(c.text, "Navigator's check: the battery is at 97%. At 50% power she'd pull ahead of the autopilot over the next 4 days, but the battery would drop to 42%.");
+  assert.equal(c.text, "At 50% power she'd pull ahead of the autopilot over the next 4 days, but the battery would drop from 97% to 42%.");
   assert.equal(c.push, "Push: 50% power");
   assert.equal(c.pushTitle, "The autopilot's route as planned now, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.");
   assert.equal(c.stay, "Stay on the autopilot (same as the ghost)");
   assert.equal(c.ago, "You pushed to 50% power 4 days ago");
   const mine = pushCard(95, 0.3, 0.7, sail(40, 0.2, 0.8));
-  assert.equal(mine.text, "Navigator's check: the battery is at 70%. At 80% power she'd go faster than at your 30% over the next 4 days, but the battery would drop to 20%.");
+  assert.equal(mine.text, "At 80% power she'd go faster than at your 30% over the next 4 days, but the battery would drop from 70% to 20%.");
   assert.equal(mine.push, "Push: 80% power");
   assert.equal(mine.stay, "Keep 30% power");
   assert.equal(mine.did, "pushed to 80% power");
   // Under 15% the motors stop: the forecast's "0%" is said as that (Rosa's feel write-up, 14 Nov).
-  assert.equal(pushCard("auto", 0.25, 0.75, sail(40, 0.0, 0.8)).text, "Navigator's check: the battery is at 75%. At 80% power she'd pull ahead of the autopilot over the next 4 days, but the battery would drop to 15%, where her motors stop.");
+  assert.equal(pushCard("auto", 0.25, 0.75, sail(40, 0.0, 0.8)).text, "At 80% power she'd pull ahead of the autopilot over the next 4 days, but the battery would drop from 75% to 15%, where her motors stop.");
 });
 
 test("the night call says \"night is coming\" only when it is, and the time otherwise", () => {
@@ -93,8 +93,8 @@ test("steering yourself with the autopilot forecast ahead: asked once, then a no
   assert.equal(handBackSay(true, 224, 200), null, "a day later: nothing, she was asked");
   assert.equal(handBackSay(true, 200 + HAND_BACK_NOTE_GAP_H, 200), "note", "four days on: the note");
   const c = handBackCard(113, "your 100°");
-  assert.match(c.text, /^Navigator's check: she is still sailing your 100°, not on the autopilot\./);
-  assert.match(c.text, /about 115 km better against the ghost\)\. Hand her back\?$/);
+  assert.match(c.text, /^She is still sailing your 100°, not on the autopilot\./);
+  assert.match(c.text, /about 115 km better over the next 4 days\. Hand her back\?$/);
   assert.equal(c.back, "Hand her back to the autopilot (same as the ghost)");
   assert.equal(c.keep, "Keep your 100°");
 });

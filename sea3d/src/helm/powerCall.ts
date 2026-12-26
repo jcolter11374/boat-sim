@@ -77,7 +77,7 @@ export function pushCard(order: Heading, power: number, soc: number, push: Stake
   const low = lowWords(push.soc_min ?? 0);
   const faster = order === "auto" ? "pull ahead of the autopilot" : `go faster than at your ${pct(power)}`;
   return {
-    text: `Navigator's check: the battery is at ${pct(soc)}. At ${to} power she'd ${faster} over the next 4 days, but the battery would drop to ${low}.`,
+    text: `At ${to} power she'd ${faster} over the next 4 days, but the battery would drop from ${pct(soc)} to ${low}.`,
     push: `Push: ${to} power`,
     pushTitle: order === "auto" ? "The autopilot's route as planned now, faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low." : "Faster, but it drains the battery. Ease off, or hand her back to the autopilot, before it runs low.",
     stay: order === "auto" ? "Stay on the autopilot (same as the ghost)" : `Keep ${pct(power)} power`,
@@ -108,7 +108,7 @@ export function handBackNote(km: number): string {
 export function handBackCard(km: number, keep: string): { text: string; back: string; keep: string } {
   const n = Math.max(5, Math.round(Math.abs(km) / 5) * 5);
   return {
-    text: `Navigator's check: she is still sailing ${keep}, not on the autopilot. For the next 4 days the forecast favours the autopilot (about ${n} km better against the ghost). Hand her back?`,
+    text: `She is still sailing ${keep}, not on the autopilot. The forecast says the autopilot would do about ${n} km better over the next 4 days. Hand her back?`,
     back: "Hand her back to the autopilot (same as the ghost)",
     keep: `Keep ${keep}`,
   };

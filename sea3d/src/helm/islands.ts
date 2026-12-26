@@ -95,8 +95,7 @@ export function islandsText(a: { km: number; island: string; passKm: number }, o
   const ahead = Math.max(50, Math.round(a.km / 50) * 50);
   const pass = Math.max(10, Math.round(a.passKm / 10) * 10);
   return (
-    `Navigator's check: the Azores are ahead. ${onAuto ? "From where she is now the autopilot's line" : "Her course"} passes about ${pass} km from ${a.island}, and the waters within ${FISHING_KM} km of the islands, about ${ahead} km ahead, are worked by fishing boats. ` +
-    `Their lines and nets can catch a small boat with nobody aboard, and that ends her voyage. Go round?`
+    `The waters within ${FISHING_KM} km of the Azores, about ${ahead} km ahead, are worked by fishing boats, and ${onAuto ? "the autopilot's line" : "her course"} passes about ${pass} km from ${a.island}. Their nets can catch her and end the voyage. Go round?`
   );
 }
 export const ISLANDS_ROUND = "Go round the islands: longer, but clear of the fishing boats";

@@ -247,7 +247,7 @@ export function leaves(c: Card, rate: number | null, boatName = "This build", st
   if (rate === null) return c.boat.outcome === "arrived" ? "One voyage is one roll of the dice. Try another launch day to see more." : "One voyage is one roll of the dice. Play again, or try another launch day.";
   const pct = `${Math.round(rate * 100)}%`;
   const base = `${boatName} finishes ${pct} of launches.`;
-  if (c.boat.outcome === "arrived") return `${base} This was one of them.`;
+  if (c.boat.outcome === "arrived") return base;
   // Not luck: the ghost got there on the autopilot and she was lost on an order of yours.
   if (ownOrder && c.ghost.outcome === "arrived") return `${base} The ghost made it on the autopilot; she was lost on your own order. Next time, hand her back in Orders when the navigator says the autopilot looks better.`;
   if (rate >= 0.5) return `${base} This was one of the unlucky ones.`;

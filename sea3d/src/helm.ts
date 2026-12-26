@@ -3111,11 +3111,11 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       ];
       if (motors && power > SLOW_POWER)
         choices.push({ label: "Slow down and ride it out (10% power): less pounding, saves battery, loses time", plain: "Slow down to 10% power and ride it out", title: "The motors ease off, and go back to what they were once it has passed", act: call("slow", () => setOrder(order === "auto" ? "route" : order, SLOW_POWER)), order: { heading: slowTo, power: SLOW_POWER }, storm: "slow" });
-      const intro = `${kind === "gale" ? "A gale is" : "Big waves are"} forecast here ${inWords(bad.ah)}: at the peak here, wind up to ${kmh(peakW)} and waves up to ${peakH.toFixed(1)} m. A small boat can be knocked flat in that, and each knockdown can break a part or lose her.`;
+      const intro = `${kind === "gale" ? "A gale is" : "Big waves are"} forecast here ${inWords(bad.ah)}: at its peak, wind up to ${kmh(peakW)} and waves up to ${peakH.toFixed(1)} m. That can knock her flat, and each knockdown can break a part or lose her.`;
       return {
         kind,
         look: compassOf(-bad.wind_u, -bad.wind_v), // where it blows from
-        text: `${intro} What will you do?`,
+        text: intro,
         intro,
         choices,
       };
@@ -3128,7 +3128,7 @@ function decisionDue(st: Status, fc: ForecastRow[] | null): Decision | null {
       asked.night = h;
       return {
         kind: "night",
-        text: `${nightOpener(st.boat.soc, dark.ah)} At your ${Math.round(power * 100)}% power the motors could run it flat before morning, and a flat boat can't call home.`,
+        text: `${nightOpener(st.boat.soc, dark.ah)} At ${Math.round(power * 100)}% power it could be flat before morning, and then she can't call home.`,
         choices: [
           { label: "Ease off to 10%: slower, but lasts till sunrise", title: "The power goes back up in the morning", act: () => {
             alsoCalled("eased off for the night");
@@ -3561,7 +3561,7 @@ function maybeRouteCheck(st: Status): boolean {
     const same = pace > 1 && Math.abs(auto.lead_km - best.lead_km) / pace < 0.25;
     const d: Decision = {
       kind: "route",
-      text: `Navigator's check: the forecast says ${fmtDeg(b.best)} would gain on ${orderWords(order)} over the next 4 days, but through ${price}.`,
+      text: `The forecast says ${fmtDeg(b.best)} would gain on ${orderWords(order)} over the next 4 days, but through ${price}.`,
       choices: [
         { label: `Take ${fmtDeg(b.best)}${same ? " (about what the autopilot does)" : ""}`, title: "Hold this heading; check again in a couple of days", act: () => setOrder(b.best), order: { heading: b.best, power } },
         { label: order === "auto" ? "Stay on the autopilot (same as the ghost)" : `Keep ${orderWords(order)}`, title: "Carry on as you are", act: () => undefined, order: mine, esc: "keep" },

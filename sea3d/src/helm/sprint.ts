@@ -82,7 +82,7 @@ export function sprintCard(stage: SprintStage, kmToFinish: number, leadKm: numbe
   // Short on purpose: with three options under it the card must fit a 720 px high window.
   const open = `${stage === "stretch" ? "The last stretch" : "The last day"}: ${km10(kmToFinish)} km to the finish line, and ${ghostWords(leadKm, ghost)}.`;
   return {
-    text: `${open} The battery only has to last to the line now, but run it flat and she stops until the sun charges it.`,
+    text: `${open} The battery only has to last to the line, but if it runs flat she stops until the sun charges it.`,
     labels: levels.map((p) => (p >= 0.995 ? "Flat out: 100% power" : `Sprint: ${pct(p)} power`)),
     title: steering ? "More power to the motors, on the heading she holds now" : "More power to the motors, on the same route, to the finish line",
     keep,

@@ -19,9 +19,8 @@ export function routeBigCard(deg: string, km: number, keep: string): { text: str
   const n = Math.max(5, Math.round(km / 5) * 5);
   return {
     text:
-      `Navigator's check: the forecast says steering ${deg} would gain about ${n} km over the next 4 days, in no worse seas. ` +
-      "It's a gamble: she'd hold that heading for days, and forecasts can be wrong. " +
-      "In our test crossings a lead forecast this big paid off 7 times in 8; the other time she lost about 95 km.",
+      `The forecast says steering ${deg} would gain about ${n} km over the next 4 days, in no worse seas. ` +
+      "She'd hold that heading for days. It's a gamble: in our test crossings this paid off 7 times in 8, and the other time she lost about 95 km.",
     take: `Take the gamble: steer ${deg}`,
     keep,
   };
