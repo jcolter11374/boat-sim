@@ -63,35 +63,35 @@ export function isCurrent(l: { page: string; search?: string }, here: string, se
 const CSS = `
 #topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--bar, 40px); z-index: 30; box-sizing: border-box;
   display: flex; align-items: center; gap: 2px; padding: 0 10px;
-  background: rgba(8,18,32,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(160,200,255,.18); box-shadow: 0 2px 14px rgba(0,0,0,.28);
+  background: rgba(13,21,38,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(217,179,108,.18); box-shadow: 0 2px 14px rgba(0,0,0,.28);
   font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e9f1fb; }
 #topbar a { color: inherit; text-decoration: none; white-space: nowrap; }
 #topbar .brand { margin-right: 12px; display: flex; align-items: center; padding-bottom: 2px; }
 #topbar .brand .bw-mark { font-size: 24px; color: #f2f7fd; }
 #topbar .nav { padding: 7px 10px; border-radius: 8px; color: #b7c8dc; }
-#topbar .nav:hover { color: #fff; background: rgba(138,180,255,.12); }
-#topbar .nav[aria-current="page"] { color: #fff; background: rgba(255,138,42,.2); box-shadow: inset 0 -2px 0 #ff8a2a; }
+#topbar .nav:hover { color: #fff; background: rgba(217,179,108,.12); }
+#topbar .nav[aria-current="page"] { color: #fff; background: rgba(217,179,108,.2); box-shadow: inset 0 -2px 0 #d9b36c; }
 #topbar .nav .s { display: none; }
 #topbar .more { position: relative; }
 #topbar .more summary { list-style: none; cursor: pointer; padding: 7px 10px; border-radius: 8px; color: #b7c8dc; white-space: nowrap; }
 #topbar .more summary::-webkit-details-marker { display: none; }
 #topbar .more summary::after { content: " \\25BE"; }
-#topbar .more summary:hover, #topbar .more[open] summary { color: #fff; background: rgba(138,180,255,.12); }
-#topbar .more.cur summary { color: #fff; box-shadow: inset 0 -2px 0 #ff8a2a; }
+#topbar .more summary:hover, #topbar .more[open] summary { color: #fff; background: rgba(217,179,108,.12); }
+#topbar .more.cur summary { color: #fff; box-shadow: inset 0 -2px 0 #d9b36c; }
 #topbar .more .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 190px; padding: 6px; border-radius: 10px; display: flex; flex-direction: column; gap: 2px;
-  background: rgba(8,18,32,.94); border: 1px solid rgba(160,200,255,.2); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  background: rgba(13,21,38,.96); border: 1px solid rgba(217,179,108,.2); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 #topbar .more .menu a { padding: 8px 10px; border-radius: 7px; color: #dbe6f5; }
 #topbar .more .menu a.ph { display: none; }
-#topbar .more .menu a:hover { background: rgba(138,180,255,.14); }
-#topbar .more .menu a[aria-current="page"] { color: #fff; background: rgba(255,138,42,.2); }
+#topbar .more .menu a:hover { background: rgba(217,179,108,.14); }
+#topbar .more .menu a[aria-current="page"] { color: #fff; background: rgba(217,179,108,.2); }
 /* The title screen: just the mark and the chip, so the shot breathes (Elena). */
 body.title #topbar .nav, body.title #topbar .more { display: none; }
 #topbar #topbar-chip { margin-left: auto; display: flex; min-width: 0; }
-#topbar .boat { cursor: pointer; font-family: inherit; background: none; white-space: nowrap; padding: 5px 10px; border: 1px solid rgba(160,200,255,.25); border-radius: 999px;
+#topbar .boat { cursor: pointer; font-family: inherit; background: none; white-space: nowrap; padding: 5px 10px; border: 1px solid rgba(217,179,108,.25); border-radius: 999px;
   font-weight: 600; font-size: 12.5px; color: #dbe6f5; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
-#topbar .boat:hover { border-color: #8ab4ff; }
-#topbar .boat b { color: #ffb072; font-weight: 650; }
+#topbar .boat:hover { border-color: #d9b36c; }
+#topbar .boat b { color: #e6c585; font-weight: 650; }
 @media (max-width: 760px) {
   #topbar .nav, #topbar .more summary { padding: 7px 6px; }
   #topbar .more .menu { position: fixed; left: auto; right: 6px; top: calc(var(--bar, 40px) + 4px); } /* the bar is the containing block (backdrop-filter): its right edge */ #topbar .brand .bw-mark { font-size: 20px; } #topbar .boat .p { display: none; } #topbar .boat { max-width: 200px; }
