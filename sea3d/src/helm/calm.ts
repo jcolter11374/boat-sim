@@ -56,6 +56,17 @@ export function boatWords(parts: CalmPart[]): string {
   return p.key === "entangled" ? "Snagged on something" : `${p.name}: not working`;
 }
 
+/** Notes the simple view keeps to the log on the map: news of the ghost being knocked about, and the battery level,
+ *  which stands in the band. Neither asks anything of the player (a new player's run, 25 Dec 2026: 14 of 34 notes). */
+export function quietNote(text: string, when: string): boolean {
+  return (/^Ghost\b/.test(when) && /^Knocked flat/.test(text)) || /^The battery is down to \d+%\.$/.test(text);
+}
+
+/** The way to her orders, as the button on the screen now says it. */
+export function ordersButton(text: string, simple: boolean): string {
+  return simple ? text.replace(/\b(in|Open|open) Orders\b/g, (_, w: string) => (w === "in" ? "with Steer" : `${w === "Open" ? "P" : "p"}ress Steer`)) : text;
+}
+
 /** How far along the line she is, 0 at the start to 1 at the finish. */
 export function passage(toGo: number, total: number): number {
   if (!(total > 0) || !Number.isFinite(toGo)) return 0;

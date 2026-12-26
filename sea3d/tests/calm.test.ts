@@ -1,7 +1,7 @@
 // The simple sailing view's words (helm/calm.ts; design review, 25 Dec 2026).
 import assert from "node:assert/strict";
 import { tipWords } from "../src/helm/guide";
-import { batteryWords, boatWords, leadState, leadWords, passage, seaWord, seaWords, wantsDetails } from "../src/helm/calm";
+import { batteryWords, boatWords, leadState, leadWords, ordersButton, passage, quietNote, seaWord, seaWords, wantsDetails } from "../src/helm/calm";
 
 // The sea in one word, by wave height.
 assert.equal(seaWord(0.2), "Calm");
@@ -51,3 +51,14 @@ assert.match(tipWords("steer", false, true).body, /Steer, at the bottom, has the
 assert.match(tipWords("steer", false).body, /The Orders panel on the left has the button/);
 
 console.log("calm: ok");
+
+// What the simple view keeps to the log, and the name of the button to her orders.
+assert.equal(quietNote("Knocked flat by a breaking wave, waves 5.0 m", "Ghost · Day 8.4"), true);
+assert.equal(quietNote("Knocked flat by a breaking wave, waves 5.0 m", "You and the ghost · Day 8.4"), false);
+assert.equal(quietNote("Crossed the race's starting line", "Ghost · Day 9.7"), false);
+assert.equal(quietNote("The battery is down to 53%.", "Day 2.9"), true);
+assert.equal(ordersButton("your order stands. Change it in Orders.", true), "your order stands. Change it with Steer.");
+assert.equal(ordersButton("Want to? Open Orders.", true), "Want to? Press Steer.");
+assert.equal(ordersButton("To hand her back, open Orders.", true), "To hand her back, press Steer.");
+assert.equal(ordersButton("Want to? Open Orders.", false), "Want to? Open Orders.");
+assert.equal(quietNote("The battery is low: 20% left.", "Day 2.9"), false); // the reserve is told

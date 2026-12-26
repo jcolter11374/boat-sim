@@ -1,7 +1,7 @@
 // The speed bar at the end of a voyage (src/helm/timebar.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drainStep, lookExpect, lookPace, inStretch, runHours, runOutStep, stopStretch, voyageDone } from "../src/helm/timebar";
+import { drainStep, firstCallCap, lookExpect, lookPace, inStretch, runHours, runOutStep, stopStretch, voyageDone } from "../src/helm/timebar";
 
 const REAL_TIME = 1 / 3600;
 
@@ -90,4 +90,10 @@ test("a quiet stretch runs faster by itself, but never over a speed the player p
   assert.equal(quietStepUp(6, 6, true, 200), false, "the player's own speed stands");
   assert.equal(quietStepUp(1, 6, false, 200), false, "only from the usual speed");
   assert.equal(quietStepUp(24, 6, false, 200), false, "already there");
+});
+
+test("the first days are looked over as closely on Fast as at the usual speed, until the first chase is asked", () => {
+  assert.equal(firstCallCap(10, false, 120), runHours(6, true));
+  assert.equal(firstCallCap(10, true, 120), Infinity);
+  assert.equal(firstCallCap(120, false, 120), Infinity);
 });

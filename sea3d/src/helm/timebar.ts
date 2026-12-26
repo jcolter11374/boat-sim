@@ -47,6 +47,14 @@ export function runHours(rate: number, steering: boolean): number {
   return Math.min(steering ? CALL_CHECK_H : 72, Math.max(1, rate * 1.5));
 }
 
+/** The first real choice of a crossing (the first chase) is looked for in its first days only, after each run
+ * of the simulator. At a day a second or faster the runs were 24 hours long, half the looks were never made,
+ * and a player who pressed Fast at the start had no decision for 27 of 54 days (25 Dec 2026, a new player's
+ * run). Until it has been asked, or its days are over, a run is as long as it is at the usual speed. */
+export function firstCallCap(hour: number, asked: boolean, untilH: number): number {
+  return asked || hour >= untilH ? Infinity : runHours(6, true);
+}
+
 /** While the navigator looks at the forecast (route check, chase, the Stream), the simulator
  * waits, so the picture can only play what it already has (`ahead` hours). It used to play that
  * at full speed and then stop dead until the look was done: 3 to 8 s, and over 30 s in Firefox,

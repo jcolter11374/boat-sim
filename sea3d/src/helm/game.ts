@@ -395,7 +395,7 @@ export function stopText(s: Stop, st: Status | null): string {
     case "time":
       return "Three days passed without anything worth stopping for.";
     case "battery":
-      return `The battery is down to ${st ? Math.round(st.boat.soc * 100) : "?"}%.`;
+      return `The battery is low: ${st ? Math.round(st.boat.soc * 100) : "?"}% left.`; // not the routine note's words, which the simple view keeps quiet (helm/calm.ts)
     case "wind":
       return "The wind is getting up.";
     case "land":

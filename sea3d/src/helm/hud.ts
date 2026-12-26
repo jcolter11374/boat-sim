@@ -208,8 +208,9 @@ export class Hud {
   }
 
   /** A toast at the top. `sticky` ones (the reason the clock stopped) stay until it runs again.
+   * `quiet` ones go into the log only.
    * Every toast also goes into the log in the big map. Returns the toast. */
-  toast(text: string, when: string, colour: string, opts: { warn?: boolean; sticky?: boolean; hl?: string } = {}): HTMLElement {
+  toast(text: string, when: string, colour: string, opts: { warn?: boolean; sticky?: boolean; hl?: string; quiet?: boolean } = {}): HTMLElement {
     const el = document.createElement("div");
     el.className = "note";
     el.style.borderLeftColor = colour;
@@ -227,12 +228,26 @@ export class Hud {
       t.append(text.slice(0, at), n, text.slice(at + opts.hl!.length));
     } else t.textContent = text;
     el.append(w, t);
-    if (opts.sticky) el.dataset.sticky = "1";
-    const box = $("notes");
-    box.prepend(el);
-    const live = Array.from(box.querySelectorAll<HTMLElement>(".note:not(.out)"));
-    for (const old of live.slice(MAX_TOASTS)) this.dropToast(old);
-    if (!opts.sticky) this.toastTimers.set(el, window.setTimeout(() => this.dropToast(el), opts.warn ? TOAST_MS.warn : TOAST_MS.info));
+    if (opts.sticky) {
+      el.dataset.sticky = "1";
+      // The clock has stopped for this, so the way on is on it (a new player's run, 25 Dec 2026: a part broke,
+      // the game stopped, and nothing on the simple screen said how to go on).
+      const on = document.createElement("button");
+      on.className = "go note-on";
+      on.textContent = "Carry on";
+      // It only ever starts the clock: #t-pause is a toggle, and would stop a clock already running.
+      on.addEventListener("click", () => {
+        if (document.getElementById("timebar")?.classList.contains("paused")) document.getElementById("t-pause")?.click();
+      });
+      el.append(on);
+    }
+    if (!opts.quiet) {
+      const box = $("notes");
+      box.prepend(el);
+      const live = Array.from(box.querySelectorAll<HTMLElement>(".note:not(.out)"));
+      for (const old of live.slice(MAX_TOASTS)) this.dropToast(old);
+    }
+    if (!opts.sticky && !opts.quiet) this.toastTimers.set(el, window.setTimeout(() => this.dropToast(el), opts.warn ? TOAST_MS.warn : TOAST_MS.info));
     const li = document.createElement("li");
     li.style.borderLeftColor = colour;
     const lw = document.createElement("span");
@@ -255,6 +270,7 @@ export class Hud {
     this.toastTimers.delete(el);
     if (el.classList.contains("out")) return;
     el.classList.add("out");
+    for (const b of Array.from(el.querySelectorAll("button"))) b.disabled = true;
     window.setTimeout(() => el.remove(), 700);
   }
 }
