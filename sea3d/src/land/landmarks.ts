@@ -82,7 +82,9 @@ export const LANDMARKS: Landmark[] = [
     name: "Cabo da Roca lighthouse",
     lat: 38.782,
     lon: -9.4973,
-    // No built model (tools/build_boats.sh builds Thomas Point only): the tower is drawn in code, so no file is asked for.
+    // Its model is a Sculta script (blender/cabodaroca.sculta, built by tools/build_boats.sh);
+    // the tower drawn in code is the stand-in when that file is not there.
+    file: "landmark_cabodaroca",
     kind: "tower",
     base: 113, // where our land's heights put the ground under it (the real cliff top is about 143 m: our 19 m grid rounds the edge off)
     far: true,

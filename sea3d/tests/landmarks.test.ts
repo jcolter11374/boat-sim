@@ -131,12 +131,16 @@ test("coast lights stand on the land, near their towns, the same every time", as
   assert.ok(LISBON_COAST.reduce((n, t) => n + t.lights, 0) < 200, "sparse");
 });
 
-test("a landmark only names a model file the site's build makes (others are drawn, with nothing fetched)", async () => {
+test("a landmark only names a model file the site's build makes", async () => {
   const { readFileSync } = await import("node:fs");
   const build = readFileSync(new URL("../../tools/build_boats.sh", import.meta.url), "utf8");
   for (const lm of LANDMARKS) {
     if (lm.file) assert.ok(build.includes(`public/models/${lm.file}.glb`), `${lm.key}: tools/build_boats.sh does not build ${lm.file}.glb, so the page would ask for a file that is not there`);
   }
-  assert.equal(LANDMARKS.find((l) => l.key === "cabodaroca")!.file, undefined);
+  assert.equal(LANDMARKS.find((l) => l.key === "cabodaroca")!.file, "landmark_cabodaroca");
+  // Its Sculta script puts the part the page flashes ("lamp") at the light's height.
+  const script = readFileSync(new URL("../blender/cabodaroca.sculta", import.meta.url), "utf8");
+  assert.match(script, /^lamp = /m);
+  assert.equal(Number(/^FOCAL = ([\d.]+)/m.exec(script)![1]), LANDMARKS.find((l) => l.key === "cabodaroca")!.light!.focal);
   assert.equal(LANDMARKS.find((l) => l.key === "thomaspoint")!.file, "landmark_thomaspoint");
 });

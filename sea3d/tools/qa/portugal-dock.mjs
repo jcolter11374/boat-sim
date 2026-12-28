@@ -6,6 +6,8 @@
 //   npm run build   (with Cascais's town in public/land: cascais.json and cascais_height.bin)
 //   node tools/qa/portugal-dock.mjs [picture folder] [--full]
 //
+// --smooth: full-size drawing with smooth edges but the light quality level (?gl=full&quality=low): for
+//   pictures from a machine without a graphics card, where --full is too slow for the scene's timing.
 // --full: full-quality graphics (?gl=full&quality=high), slow on a machine without a graphics card.
 // Exits 1 if the town didn't load, she didn't reach her berth, or she isn't 1.5 to 5 m off the pontoon's edge.
 import { spawn } from "node:child_process";
@@ -14,6 +16,7 @@ import { chromium } from "playwright";
 
 const out = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : null;
 const full = process.argv.includes("--full");
+const smooth = process.argv.includes("--smooth");
 if (out) mkdirSync(out, { recursive: true });
 const PORT = 4184;
 const URL = `http://localhost:${PORT}/`;
@@ -23,7 +26,7 @@ await new Promise((r) => setTimeout(r, 2500));
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on("pageerror", (e) => console.error("page error:", e.message));
-await page.goto(`${URL}helm.html?${full ? "gl=full&quality=high" : "quality=low"}`);
+await page.goto(`${URL}helm.html?${full ? "gl=full&quality=high" : smooth ? "gl=full&quality=low" : "quality=low"}`);
 await page.waitForFunction(() => window.__helm && window.__helm.frames > 2, null, { timeout: 180000 });
 await page.evaluate(() => { document.getElementById("start").hidden = true; });
 let bad = 0;

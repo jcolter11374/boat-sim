@@ -1,0 +1,80 @@
+# The fittings of a marina pontoon, for the berth at Cascais where she comes alongside after
+# the crossing. The town file only gives the pontoon's outline, drawn as a bare deck; this
+# stands on it: the floats under it, planking, edge rails and a rubber rubbing strip, the
+# steel posts a floating pontoon rides up and down on, mooring cleats, a power and water
+# pedestal, a life ring, a locker, a ladder and two fenders.
+# Frame: x along the pontoon, +y the side she lies on, z up from the water, metres; the origin
+# is on the pontoon's centre line at the water, level with her berth. The page turns it to
+# lie along the town's pier (land/dockKit.ts).
+# A generic design, made up from photos of marina pontoons: no real maker's product.
+
+L = 60.0        # the stretch that is dressed (the pontoon is 104 m long, the berth half way along)
+W = 2.44        # the pontoon's width (the town file's pier is 2.4 m wide)
+TOP = 1.10      # the town's deck top above the water (land/town.ts: 0.75 + 0.35)
+
+# ---- under the deck: concrete floats, and the frame that ties them
+floats = box(3.2, W - 0.3, 1.0, at=[(-28.1 + 3.75*i, 0, 0.26) for i in range(16)])
+  | mat("concrete", color=(0.63, 0.62, 0.58), roughness=0.95)
+frame = box(L, 0.09, 0.34, at=[(0, s*(W/2 + 0.02), TOP - 0.15) for s in [-1, 1]])
+  | add(box(0.09, W, 0.34, at=[(s*L/2, 0, TOP - 0.15) for s in [-1, 1]]))
+  | mat("alloy", color=(0.70, 0.72, 0.73), metallic=0.7, roughness=0.45)
+rubbing_strip = box(L, 0.08, 0.16, at=(0, W/2 + 0.10, TOP - 0.10))
+  | mat("rubber", color=(0.06, 0.06, 0.07), roughness=0.8)
+
+# ---- the planking: boards across, two shades of weathered hardwood
+planks_a = box(0.27, W - 0.06, 0.05, at=[(-L/2 + 0.15 + 0.6*i, 0, TOP + 0.02) for i in range(100)])
+  | mat("plank_a", color=(0.60, 0.50, 0.38), roughness=0.9)
+planks_b = box(0.27, W - 0.06, 0.05, at=[(-L/2 + 0.45 + 0.6*i, 0, TOP + 0.02) for i in range(100)])
+  | mat("plank_b", color=(0.52, 0.43, 0.33), roughness=0.9)
+
+# ---- the posts she rides on: steel tubes driven into the bottom, a white cap, a collar
+_px = [-27.0, -9.0, 9.0, 27.0]
+piles = cyl(0.17, 5.6, segs=14, at=[(x, -W/2 - 0.30, 1.6) for x in _px])
+  | mat("pile", color=(0.46, 0.49, 0.51), metallic=0.3, roughness=0.7)
+pile_caps = [cone(0.19, 0.02, 0.32, segs=14) | move(x, -W/2 - 0.30, 4.56) for x in _px]
+  | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
+collars = box(0.62, 0.62, 0.12, at=[(x, -W/2 - 0.30, TOP - 0.05) for x in _px])
+  | cut(cyl(0.21, 1, segs=14, at=[(x, -W/2 - 0.30, TOP) for x in _px]))
+  | mat("alloy", color=(0.70, 0.72, 0.73), metallic=0.7, roughness=0.45)
+
+# ---- cleats along her side: two feet and a horn
+def cleat(x, y) = box(0.05, 0.05, 0.09, at=[(x - 0.07, y, TOP + 0.09), (x + 0.07, y, TOP + 0.09)]) | add(tube([(x - 0.17, y, TOP + 0.15), (x - 0.06, y, TOP + 0.13), (x + 0.06, y, TOP + 0.13), (x + 0.17, y, TOP + 0.15)], r=0.024))
+_cx = [-28.0 + 4.0*i for i in range(15)]
+cleats = [cleat(x, W/2 - 0.16) for x in _cx]
+  | mat("cleat", color=(0.80, 0.81, 0.82), metallic=0.9, roughness=0.3)
+
+# ---- power and water: a white pedestal with a blue head and a small lamp
+pedestal = box(0.24, 0.20, 0.95, at=(3.0, -0.80, TOP + 0.52))
+  | bevel(vertical, 0.04, segs=2)
+  | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
+pedestal_head = box(0.28, 0.24, 0.16, at=(3.0, -0.80, TOP + 1.08))
+  | mat("marina_blue", color=(0.10, 0.30, 0.62), roughness=0.5)
+pedestal_sockets = box(0.12, 0.02, 0.10, at=[(3.0, -0.69, TOP + 0.72), (3.0, -0.69, TOP + 0.48)])
+  | mat("marina_blue", color=(0.10, 0.30, 0.62), roughness=0.5)
+dock_lamp = box(0.20, 0.16, 0.05, at=(3.0, -0.80, TOP + 0.975))
+  | mat("dock_lamp", color=(1, 1, 1), roughness=0.3, emissive=(1.0, 0.93, 0.78))
+
+# ---- a life ring on its board
+ring_post = box(0.07, 0.07, 1.35, at=(-5.0, -0.95, TOP + 0.70))
+  | add(box(0.86, 0.04, 0.86, at=(-5.0, -0.93, TOP + 1.45)))
+  | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
+life_ring = torus(0.29, 0.075, segs=20, rings=8) | rot(90, 0, 0) | move(-5.0, -0.84, TOP + 1.45)
+  | mat("ring_orange", color=(0.95, 0.36, 0.08), roughness=0.6)
+ring_bands = box(0.17, 0.19, 0.17, at=[(-5.0 + 0.29*sx, -0.84, TOP + 1.45 + 0.29*sz) for (sx, sz) in [(1, 0), (-1, 0), (0, 1), (0, -1)]])
+  | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
+
+# ---- a locker, a ladder to the water, two fenders on lines
+locker = box(1.1, 0.55, 0.55, at=(-9.6, -0.78, TOP + 0.33))
+  | bevel(top_rim, 0.05, segs=2)
+  | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
+_ly = W/2 + 0.20
+ladder = tube([(7.0 - 0.22, _ly, -0.9), (7.0 - 0.22, _ly, TOP + 0.75), (7.0 - 0.22, _ly - 0.45, TOP + 0.75), (7.0 - 0.22, _ly - 0.45, TOP + 0.04)], r=0.022)
+  | add(tube([(7.0 + 0.22, _ly, -0.9), (7.0 + 0.22, _ly, TOP + 0.75), (7.0 + 0.22, _ly - 0.45, TOP + 0.75), (7.0 + 0.22, _ly - 0.45, TOP + 0.04)], r=0.022))
+  | add(cyl(0.016, 0.44, segs=8, axis=x, at=[(7.0, _ly, -0.7 + 0.3*i) for i in range(6)]))
+  | mat("stainless", color=(0.82, 0.83, 0.84), metallic=0.95, roughness=0.25)
+def fender(x) = revolve([(0, 0), (0.07, 0.02), (0.11, 0.10), (0.11, 0.50), (0.07, 0.58), (0.03, 0.62), (0.03, 0.66), (0, 0.66)], segs=14) | move(x, W/2 + 0.26, 0.20)
+fenders = [fender(-1.6), fender(1.6)]
+  | mat("fender", color=(0.93, 0.93, 0.90), roughness=0.5)
+fender_lines = cyl(0.008, 0.36, segs=5, at=[(x, W/2 + 0.26, 1.03) for x in [-1.6, 1.6]])
+  | add(box(0.02, 0.36, 0.02, at=[(x, W/2 + 0.09, TOP + 0.10) for x in [-1.6, 1.6]]))
+  | mat("rope", color=(0.16, 0.22, 0.42), roughness=0.9)
