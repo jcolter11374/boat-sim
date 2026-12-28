@@ -66,3 +66,32 @@ Cautions: it is new (0.5.x, one author), so the version is pinned. Its licence i
 separate build tool, as Blender is, but its code must not be bundled into our MIT pages. Its
 warnings about parts that overlap are noise for game models. Not tried: its MCP server, large
 models, curved shapes.
+
+## Second prop: the pontoon at Cascais (same day)
+
+The lighthouse showed that a far-off prop is wasted, so the second one is where the camera is
+closest: the marina pontoon at Cascais that she comes alongside after the crossing. The town file
+gives only the pontoon's outline, and the town drew it as a bare brown deck floating above the
+water. `sea3d/blender/dock_kit.sculta` (91 lines, 0.12 s to build) dresses 60 m of it: concrete
+floats underneath, planking, alloy edge rails and a rubber rubbing strip, four steel posts, 15
+cleats, a power and water pedestal, a life ring on its board, a locker, a ladder and two fenders.
+A made-up generic design from photos of marina pontoons.
+
+`sea3d/src/land/dockKit.ts` finds the pier nearest the place's berth (`Place.berth`, the end of
+the arrival's way in), lays the model along its centre line level with the berth, and turns it so
+the cleats and fenders face her. Without the model file the deck stays bare, as before. Tests:
+`tests/dockKit.test.ts` (placement, side, the deck height shared with land/town.ts, and that the
+build makes the file). Unit tests: 743 of 743 pass.
+
+Pictures, the same shot before and after, from the player's camera when she is alongside:
+
+    npm run build
+    node tools/qa/portugal-dock.mjs <folder> --smooth
+
+`--smooth` is new: full-size drawing with smooth edges at the light quality level, because `--full`
+is too slow without a graphics card for the scene's timing (the cut to Cascais timed out). Both
+runs passed the tool's own checks (the scene plays; she lies 2.0 m off the pontoon's edge). Here
+the difference is plain: the pontoon reads as a pontoon. Not checked: the look at night (the
+pedestal's lamp is a lit part but nothing makes it glow on the water), or on a real graphics card.
+
+Models after the build's Draco step: both Sculta models together 0.8 MB before, 0.3 MB after.

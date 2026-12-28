@@ -19,6 +19,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Quality } from "../boats/parts";
 import type { Place } from "./place";
 import { reflectable } from "../mirror";
+import { loadDockKit } from "./dockKit";
 import { NOISE, R_EARTH, bendWithEarth, distanceField, metresPerDegree, rnd } from "./shader";
 
 export interface Building {
@@ -268,7 +269,7 @@ export class Reflections {
 export class Town {
   readonly group = new THREE.Group();
   /** Buildings drawn, light sources on the water, moored boats (for tests). */
-  readonly shown = { buildings: 0, lights: 0, moorings: 0 };
+  readonly shown = { buildings: 0, lights: 0, moorings: 0, dockKit: false };
   private readonly night = { value: 0 };
   private reflections: Reflections | null = null;
   private lampMat: THREE.MeshBasicMaterial | null = null;
@@ -307,6 +308,7 @@ export class Town {
 
   /** Put the buildings, piers, dome and moored boats in the sea's mirror (not the night reflections). */
   mirrored(): void {
+    this.inMirror = true;
     for (const o of this.group.children) if (o !== this.reflections?.mesh) reflectable(o);
   }
 
@@ -325,6 +327,7 @@ export class Town {
   }
 
   private walls: "brick" | "whitewash" = "brick";
+  private inMirror = false;
   private build(d: TownFile, hgt: Int16Array, place: Place, quality: Quality): void {
     this.d = d;
     this.hgt = hgt;
@@ -344,6 +347,16 @@ export class Town {
     const lights: LightSource[] = [];
     this.buildings(d, (x, z) => gridAt(toWater, x, z), lights, quality);
     this.piers(d);
+    if (place.berth) {
+      // The berth's pontoon gets its fittings when their model arrives (and stays bare without it).
+      const { mx: bx, my: bz } = metresPerDegree(d.origin[0]);
+      void loadDockKit(d.piers, (place.berth.lon - d.origin[1]) * bx, -(place.berth.lat - d.origin[0]) * bz).then((kit) => {
+        if (!kit) return;
+        this.group.add(kit);
+        this.shown.dockKit = true;
+        if (this.inMirror) reflectable(kit);
+      });
+    }
     if (d.stateHouse) this.stateHouse(d.stateHouse);
     this.mooringsBuild(d, (x, z) => gridAt(toLand, x, z), lights, quality);
     this.mask(d);

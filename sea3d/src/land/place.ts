@@ -17,6 +17,8 @@ export interface Place {
   land?: string;
   /** A town's buildings and piers (<town>.json and <town>_height.bin) to stand on the land. */
   town?: string;
+  /** Where a boat comes alongside in the town: the pontoon there gets its fittings (land/dockKit.ts). */
+  berth?: { lat: number; lon: number };
   /** The town is heavy and only wanted for one scene: it loads when asked for (NearbyLand.askTown), not whenever the boat is near. */
   townOnAsk?: boolean;
   /** The town's look: Annapolis's brick and clapboard (the default), or a Portuguese town's whitewash and tiled roofs. */
@@ -75,6 +77,7 @@ export const PLACES: Record<string, Place> = {
     cliffs: true, // Cabo da Roca's 140 m face, in the finish scene
     town: "cascais", // the marina and old town, where a crossing ends at a dock (helm/dock.ts)
     walls: "whitewash",
+    berth: { lat: 38.691785, lon: -9.417153 }, // the end of helm/dock.ts's LANDING_WAY
     townOnAsk: true, // a watched voyage or the place page off Cascais stays as light as it was
   },
   annapolis: {
