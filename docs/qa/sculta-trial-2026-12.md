@@ -72,7 +72,7 @@ models, curved shapes.
 The lighthouse showed that a far-off prop is wasted, so the second one is where the camera is
 closest: the marina pontoon at Cascais that she comes alongside after the crossing. The town file
 gives only the pontoon's outline, and the town drew it as a bare brown deck floating above the
-water. `sea3d/blender/dock_kit.sculta` (91 lines, 0.12 s to build) dresses 60 m of it: concrete
+water. `sea3d/blender/dock_kit.sculta` (80 lines, 0.12 s to build) dresses 60 m of it: concrete
 floats underneath, planking, alloy edge rails and a rubber rubbing strip, four steel posts, 15
 cleats, a power and water pedestal, a life ring on its board, a locker, a ladder and two fenders.
 A made-up generic design from photos of marina pontoons.
