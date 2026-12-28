@@ -7,6 +7,12 @@
 # drawn-in-code boats.
 set -euo pipefail
 cd "$(dirname "$0")/../sea3d"
+# Cabo da Roca's lighthouse is a Sculta script, not a Blender one (a trial, Dec 2026:
+# docs/qa/sculta-trial-2026-12.md). Sculta is a small WebAssembly tool run by node; it takes
+# about a second, so it goes first. If it fails the page draws its plain tower instead.
+mkdir -p public/models
+npx --yes sculta-3d@0.5.1 eval --strict --scene --out public/models/landmark_cabodaroca.glb blender/cabodaroca.sculta > /dev/null \
+  || echo "warning: Sculta did not build landmark_cabodaroca.glb; the page will draw the plain tower"
 sudo apt-get update -qq
 sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 > /dev/null
 python -m pip install -q bpy==4.2.0 pillow numpy
