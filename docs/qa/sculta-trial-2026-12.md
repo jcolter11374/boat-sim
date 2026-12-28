@@ -95,3 +95,13 @@ the difference is plain: the pontoon reads as a pontoon. Not checked: the look a
 pedestal's lamp is a lit part but nothing makes it glow on the water), or on a real graphics card.
 
 Models after the build's Draco step: both Sculta models together 0.8 MB before, 0.3 MB after.
+
+## Review fix: the model cache (28 Dec)
+
+The independent review of PR 700 found that the three workflows that cache the built models
+(`sea3d.yml`, `prerelease-playtest.yml`, `proofs.yml`) did not list `dock_kit.glb`, so after the
+first deploy every later one that hit the cache would have shipped a bare pontoon again. The
+file is now in all three lists (and `landmark_*.glb` in `proofs.yml`, which never had it).
+Known and left: a Sculta failure is cached like a Blender one (the page falls back until
+`sea3d/blender/**` next changes), and the fittings do not follow the earth-curve bend the piers
+use, which cannot be seen at the berth.

@@ -175,10 +175,11 @@ them can be used from MIT code.
 ## Sculta (build tool only)
 
 **Sculta** (`sculta-3d` 0.5.1 on npm, GPL-3.0-or-later, by wrong-nebula,
-github.com/wrong-nebula/sculta) turns `sea3d/blender/cabodaroca.sculta` into the Cabo da Roca
-lighthouse model when the site is built (`tools/build_boats.sh`). It is run as a separate
+github.com/wrong-nebula/sculta) turns `sea3d/blender/cabodaroca.sculta` and
+`sea3d/blender/dock_kit.sculta` into the Cabo da Roca lighthouse and the Cascais pontoon's
+fittings (`landmark_cabodaroca.glb`, `dock_kit.glb`) when the site is built (`tools/build_boats.sh`). It is run as a separate
 program, like Blender (also GPL). None of its code is bundled into the pages or shipped with
-the game; the model it writes is our own work, from our own script.
+the game; the models it writes are our own work, from our own scripts.
 
 ## Adding a new data source
 
