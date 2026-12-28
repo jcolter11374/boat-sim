@@ -30,7 +30,7 @@ part named `lamp`. If the file is missing the page draws the old stand-in.
 
 | | Sculta (this lighthouse) | Blender script (Thomas Point light) |
 | --- | --- | --- |
-| Script length | 105 lines | 308 lines, plus 690 shared in common.py |
+| Script length | 94 lines | 308 lines, plus 690 shared in common.py |
 | Time to build the model | 0.11 s | about 10 s (the kayak takes about 3 min) |
 | Tool to install | 3.4 MB from npm, needs only node | bpy 4.2 (hundreds of MB), Python 3.11, five system libraries |
 | Preview picture | built in, four views, no graphics card | none: a browser screenshot, jagged in the cloud without `?gl=full` |
